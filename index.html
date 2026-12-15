@@ -194,7 +194,7 @@ html:has(body.wone .wp),html:has(.wp) body.wone{background:#0f1117!important}bod
 @media(max-width:520px){.sf-card{padding:12px}.sf-title{gap:10px}.sf-poster{width:60px}.sf-date{white-space:normal;text-align:right}}
 
 
-.rv-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px;flex-wrap:wrap}.rv-toolbar h2{margin:0}.rv-card{margin:10px 0;padding:16px}.rv-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px}.rv-head a{color:var(--ac)}.rv-body{white-space:normal;line-height:1.65;overflow-wrap:anywhere}.rv-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.rv-spoiler{border:1px dashed var(--mu);padding:10px;border-radius:10px}.rv-spoiler summary{cursor:pointer;color:var(--ac);font-weight:650}.sf-review{padding:10px 0;border-bottom:1px solid var(--sf)}.sf-review a{color:var(--ac)}.sf-review p{font-size:13px;margin:5px 0 0;line-height:1.45}.rv-comment{padding:10px 0;border-bottom:1px solid var(--sf)}.rv-comment p{margin:5px 0 0;white-space:pre-wrap}
+.rv-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px;flex-wrap:wrap}.rv-toolbar h2{margin:0}.rv-card{margin:10px 0;padding:16px}.rv-head{display:flex;justify-content:space-between;gap:12px;margin:10px 0 12px}.rv-head a{color:var(--ac)}.rv-film{display:grid;gap:3px}.rv-film a{color:var(--ac)}.rv-log-meta{color:var(--mu);font-size:12px}.rv-body{white-space:normal;line-height:1.65;overflow-wrap:anywhere}.rv-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.rv-spoiler{border:1px dashed var(--mu);padding:10px;border-radius:10px}.rv-spoiler summary{cursor:pointer;color:var(--ac);font-weight:650}.sf-review{padding:10px 0;border-bottom:1px solid var(--sf)}.sf-review a{color:var(--ac)}.sf-review p{font-size:13px;margin:5px 0 0;line-height:1.45}.rv-comment{padding:10px 0;border-bottom:1px solid var(--sf)}.rv-comment p{margin:5px 0 0;white-space:pre-wrap}
 </style></head><body>
 <header style="display:none"><a class="logo" href="#/">film<b>stack</b></a><nav><a href="#/diary">Diary</a><a href="#/library">Library</a><a href="#/favs">Favorites</a><a href="#/stats">Stats</a><a href="#/wrapped">Wrapped</a><a href="#/watchlist">Watchlist</a><a href="#/lists">Lists</a></nav><form onsubmit="return srch()"><input id="q" oninput="deb(srch)" placeholder="Search…"></form><button class="bell" onclick="ntM()" title="Notifications">🔔<b id="bc" style="display:none"></b></button><span id="gb"><button class="btn" onclick="authM('in')">Sign in</button><button class="btn p" onclick="authM('up')">Sign up</button></span><a class="av" href="#/profile" id="ub"></a><!-- WPREVIEW-BUTTON: delete this line to remove the preview button --><a class="btn" id="wpvb" href="#/wpreview" style="display:none">Preview Wrapped</a></header>
 <div id="app"></div><div id="md"></div><div id="zm"></div><div id="sy"></div>
@@ -540,7 +540,7 @@ create policy "Users can remove their own social activity"
 
 grant select, insert, delete on table public.fs_social to authenticated;
 
--- Dedicated public reviews, separate from private diary notes.
+-- Public reviews are attached to a specific viewing log, not just a title.
 create table if not exists public.fs_reviews (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -548,11 +548,65 @@ create table if not exists public.fs_reviews (
   media_id bigint not null,
   media_title text not null,
   media_year text,
+  log_id text,
+  watched_on date,
+  watch_rating numeric(3,1),
+  watch_rewatch boolean not null default false,
   body text not null check (char_length(body) between 20 and 12000),
   spoiler boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+-- Safe migration for installations that already created fs_reviews.
+alter table public.fs_reviews add column if not exists log_id text;
+alter table public.fs_reviews add column if not exists watched_on date;
+alter table public.fs_reviews add column if not exists watch_rating numeric(3,1);
+alter table public.fs_reviews add column if not exists watch_rewatch boolean not null default false;
+-- Best-effort link for existing reviews: attach each one to the most recent
+-- matching public viewing log when that profile's log snapshot is available.
+with newest_reviews as (
+  select id,
+         row_number() over (
+           partition by user_id,media_type,media_id
+           order by created_at desc
+         ) as review_rank
+  from public.fs_reviews
+  where log_id is null
+), candidates as (
+  select r.id,
+         l.value->>'lid' as log_id,
+         nullif(l.value->>'date','')::date as watched_on,
+         nullif(l.value->>'rating','')::numeric(3,1) as watch_rating,
+         coalesce((l.value->>'rw')::boolean, false) as watch_rewatch,
+         row_number() over (
+           partition by r.id
+           order by nullif(l.value->>'date','') desc nulls last
+         ) as rn
+  from public.fs_reviews r
+  join newest_reviews n on n.id=r.id and n.review_rank=1
+  join public.fs_public p on p.uid = r.user_id and p.pub = true
+  cross join lateral jsonb_array_elements(
+    coalesce(p.data->'items'->(r.media_type || ':' || r.media_id::text)->'logs', '[]'::jsonb)
+  ) as l(value)
+  where r.log_id is null
+    and nullif(l.value->>'lid','') is not null
+    and not exists (
+      select 1 from public.fs_reviews linked
+      where linked.user_id = r.user_id
+        and linked.media_type = r.media_type
+        and linked.media_id = r.media_id
+        and linked.log_id = l.value->>'lid'
+    )
+)
+update public.fs_reviews r
+set log_id = c.log_id,
+    watched_on = c.watched_on,
+    watch_rating = c.watch_rating,
+    watch_rewatch = c.watch_rewatch
+from candidates c
+where c.id = r.id and c.rn = 1;
+create unique index if not exists fs_reviews_log_unique
+  on public.fs_reviews(user_id,media_type,media_id,log_id) where log_id is not null;
 create index if not exists fs_reviews_media_created on public.fs_reviews(media_type,media_id,created_at desc);
 create index if not exists fs_reviews_created on public.fs_reviews(created_at desc);
 create table if not exists public.fs_review_reactions (
@@ -608,17 +662,17 @@ async function socialLoad(){if(!UID)return gateView('social');$('#app').innerHTM
   if(keys.length&&ids.length){const q=await SB.from('fs_social').select('id,actor_uid,target_uid,kind,activity_key,content,created_at').in('target_uid',ids).in('activity_key',keys).in('kind',['like','comment']).order('created_at',{ascending:true}).limit(600);if(q.error)throw q.error;SF.interactions=q.data||[]}
   const actorIds=[...new Set(SF.interactions.map(x=>x.actor_uid).filter(x=>x&&x!==UID))];if(actorIds.length){const ap=await SB.from('fs_public').select('uid,username,name').in('uid',actorIds);if(!ap.error)(ap.data||[]).forEach(x=>SF.actorMap[x.uid]={username:x.username,name:x.name||x.username})}
   const mine=new Set(ids);SF.suggestions=network.filter(x=>x.uid!==UID&&!mine.has(x.uid)).map(x=>({...x,match:socialTaste(x.data)})).sort((a,b)=>b.match-a.match).slice(0,8);
-  const rr=await SB.from('fs_reviews').select('id,user_id,media_type,media_id,media_title,media_year,body,spoiler,created_at').order('created_at',{ascending:false}).limit(8);
-  SF.reviews=[];if(!rr.error&&rr.data?.length){const ruids=[...new Set(rr.data.map(x=>x.user_id))],rp=await SB.from('fs_public').select('uid,username,name').eq('pub',true).in('uid',ruids);const um={};(rp.data||[]).forEach(x=>um[x.uid]=x);SF.reviews=rr.data.filter(x=>um[x.user_id]).map(x=>({...x,author:um[x.user_id]}))}
+  const rr=await SB.from('fs_reviews').select('id,user_id,media_type,media_id,media_title,media_year,log_id,watched_on,watch_rating,watch_rewatch,body,spoiler,created_at').order('created_at',{ascending:false}).limit(8);
+  SF.reviews=[];if(!rr.error&&rr.data?.length){const ruids=[...new Set(rr.data.map(x=>x.user_id))],rp=await SB.from('fs_public').select('uid,username,name,data').eq('pub',true).in('uid',ruids);const um={};(rp.data||[]).forEach(x=>um[x.uid]=x);SF.reviews=rr.data.filter(x=>um[x.user_id]).map(x=>{const p=um[x.user_id],logs=p.data?.items?.[x.media_type+':'+x.media_id]?.logs||[],l=logs.find(v=>String(v.lid)===String(x.log_id));return({...x,watched_on:l?.date||x.watched_on,watch_rating:l?.rating??x.watch_rating,watch_rewatch:l?.rw??x.watch_rewatch,author:p})})}
 
   if(hashRoute().p!=='social')return;socialRender();
  }catch(e){if(hashRoute().p!=='social')return;console.warn('social feed',e);const missing=/fs_social|schema cache|does not exist|relation/i.test(e.message||'');$('#app').innerHTML=`<main><div class="social-hero"><div><h1>Social</h1><p class="mu">A shared space for recent watches, ratings and conversations.</p></div></div><div class="panel sf-empty"><h2>${missing?'One-time setup needed':'Could not load Social'}</h2><p class="mu" style="margin:8px auto 18px;max-width:60ch">${missing?'FilmStack needs the fs_social table to save follows, likes and comments. Run the included setup SQL once in your Supabase project’s SQL Editor.':'The social feed could not be loaded. Check your connection and Supabase permissions, then try again.'}</p><div class="acts2" style="justify-content:center"><button class="btn p" onclick="socialSetup()">View setup SQL</button><button class="btn" onclick="socialLoad()">Try again</button></div></div></main>`}}
-function socialSetup(){modal(`<h2 style="margin-top:0">Enable Social features</h2><p class="mu">In your Supabase dashboard, open SQL Editor, create a query, paste this SQL and run it once. It creates the follow, like and comment table with row-level security enabled.</p><textarea id="sf-sql" rows="14" readonly style="width:100%;margin-top:10px;font:12px/1.45 ui-monospace,monospace">${esc(SOCIAL_SQL)}</textarea><div class="acts"><button class="btn" onclick="GenCopySocial()">Copy SQL</button><button class="btn p" onclick="modal();socialLoad()">Done</button></div>`)}
+function socialSetup(){modal(`<h2 style="margin-top:0">Enable Social features</h2><p class="mu">In your Supabase dashboard, open SQL Editor, create a query, paste this setup and migration SQL, and run it once. It enables Social and connects public reviews to individual viewing logs.</p><textarea id="sf-sql" rows="14" readonly style="width:100%;margin-top:10px;font:12px/1.45 ui-monospace,monospace">${esc(SOCIAL_SQL)}</textarea><div class="acts"><button class="btn" onclick="GenCopySocial()">Copy SQL</button><button class="btn p" onclick="modal();socialLoad()">Done</button></div>`)}
 function GenCopySocial(){const e=$('#sf-sql');if(!e)return; e.select();if(navigator.clipboard?.writeText)navigator.clipboard.writeText(SOCIAL_SQL).then(()=>toast('Setup SQL copied'),()=>{document.execCommand('copy');toast('Setup SQL copied')});else{document.execCommand('copy');toast('Setup SQL copied')}}
 function socialRender(){const week=SF.activities.filter(a=>a.date>=SF.weekStart),rated=week.filter(a=>a.rating),avg=rated.length?(rated.reduce((s,a)=>s+a.rating,0)/rated.length).toFixed(1):'–';let list=SF.activities.filter(a=>SF.kind=='all'||a.type==SF.kind);if(SF.range=='week')list=list.filter(a=>a.date>=SF.weekStart);else if(SF.range=='30'){const d=new Date(today()+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-29);list=list.filter(a=>a.date>=d.toISOString().slice(0,10))}const cards=list.slice(0,45);
  const sugg=SF.suggestions.map(x=>`<div class="sf-person"><a class="sf-user" href="#/u/${encodeURIComponent(x.username)}">${socialAvatar({username:x.username,name:x.name})}<div><b>${esc(x.name||x.username)}</b><small>@${esc(x.username)} · ${x.films||0} films · ${x.shows||0} shows</small></div></a><div style="text-align:right">${x.match?`<small class="sf-match">${x.match}% taste match</small>`:''}<button class="btn" onclick="socialFollow('${socialArg(x.uid)}','${socialArg(x.username)}')">Follow</button></div></div>`).join('');
  const following=SF.friends.map(x=>`<div class="sf-person"><a class="sf-user" href="#/u/${encodeURIComponent(x.username)}">${socialAvatar({username:x.username,name:x.name})}<div><b>${esc(x.name||x.username)}</b><small>@${esc(x.username)}</small></div></a><button class="btn" onclick="socialUnfollow('${socialArg(x.uid)}')">Following</button></div>`).join('');
- $('#app').innerHTML=`<main><div class="social-hero"><div><h1>Social</h1><p class="mu" style="margin-top:5px">See what your film friends are watching, share ratings and talk about the things you love.</p></div></div><div class="sf-stats"><div class="sf-stat"><b>${SF.friends.length}</b><span>People you follow</span></div><div class="sf-stat"><b>${week.length}</b><span>Watches this week</span></div><div class="sf-stat"><b>${new Set(week.map(a=>a.targetUid)).size}</b><span>Friends active this week</span></div><div class="sf-stat"><b>${avg}</b><span>Friends’ average rating</span></div></div><div class="sf-layout"><section><div class="sf-filters"><div class="tabs">${[['all','All'],['movie','Films'],['tv','TV shows']].map(([k,n])=>`<button class="${SF.kind==k?'on':''}" onclick="SF.kind='${k}';socialRender()">${n}</button>`).join('')}</div><select aria-label="Activity date range" onchange="SF.range=this.value;socialRender()"><option value="week" ${SF.range=='week'?'selected':''}>This week</option><option value="30" ${SF.range=='30'?'selected':''}>Last 30 days</option><option value="all" ${SF.range=='all'?'selected':''}>All activity</option></select></div><h2 style="margin-top:10px">Friends’ activity</h2>${cards.map(socialCard).join('')||`<div class="panel sf-empty"><h3>${SF.friends.length?'No watches in this filter yet':'Your Social feed is ready'}</h3><p class="mu" style="margin:0 auto 14px;max-width:48ch">${SF.friends.length?'Try a wider date range or switch between films and TV shows.':'Discover people through the accounts you follow and their followers. Public reviews are another way to find people with similar taste.'}</p><a class="btn p" href="#/social">Explore your network</a></div>`}${list.length>45?'<p class="mu" style="text-align:center;margin:12px">Showing the 45 most recent activities.</p>':''}</section><aside class="sf-side"><div class="panel"><div class="acts2" style="align-items:center;justify-content:space-between"><h3 style="margin:0">People to follow</h3></div>${sugg||'<p class="mu" style="margin-top:10px">No new people in your nearby network yet. Follow someone to unlock their followers and the people they follow. You can also discover writers through film reviews.</p>'}</div><div class="panel"><h3>Recent reviews</h3>${SF.reviews.map(r=>`<div class="sf-review"><b><a href="#/u/${encodeURIComponent(r.author.username)}">@${esc(r.author.username)}</a></b><small> reviewed <a href="#/${r.media_type}/${r.media_id}">${esc(r.media_title)}</a></small><p>${r.spoiler?'Spoiler review · ':''}${esc(r.body.slice(0,150))}${r.body.length>150?'…':''}</p></div>`).join('')||'<p class="mu">No public reviews yet.</p>'}</div><div class="panel"><h3>Following (${SF.friends.length})</h3>${following||'<p class="mu">You have not followed anyone yet.</p>'}</div><div class="panel"><h3>This week</h3><p class="mu" style="font-size:13px">${week.length?`${week.length} watch${week.length==1?'':'es'} logged by ${new Set(week.map(a=>a.targetUid)).size} friend${new Set(week.map(a=>a.targetUid)).size==1?'':'s'} since Monday.`:'No friend activity yet this week.'}</p><p class="sf-note" style="margin-top:8px">Ratings and reactions appear beside each watch. Your own activity appears only when your profile is public and activity sharing is enabled in Settings.</p></div></aside></div></main>`}
+ $('#app').innerHTML=`<main><div class="social-hero"><div><h1>Social</h1><p class="mu" style="margin-top:5px">See what your film friends are watching, share ratings and talk about the things you love.</p></div></div><div class="sf-stats"><div class="sf-stat"><b>${SF.friends.length}</b><span>People you follow</span></div><div class="sf-stat"><b>${week.length}</b><span>Watches this week</span></div><div class="sf-stat"><b>${new Set(week.map(a=>a.targetUid)).size}</b><span>Friends active this week</span></div><div class="sf-stat"><b>${avg}</b><span>Friends’ average rating</span></div></div><div class="sf-layout"><section><div class="sf-filters"><div class="tabs">${[['all','All'],['movie','Films'],['tv','TV shows']].map(([k,n])=>`<button class="${SF.kind==k?'on':''}" onclick="SF.kind='${k}';socialRender()">${n}</button>`).join('')}</div><select aria-label="Activity date range" onchange="SF.range=this.value;socialRender()"><option value="week" ${SF.range=='week'?'selected':''}>This week</option><option value="30" ${SF.range=='30'?'selected':''}>Last 30 days</option><option value="all" ${SF.range=='all'?'selected':''}>All activity</option></select></div><h2 style="margin-top:10px">Friends’ activity</h2>${cards.map(socialCard).join('')||`<div class="panel sf-empty"><h3>${SF.friends.length?'No watches in this filter yet':'Your Social feed is ready'}</h3><p class="mu" style="margin:0 auto 14px;max-width:48ch">${SF.friends.length?'Try a wider date range or switch between films and TV shows.':'Discover people through the accounts you follow and their followers. Public reviews are another way to find people with similar taste.'}</p><a class="btn p" href="#/social">Explore your network</a></div>`}${list.length>45?'<p class="mu" style="text-align:center;margin:12px">Showing the 45 most recent activities.</p>':''}</section><aside class="sf-side"><div class="panel"><div class="acts2" style="align-items:center;justify-content:space-between"><h3 style="margin:0">People to follow</h3></div>${sugg||'<p class="mu" style="margin-top:10px">No new people in your nearby network yet. Follow someone to unlock their followers and the people they follow. You can also discover writers through film reviews.</p>'}</div><div class="panel"><h3>Recent reviews</h3>${SF.reviews.map(r=>`<div class="sf-review"><b><a href="#/u/${encodeURIComponent(r.author.username)}">@${esc(r.author.username)}</a></b><small> reviewed <a href="#/${r.media_type}/${r.media_id}">${esc(r.media_title)}</a></small><small>${r.log_id?(r.watched_on?'Watch log · '+new Date(r.watched_on+'T12:00:00Z').toLocaleDateString():'Watch log'):'Earlier review · not linked to a log'}${r.watch_rating?' · ★ '+r.watch_rating+'/10':''}${r.watch_rewatch?' · Rewatch':''}</small><p>${r.spoiler?'Spoiler review · ':''}${esc(r.body.slice(0,150))}${r.body.length>150?'…':''}</p></div>`).join('')||'<p class="mu">No public reviews yet.</p>'}</div><div class="panel"><h3>Following (${SF.friends.length})</h3>${following||'<p class="mu">You have not followed anyone yet.</p>'}</div><div class="panel"><h3>This week</h3><p class="mu" style="font-size:13px">${week.length?`${week.length} watch${week.length==1?'':'es'} logged by ${new Set(week.map(a=>a.targetUid)).size} friend${new Set(week.map(a=>a.targetUid)).size==1?'':'s'} since Monday.`:'No friend activity yet this week.'}</p><p class="sf-note" style="margin-top:8px">Ratings and reactions appear beside each watch. Your own activity appears only when your profile is public and activity sharing is enabled in Settings.</p></div></aside></div></main>`}
 function socialCard(a){const rel=SF.interactions.filter(x=>x.target_uid===a.targetUid&&x.activity_key===a.key),likes=rel.filter(x=>x.kind=='like'),comments=rel.filter(x=>x.kind=='comment'),mine=likes.some(x=>x.actor_uid===UID),last=comments.slice(-2),actor={username:a.username,name:a.name,avatar:a.avatar},date=new Date(a.date+'T12:00:00Z').toLocaleDateString('en',{month:'short',day:'numeric',year:'numeric'}),commentHtml=last.map(c=>{const u=socialActor(c.actor_uid);return`<div class="sf-comment"><b>${esc(u.name||u.username)}</b>${esc(c.content||'')}</div>`}).join('');return`<article class="panel sf-card"><div class="sf-head"><a class="sf-user" href="#/u/${encodeURIComponent(a.username)}">${socialAvatar(actor)}<div><b>${esc(a.name)}</b><small>@${esc(a.username)} watched ${a.type=='movie'?'a film':'a TV show'}</small></div></a><time class="sf-date">${date}</time></div><div class="sf-title"><a href="#/${a.type}/${a.id}"><img class="sf-poster" src="${esc(a.poster)}" alt="${esc(a.title)}" loading="lazy"></a><div><h3><a href="#/${a.type}/${a.id}">${esc(a.title)}</a> ${a.year?`<small class="mu">(${esc(a.year)})</small>`:''}</h3><p>${a.type=='movie'?'Film':'TV show'} · ${a.rw?'Rewatch':'Watched'}</p>${a.rating?`<div class="sf-rating">★ ${a.rating}/10</div>`:'<small class="mu">Not rated</small>'}${a.fav?'<p style="color:#ff6683">♥ Favorite</p>':''}</div></div><div class="sf-actions"><button class="btn ${mine?'liked':''}" onclick="socialLike('${socialArg(a.targetUid)}','${socialArg(a.key)}')">${mine?'♥':'♡'} ${likes.length} Like${likes.length==1?'':'s'}</button><button class="btn" onclick="socialComment('${socialArg(a.targetUid)}','${socialArg(a.key)}')">Comment${comments.length?` · ${comments.length}`:''}</button></div>${commentHtml?`<div class="sf-comments">${commentHtml}</div>`:''}</article>`}
 async function socialFollow(uid,username){uid=decodeURIComponent(uid);username=decodeURIComponent(username||'member');if(!UID)return authM('in');if(SF.following.has(uid))return toast('You already follow @'+username);const{error}=await SB.from('fs_social').insert({actor_uid:UID,target_uid:uid,kind:'follow'});if(error){toast(error.code=='23505'?'Already following this member':error.message);return}SF.following.add(uid);toast('Now following @'+username);if(hashRoute().p=='social')await socialLoad()}
 async function socialUnfollow(uid){uid=decodeURIComponent(uid);const{error}=await SB.from('fs_social').delete().eq('actor_uid',UID).eq('target_uid',uid).eq('kind','follow');if(error)return toast(error.message);SF.following.delete(uid);toast('Unfollowed member');if(hashRoute().p=='social')await socialLoad()}
@@ -628,11 +682,28 @@ function socialComment(uid,key){uid=decodeURIComponent(uid);key=decodeURICompone
 async function socialPostComment(uid,key){uid=decodeURIComponent(uid);key=decodeURIComponent(key);const content=$('#sf-comment')?.value.trim();if(!content)return toast('Write a comment first');if(content.length>1000)return toast('Comments are limited to 1,000 characters');const{error}=await SB.from('fs_social').insert({actor_uid:UID,target_uid:uid,kind:'comment',activity_key:key,content});if(error)return toast(error.message);await socialLoad();socialComment(socialArg(uid),socialArg(key));toast('Comment posted')}
 
 
-/* ===== Dedicated public reviews (diary notes remain private) ===== */
+/* ===== Public reviews attached to specific viewing logs ===== */
 let RV_CACHE=new Map(),RV_ARGS={},RV_SORT='newest';
 const rvEsc=esc;
+function reviewLogChoices(mediaType=null,mediaId=null){
+ const choices=[];
+ for(const it of Object.values(D.items||{})){
+  if(!['movie','tv'].includes(it.type)||!Array.isArray(it.logs)||!it.logs.length)continue;
+  if(mediaType&&it.type!==mediaType)continue;
+  if(mediaId&&Number(it.id)!==Number(mediaId))continue;
+  for(const log of it.logs){
+   if(!log.lid)continue;
+   const date=log.date?new Date(log.date+'T12:00:00Z').toLocaleDateString():'Date unknown';
+   const detail=[date,log.rating?'★ '+log.rating+'/10':'',log.rw?'Rewatch':''].filter(Boolean).join(' · ');
+   choices.push({type:it.type,id:Number(it.id),title:it.title||'Untitled',year:it.year||'',log,label:(it.title||'Untitled')+(it.year?' ('+it.year+')':'')+' · '+detail});
+  }
+ }
+ return choices.sort((a,b)=>(b.log.date||'').localeCompare(a.log.date||'')||a.title.localeCompare(b.title));
+}
+function reviewChoiceValue(c){return encodeURIComponent([c.type,c.id,c.log.lid].join('|'))}
+function reviewChoiceParse(v){try{const [type,id,lid]=decodeURIComponent(v||'').split('|');if(!['movie','tv'].includes(type)||!Number.isInteger(Number(id))||!lid)return null;return{type,id:Number(id),lid}}catch(e){return null}}
 async function reviewFetch(mediaType,mediaId,userId=null){
-  let q=SB.from('fs_reviews').select('id,user_id,media_type,media_id,media_title,media_year,body,spoiler,created_at,updated_at').order('created_at',{ascending:false}).limit(80);
+  let q=SB.from('fs_reviews').select('id,user_id,media_type,media_id,media_title,media_year,log_id,watched_on,watch_rating,watch_rewatch,body,spoiler,created_at,updated_at').order('created_at',{ascending:false}).limit(80);
   if(mediaType&&mediaId)q=q.eq('media_type',mediaType).eq('media_id',Number(mediaId));
   if(userId)q=q.eq('user_id',userId);
   const r=await q;if(r.error)throw r.error;const rows=r.data||[];
@@ -640,30 +711,57 @@ async function reviewFetch(mediaType,mediaId,userId=null){
   if(ids.length){const u=await SB.from('fs_public').select('uid,username,name,data').in('uid',ids);if(!u.error)(u.data||[]).forEach(x=>users[x.uid]=x)}
   const rid=rows.map(x=>x.id),react={};
   if(rid.length){const z=await SB.from('fs_review_reactions').select('id,review_id,user_id,kind,content,created_at').in('review_id',rid).order('created_at',{ascending:true});if(!z.error)(z.data||[]).forEach(x=>(react[x.review_id]??=[]).push(x))}
-  return rows.map(x=>({...x,author:users[x.user_id]||{username:'member',name:'FilmStack member'},reactions:react[x.id]||[]}));
+  return rows.map(x=>{
+   const author=users[x.user_id]||{username:'member',name:'FilmStack member',data:{}};
+   const snap=author.data?.items?.[x.media_type+':'+x.media_id]?.logs?.find(v=>String(v.lid)===String(x.log_id));
+   const own=x.user_id===UID?D.items?.[x.media_type+':'+x.media_id]?.logs?.find(v=>String(v.lid)===String(x.log_id)):null;
+   const log=own||snap||{};
+   return {...x,author,watch:{date:log.date||x.watched_on||'',rating:log.rating!==undefined?log.rating:(x.watch_rating||0),rw:log.rw!==undefined?!!log.rw:!!x.watch_rewatch},reactions:react[x.id]||[]};
+  });
 }
-function reviewCard(r){
+function rvDate(d){return d?new Date(d+'T12:00:00Z').toLocaleDateString():'Date unknown'}
+function reviewCard(r,target){
  const author=r.author||{},likes=r.reactions.filter(x=>x.kind==='like'),comments=r.reactions.filter(x=>x.kind==='comment'),liked=likes.some(x=>x.user_id===UID);
  const body=r.spoiler?`<details class="rv-spoiler"><summary>Spoiler warning · reveal review</summary><div class="rv-body">${rvEsc(r.body).replace(/\n/g,'<br>')}</div></details>`:`<div class="rv-body">${rvEsc(r.body).replace(/\n/g,'<br>')}</div>`;
- return `<article class="panel rv-card"><div class="rv-head"><a href="#/u/${encodeURIComponent(author.username)}"><b>@${rvEsc(author.username)}</b></a><time class="mu">${new Date(r.created_at).toLocaleDateString()}</time></div>${body}<div class="rv-actions"><button class="btn ${liked?'liked':''}" onclick="reviewLike('${r.id}')">${liked?'♥':'♡'} ${likes.length} Like${likes.length===1?'':'s'}</button><button class="btn" onclick="reviewComments('${r.id}')">Comments · ${comments.length}</button></div></article>`;
+ const context=r.log_id?`<small class="rv-log-meta">Viewing log · ${rvDate(r.watch.date)}${r.watch.rating?' · ★ '+r.watch.rating+'/10':''}${r.watch.rw?' · Rewatch':''}</small>`:'<small class="rv-log-meta">Earlier review · not linked to a viewing log</small>';
+ const edit=r.user_id===UID&&r.log_id?`<button class="btn" onclick="reviewWrite('${r.media_type}',${r.media_id},'${target}','${rvEsc(r.log_id)}')">Edit review</button>`:'';
+ return `<article class="panel rv-card"><div class="rv-film"><a href="#/${r.media_type}/${r.media_id}"><b>${rvEsc(r.media_title)} ${r.media_year?'('+rvEsc(r.media_year)+')':''}</b></a>${context}</div><div class="rv-head"><a href="#/u/${encodeURIComponent(author.username)}"><b>@${rvEsc(author.username)}</b></a><time class="mu">${new Date(r.created_at).toLocaleDateString()}</time></div>${body}<div class="rv-actions"><button class="btn ${liked?'liked':''}" onclick="reviewLike('${r.id}')">${liked?'♥':'♡'} ${likes.length} Like${likes.length===1?'':'s'}</button><button class="btn" onclick="reviewComments('${r.id}')">Comments · ${comments.length}</button>${edit}</div></article>`;
 }
 async function reviewMount(target,mediaType=null,mediaId=null,userId=null){
  const el=$(target);if(!el)return;RV_ARGS[target]=[mediaType,mediaId,userId];
  try{const rows=await reviewFetch(mediaType,mediaId,userId);RV_CACHE.set(target,rows);
  rows.sort((a,b)=>RV_SORT==='popular'?(b.reactions.filter(x=>x.kind==='like').length-a.reactions.filter(x=>x.kind==='like').length):b.created_at.localeCompare(a.created_at));
- el.innerHTML=`<div class="rv-toolbar"><h2>Reviews</h2><div class="acts2"><select aria-label="Sort reviews" onchange="RV_SORT=this.value;reviewMount('${target}',${mediaType?`'${mediaType}'`:'null'},${mediaId||'null'},${userId?`'${userId}'`:'null'})"><option value="newest" ${RV_SORT==='newest'?'selected':''}>Newest</option><option value="popular" ${RV_SORT==='popular'?'selected':''}>Most popular</option></select>${UID&&(!userId||userId===UID)?`<button class="btn p" onclick="reviewWrite(${mediaType?`'${mediaType}'`:'null'},${mediaId||'null'},'${target}')">＋ Write a review</button>`:''}</div></div>${rows.map(reviewCard).join('')||'<p class="mu">No public reviews yet. Be the first to write one.</p>'}`;
+ const canWrite=UID&&(!userId||userId===UID)&&!mediaType&&reviewLogChoices().length;
+ const note=mediaType&&UID&&!reviewLogChoices(mediaType,mediaId).length?'<p class="mu">Reviews are attached to individual viewing logs. Log this title first to write a review.</p>':'';
+ el.innerHTML=`<div class="rv-toolbar"><h2>Reviews</h2><div class="acts2"><select aria-label="Sort reviews" onchange="RV_SORT=this.value;reviewMount('${target}',${mediaType?`'${mediaType}'`:'null'},${mediaId||'null'},${userId?`'${userId}'`:'null'})"><option value="newest" ${RV_SORT==='newest'?'selected':''}>Newest</option><option value="popular" ${RV_SORT==='popular'?'selected':''}>Most popular</option></select>${canWrite?`<button class="btn p" onclick="reviewWrite(null,null,'${target}')">＋ Write a review</button>`:''}</div></div>${note}${rows.map(r=>reviewCard(r,target)).join('')||'<p class="mu">No public reviews yet. Reviews are written from a specific viewing log.</p>'}`;
  }catch(e){el.innerHTML=`<p class="mu">Reviews could not be loaded. ${rvEsc(e.message||'')}</p>`}
 }
-function reviewWrite(mediaType,mediaId,target){
- const item=mediaType&&mediaId?D.items[mediaType+':'+mediaId]:null,tm=mediaType&&mediaId?M:null;
- const title=item?.title||tm?.title||'',year=item?.year||tm?.year||'';
- modal(`<h2 style="margin-top:0">Write a review</h2>${title?`<p class="mu">${rvEsc(title)} ${year?'('+rvEsc(year)+')':''}</p>`:`<label>Film or TV title</label><input id="rv-title" maxlength="180" placeholder="Title"><div class="acts2"><select id="rv-type"><option value="movie">Film</option><option value="tv">TV show</option></select><input id="rv-id" type="number" min="1" placeholder="TMDb ID"></div>`}<label>Your review</label><textarea id="rv-body" rows="8" maxlength="12000" placeholder="Write a thoughtful review (20–12,000 characters)…"></textarea><label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="rv-spoiler" type="checkbox" style="width:auto"> Contains spoilers — hide behind a warning</label><div class="acts"><button class="btn" onclick="modal()">Cancel</button><button class="btn p" onclick="reviewSave(${mediaType?`'${mediaType}'`:'null'},${mediaId||'null'},'${target}')">Publish review</button></div>`);
+async function reviewWrite(mediaType,mediaId,target,logId=null){
+ const choices=reviewLogChoices(mediaType,mediaId);
+ if(!choices.length)return toast('Log a watch first, then attach a review to that log.');
+ const selected=choices.find(c=>String(c.log.lid)===String(logId))||choices[0];
+ const options=choices.map(c=>`<option value="${reviewChoiceValue(c)}" ${c===selected?'selected':''}>${rvEsc(c.label)}</option>`).join('');
+ modal(`<h2 style="margin-top:0">${logId?'Review this viewing log':'Write a review'}</h2><p class="mu">Each review belongs to one watch log. Your shorter diary note remains private and separate.</p><label>Viewing log</label><select id="rv-log" onchange="reviewSelectionChanged()">${options}</select><p id="rv-existing" class="mu" style="font-size:12px;margin:6px 0 12px"></p><label>Your review</label><textarea id="rv-body" rows="8" maxlength="12000" placeholder="Write a thoughtful review (20–12,000 characters)…"></textarea><label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="rv-spoiler" type="checkbox" style="width:auto"> Contains spoilers — hide behind a warning</label><div class="acts"><button class="btn" onclick="modal()">Cancel</button><button id="rv-submit" class="btn p" onclick="reviewSave('${target}')">Publish review</button></div>`);
+ await reviewSelectionChanged();
 }
-async function reviewSave(mt,mid,target){
- const body=$('#rv-body')?.value.trim();if(!body||body.length<20)return toast('Reviews must be at least 20 characters.');
- let title='',year='';if(mt&&mid){const it=D.items[mt+':'+mid]||{};title=it.title||M?.title||'Film or TV';year=it.year||M?.year||''}else{title=$('#rv-title')?.value.trim();mt=$('#rv-type')?.value;mid=Number($('#rv-id')?.value);if(!title||!Number.isInteger(mid)||mid<1)return toast('Enter the title and a valid TMDb ID.')}
- const {error}=await SB.from('fs_reviews').insert({user_id:UID,media_type:mt,media_id:Number(mid),media_title:title,media_year:String(year||''),body,spoiler:!!$('#rv-spoiler')?.checked});if(error)return toast(error.message);
- modal();await reviewMount(target,mt,Number(mid),target==='#profile-reviews'?UID:null);toast('Review published');
+async function reviewSelectionChanged(){
+ const v=$('#rv-log')?.value,c=reviewChoiceParse(v);if(!c)return;
+ const q=await SB.from('fs_reviews').select('id,body,spoiler').eq('user_id',UID).eq('media_type',c.type).eq('media_id',c.id).eq('log_id',c.lid).maybeSingle();
+ if($('#rv-log')?.value!==v)return;
+ if(q.error)return toast(q.error.message);
+ if(q.data){$('#rv-body').value=q.data.body||'';$('#rv-spoiler').checked=!!q.data.spoiler;$('#rv-existing').textContent='A review is already attached to this log. Saving will update it.';$('#rv-submit').textContent='Save changes'}
+ else{$('#rv-body').value='';$('#rv-spoiler').checked=false;$('#rv-existing').textContent='No review exists for this log yet.';$('#rv-submit').textContent='Publish review'}
+}
+async function reviewSave(target){
+ const c=reviewChoiceParse($('#rv-log')?.value),body=$('#rv-body')?.value.trim();
+ if(!c)return toast('Select a viewing log first');if(!body||body.length<20)return toast('Reviews must be at least 20 characters.');
+ const it=D.items[c.type+':'+c.id],log=it?.logs?.find(x=>String(x.lid)===String(c.lid));
+ if(!it||!log)return toast('That viewing log is no longer available. Refresh and try again.');
+ const old=await SB.from('fs_reviews').select('id').eq('user_id',UID).eq('media_type',c.type).eq('media_id',c.id).eq('log_id',c.lid).maybeSingle();if(old.error)return toast(old.error.message);
+ const row={user_id:UID,media_type:c.type,media_id:c.id,media_title:it.title||'Film or TV',media_year:String(it.year||''),log_id:c.lid,watched_on:log.date||null,watch_rating:log.rating?Number(log.rating):null,watch_rewatch:!!log.rw,body,spoiler:!!$('#rv-spoiler')?.checked,updated_at:new Date().toISOString()};
+ const result=old.data?await SB.from('fs_reviews').update(row).eq('id',old.data.id):await SB.from('fs_reviews').insert(row);
+ if(result.error)return toast(result.error.message);
+ modal();const args=RV_ARGS[target]||[c.type,c.id,null];await reviewMount(target,...args);toast(old.data?'Review updated':'Review published for this watch log');
 }
 async function reviewLike(id){
  const old=(await SB.from('fs_review_reactions').select('id').eq('review_id',id).eq('user_id',UID).eq('kind','like').maybeSingle());
@@ -996,7 +1094,7 @@ $('#app').innerHTML=`<div class="bd" style="background-image:url(${esc(s.backdro
 <div class="acts2"><button class="btn p" onclick="logM()">+ Log ${m.type=='tv'?'show':'film'}</button><button class="btn" id="tfb" onclick="favTitle()" style="color:${s.titleFav?'#ff4d6d':'inherit'}">${s.titleFav?'♥ Title favorited':'♡ Favorite title'}</button><button class="btn" onclick="wl()">${s.wl?'✓ Watchlist':'+ Watchlist'}</button><button class="btn" onclick="tlM()">+ List</button>${m.imdb?`<a class="btn" target="_blank" rel="noopener" href="https://www.imdb.com/title/${m.imdb}">IMDb</a>`:''}<a class="btn" target="_blank" rel="noopener" href="https://www.themoviedb.org/${m.type}/${m.id}">TMDb</a>${m.type=='movie'?`<a class="btn" target="_blank" rel="noopener" href="https://letterboxd.com/film/${lbSlug(m.title)}/">Letterboxd</a>`:''}</div>${rt?`<p style="margin-top:16px"><span class="stars">${stars(rt.rating,0)}</span> <b>${rt.rating}</b><small> / 10 · latest rating</small></p>`:''}</div></div>
 <h2>Cast</h2><div class="cast">${m.cast.map(c=>pc(c,c.ch||'')).join('')||'<p class="mu">No cast listed.</p>'}</div>${m.crew.length?`<h2>Crew</h2><div class="cast">${m.crew.map(c=>pc(c,c.j.join(', '))).join('')}</div>`:''}
 ${m.col?`<a class="colb" href="#/collection/${m.col.id}" style="${(D.cols[m.col.id]?.backdrop||m.col.bd)?`background-image:linear-gradient(90deg,#000c,#0004),url(${esc(D.cols[m.col.id]?.backdrop||m.col.bd)})`:''}"><h3>Part of the ${esc(m.col.name.replace(/^the\s+/i,''))}</h3>${incl(m.col.inc)?`<p>Includes ${esc(incl(m.col.inc))}</p>`:''}<span>View the collection</span></a>`:''}
-${m.type=='tv'&&UID?'<div id="eps"></div>':''}<div id="film-reviews" style="margin-top:28px"></div>${logs.length?`<h2>Your logs</h2><div class="panel">${logs.map(l=>`<div class="lg"><div><b>${ldt(l)}</b>${l.rw?' <small>↻ rewatch</small>':''}<br><small>${l.date?'Week '+wk(l.date):'Date unknown'}${l.min?' · '+l.min+' min':''}</small>${l.note?`<p>${esc(l.note)}</p>`:''}</div><span><span class="stars">${stars(l.rating,0)}</span> <b>${l.rating||'–'}</b></span><button class="btn" onclick="favLog('${l.lid}')" style="color:${l.fav?'#ff4d6d':'inherit'}" title="Favorite this log">${l.fav?'♥':'♡'}</button><button class="btn" onclick="logM('${l.lid}')">Edit</button><button class="btn" onclick="delLog('${l.lid}')">Delete</button></div>`).join('')}</div>`:''}</main>`;epv();reviewMount('#film-reviews',m.type,m.id)}
+${m.type=='tv'&&UID?'<div id="eps"></div>':''}<div id="film-reviews" style="margin-top:28px"></div>${logs.length?`<h2>Your logs</h2><div class="panel">${logs.map(l=>`<div class="lg"><div><b>${ldt(l)}</b>${l.rw?' <small>↻ rewatch</small>':''}<br><small>${l.date?'Week '+wk(l.date):'Date unknown'}${l.min?' · '+l.min+' min':''}</small>${l.note?`<p>${esc(l.note)}</p>`:''}</div><span><span class="stars">${stars(l.rating,0)}</span> <b>${l.rating||'–'}</b></span><button class="btn" onclick="favLog('${l.lid}')" style="color:${l.fav?'#ff4d6d':'inherit'}" title="Favorite this log">${l.fav?'♥':'♡'}</button><button class="btn" onclick="logM('${l.lid}')">Edit</button><button class="btn" onclick="reviewWrite('${m.type}',${m.id},'#film-reviews','${l.lid}')">Review log</button><button class="btn" onclick="delLog('${l.lid}')">Delete</button></div>`).join('')}</div>`:''}</main>`;epv();reviewMount('#film-reviews',m.type,m.id)}
 function favLog(id){const l=D.items[key()].logs.find(x=>x.lid==id);l.fav=l.fav?0:1;save();dview()}
 function rtM(){const s=D.items[key()],c=s?.crt,logs=(s?.logs||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)),head=`<div class="rth"><img src="${esc(s?.poster||M.poster)}" alt=""><div><h2>Edit runtime</h2><small>${esc(M.title)}</small></div></div>`;if(!logs.length)return modal(head+`<p class="mu">Log a watch first, then come back to give it a custom runtime.</p><div class="rtfoot"><button class="btn" onclick="modal()">Close</button></div>`);modal(head+`<div class="rtbox"><label class="rtnum"><input id="crt" type="number" inputmode="numeric" min="1" max="1500" value="${c||''}" placeholder="${M.rt||0}" aria-label="Custom runtime in minutes" oninput="rtHint()" onkeydown="if(event.key=='Enter')saveRt()"> min</label><small id="rth"></small></div><div class="rtbar"><b>Which watches used it?</b>${logs.length>1?'<button onclick="rtAll()">Select all</button>':''}</div><div class="rtlist">${logs.map(l=>`<label class="rtw"><span>${ldt(l)}<small>${[l.rw?'Rewatch':'First watch',l.rating?'rated '+l.rating+' / 10':''].filter(Boolean).join(', ')}</small></span><input type="checkbox" class="crtw" value="${esc(l.lid)}" ${c&&l.min==c?'checked':''}></label>`).join('')}</div><div class="rtfoot"><button class="btn" onclick="modal()">Cancel</button><button class="btn p" onclick="saveRt()">Save</button></div>`);rtHint()}
 function rtHint(){const v=Number($('#crt').value),d=v-M.rt;$('#rth').textContent=v>0?Math.floor(v/60)+'h '+v%60+'m'+(M.rt?d?', '+Math.abs(d)+' min '+(d>0?'longer':'shorter')+' than TMDB':', same as TMDB':''):M.rt?'TMDB runtime is '+M.rt+' min':'Enter your cut’s length'}
