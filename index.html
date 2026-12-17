@@ -216,6 +216,9 @@ html:has(body.wone .wp),html:has(.wp) body.wone{background:#0f1117!important}bod
 .mn-friend:has(input:focus-visible){outline:2px solid var(--ac)}
 .sf-conn{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.sf-conn .btn b{margin-right:4px}.pf-conn-list{max-height:55vh;overflow:auto}
 .ach-b{display:inline-block;vertical-align:middle;flex:none}.ach-b.xs{--ach-num:0}.ach-b.lk{filter:grayscale(1) brightness(.6);opacity:.75}
+.ach-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.ach-c{display:flex;gap:12px;padding:14px;background:var(--sf);border:1px solid var(--ln);border-radius:14px}
+.ach-c>div{flex:1;min-width:0}.ach-c small{display:block;color:var(--mu)}.ach-c progress{width:100%;accent-color:var(--ac)}
 </style></head><body>
 <header style="display:none"><a class="logo" href="#/">film<b>stack</b></a><nav><a href="#/diary">Diary</a><a href="#/library">Library</a><a href="#/favs">Favorites</a><a href="#/stats">Stats</a><a href="#/wrapped">Wrapped</a><a href="#/watchlist">Watchlist</a><a href="#/lists">Lists</a><a href="#/social">Social</a></nav><form onsubmit="return srch()"><input id="q" oninput="deb(srch)" placeholder="Search…"></form><button class="bell" onclick="ntM()" title="Notifications">🔔<b id="bc" style="display:none"></b></button><span id="gb"><button class="btn" onclick="authM('in')">Sign in</button><button class="btn p" onclick="authM('up')">Sign up</button></span><a class="av" href="#/profile" id="ub"></a><!-- WPREVIEW-BUTTON: delete this line to remove the preview button --><a class="btn" id="wpvb" href="#/wpreview" style="display:none">Preview Wrapped</a></header>
 <div id="app"></div><div id="md"></div><div id="zm"></div><div id="sy"></div>
@@ -267,10 +270,10 @@ function applyTheme(){const t=D?(D.theme=='Custom'?D.custom:TH[D.theme]||TH.Midn
 async function api(p,q=''){const K=D.key||TMDB_KEY;if(!K)throw Error(UID?'Add your TMDb API key in Settings to load movies and shows.':'This site isn’t connected to TMDb yet (no API key has been set).');const bear=K.length>40,r=await fetch('https://api.themoviedb.org/3'+p+'?'+(bear?'':'api_key='+K+'&')+q,bear?{headers:{Authorization:'Bearer '+K}}:{});if(!r.ok)throw Error(r.status==401?'TMDb rejected your API key. Check it in Settings.':'TMDb error '+r.status);return r.json()}
 /* auth */
 /* auth, guests & public profiles */
-const UNRE=/^[a-z0-9_]{2,20}$/,GATE=['diary','library','favs','stats','wrapped','watchlist','lists','list','settings','profile','social','movie-night'],
+const UNRE=/^[a-z0-9_]{2,20}$/,GATE=['diary','library','favs','stats','wrapped','watchlist','lists','list','settings','profile','social','movie-night','achievements'],
 GATEN={diary:'diary',library:'library',favs:'favorites',stats:'stats',wrapped:'wrapped',watchlist:'watchlist',lists:'lists',list:'lists',settings:'settings',profile:'profile',social:'social feed','movie-night':'Movie Night Picker'},
 cleanName=s=>{const v=String(s||'').toLowerCase().replace(/[^a-z0-9_]+/g,'_').replace(/^_+|_+$/g,'').slice(0,20);return v.length>=2?v:(v+'user').slice(0,20)},
-isAdm=()=>U==='admin',NAVH=g=>g?'<a href="#/social">Social</a>':'<a href="#/diary">Diary</a><a href="#/library">Library</a><a href="#/favs">Favorites</a><a href="#/stats">Stats</a><a href="#/wrapped">Wrapped</a><a href="#/watchlist">Watchlist</a><a href="#/lists">Lists</a><a href="#/social">Social</a>'+(isAdm()?'<a href="#/members">Members</a>':''),
+isAdm=()=>U==='admin',NAVH=g=>g?'<a href="#/social">Social</a>':'<a href="#/diary">Diary</a><a href="#/library">Library</a><a href="#/favs">Favorites</a><a href="#/stats">Stats</a><a href="#/achievements">Achievements</a><a href="#/wrapped">Wrapped</a><a href="#/watchlist">Watchlist</a><a href="#/lists">Lists</a><a href="#/social">Social</a>'+(isAdm()?'<a href="#/members">Members</a>':''),
 GB=/\b(logM|favTitle|favLog|delLog|wl|tlM|tl|folP|favP|imgM|phM|topM|setTop|menu|tmenu|rtM|saveRt|rtAll|ntM|profM|avM|bnM|colM|colBM|listM|saveL|rmL|resCol|setImg|upl|csvPick|imp|delAcc)\(/,
 profUrl=u=>location.href.split('#')[0]+'#/u/'+encodeURIComponent(u);
 /* guests can look around, but anything that edits asks them to sign in */
@@ -294,7 +297,7 @@ async function claimName(user){const base=cleanName(user.user_metadata?.name||(u
   return base}
 function pubSnap(){const items={};
   for(const[k,i]of Object.entries(D.items)){if(!i.logs?.length&&!i.wl&&!i.titleFav)continue;
-    items[k]={id:i.id,type:i.type,title:i.title,year:i.year,date:i.date,poster:i.poster,backdrop:i.backdrop,genres:i.genres,dir:i.dir,dirIds:i.dirIds,cast:(i.cast||[]).slice(0,10).map(c=>({n:c.n,id:c.id})),rt:i.rt,eps:i.eps,wl:i.wl?1:0,titleFav:i.titleFav?1:0,logs:(i.logs||[]).map(({note,...l})=>l)}}
+    items[k]={id:i.id,type:i.type,title:i.title,year:i.year,date:i.date,poster:i.poster,backdrop:i.backdrop,genres:i.genres,dir:i.dir,dirIds:i.dirIds,cast:(i.cast||[]).slice(0,10).map(c=>({n:c.n,id:c.id})),rt:i.rt,eps:i.eps,wl:i.wl?1:0,titleFav:i.titleFav?1:0,logs:(i.logs||[]).map(({note,hm,...l})=>l)}}
   return{profile:D.profile,theme:D.theme,custom:D.custom,tz:D.tz,social:{shareActivity:D.social?.shareActivity!==false},items,
     lists:D.lists.map(l=>({id:l.id,name:l.name,pin:l.pin,upd:l.upd,kind:l.kind,items:new Array((l.items||[]).length).fill(0)})),
     people:Object.fromEntries(Object.entries(D.people).filter(([,v])=>v.fav).map(([k,v])=>[k,{name:v.name,fav:1,photo:String(v.photo||'').startsWith('data:')?'':v.photo}]))}}
@@ -472,7 +475,7 @@ function selMove(d){const c=cardsEl();if(!c.length)return;let i=SEL;
   SEL=i;c.forEach((x,j)=>x.classList.toggle('ksel',j==i));c[i].scrollIntoView({block:'nearest',behavior:'smooth'})}
 async function quickLog(el){const m=(el.getAttribute('href')||'').match(/#\/(movie|tv)\/(\d+)/);if(!m)return toast('Open this one to log it — quick-log works on movies and shows');
   try{const d=await detail(m[1],m[2]);M=d;ens();const s=D.items[key()],day=today(),dl=allLogs().filter(x=>x.date==day).sort(cmpLog);dl.forEach((x,j)=>{D.items[x.type+':'+x.id].logs.find(y=>y.lid==x.lid).ord=j});
-    const o={lid:Date.now().toString(36),date:day,rating:0,min:d.type=='tv'?(d.rt*d.eps||d.rt):d.rt,note:'',fav:0,rw:s.logs.length?1:0,ord:dl.length};s.logs.push(o);save();
+    const o={lid:Date.now().toString(36),date:day,rating:0,min:d.type=='tv'?(d.rt*d.eps||d.rt):d.rt,note:'',fav:0,rw:s.logs.length?1:0,ord:dl.length,hm:achTime()};s.logs.push(o);save();
     QL={k:key(),lid:o.lid,t:Date.now()};const sm=el.querySelector('small');if(sm&&!/logged/.test(sm.textContent))sm.textContent+=' · ✓ logged';
     toast(`Logged ${d.title} · press 1–9 or 0 to rate · Z to undo`)}catch(e){toast(e.message)}}
 function rateQL(k){const l=D.items[QL.k]?.logs.find(x=>x.lid==QL.lid);if(!l){QL=null;return}const n=k=='0'?10:+k;l.rating=l.rating==n?n-.5:n;QL.t=Date.now();save();toast(`★ ${l.rating} · ${D.items[QL.k].title}`)}
@@ -520,9 +523,9 @@ A('film','movie-marathon','Movie Marathon','Watch 5 different movies in one day'
  .forEach(([s,n,c,t,g])=>A('film',s,n,`Watch ${c.toLocaleString('en')} unique movies`,'unique',c,t,g));
 /* B · rewatching ("rewatch N times" = N rewatches, i.e. N+1 watches) */
 A('rewatch','worth-another-watch','Worth Another Watch','Rewatch a movie for the first time','maxRewatch',1,'special','repeat');
-A('rewatch','again','Again?!','Rewatch the same movie 3 times','maxRewatch',3,'bronze','repeat');
-A('rewatch','comfort-movie','Comfort Movie','Rewatch the same movie 5 times','maxRewatch',5,'silver','repeat');
-A('rewatch','an-old-friend','An Old Friend','Rewatch the same movie 10 times','maxRewatch',10,'gold','repeat');
+A('rewatch','again','Again?!','Watch the same movie 3 times','maxWatches',3,'bronze','repeat');
+A('rewatch','comfort-movie','Comfort Movie','Watch the same movie 5 times','maxWatches',5,'silver','repeat');
+A('rewatch','an-old-friend','An Old Friend','Watch the same movie 10 times','maxWatches',10,'gold','repeat');
 A('rewatch','cant-get-enough','Can\u2019t Get Enough','Reach 25 watches of one movie','maxWatches',25,'gold','heart');
 A('rewatch','on-repeat','On Repeat','Reach 50 watches of one movie','maxWatches',50,'platinum','heart');
 A('rewatch','forever-favourite','Forever Favourite','Reach 100 watches of one movie','maxWatches',100,'platinum','crown');
@@ -577,16 +580,16 @@ A('rating','no-middle-ground','No Middle Ground','Give 10 movies a 10/10 and 10 
 A('rating','generous-reviewer','Generous Reviewer','Have an average rating above 8.5','avgHigh',1,'silver','smile');
 A('rating','tough-crowd','Tough Crowd','Have an average rating below 5','avgLow',1,'silver','frown');
 A('rating','unbiased','Unbiased?','Rate 100 different movies','rated',100,'gold','scale');
-/* H · watchlist (cumulative watchlist events aren't recorded yet → `needs`) */
+/* H · watchlist: adds = every title ever seen on the list; watched/cleared are recorded from real changes between checks (see achTrack) */
 A('watchlist','planning-ahead','Planning Ahead','Add your first movie to your watchlist','wl',1,'bronze','bookmark');
 A('watchlist','the-waiting-game','The Waiting Game','Add 10 titles to your watchlist','wl',10,'bronze','bookmark');
 A('watchlist','so-much-to-watch','So Much to Watch','Add 50 titles to your watchlist','wl',50,'silver','bookmark');
 A('watchlist','endless-backlog','Endless Backlog','Add 100 titles to your watchlist','wl',100,'gold','bookmark');
-A('watchlist','finally','Finally!','Watch a movie from your watchlist','wlWatched',1,'bronze','check',{needs:'wl-events'});
-A('watchlist','one-down','One Down','Watch 10 movies from your watchlist','wlWatched',10,'silver','check',{needs:'wl-events'});
-A('watchlist','watchlist-warrior','Watchlist Warrior','Watch 25 movies from your watchlist','wlWatched',25,'gold','check',{needs:'wl-events'});
-A('watchlist','fresh-start','Fresh Start','Completely clear your watchlist','wlCleared',1,'special','check',{needs:'wl-events'});
-A('watchlist','always-prepared','Always Prepared','Have 25 titles ready to watch','wl',25,'silver','bookmark');
+A('watchlist','finally','Finally!','Watch a movie from your watchlist','wlWatched',1,'bronze','check');
+A('watchlist','one-down','One Down','Watch 10 movies from your watchlist','wlWatched',10,'silver','check');
+A('watchlist','watchlist-warrior','Watchlist Warrior','Watch 25 movies from your watchlist','wlWatched',25,'gold','check');
+A('watchlist','fresh-start','Fresh Start','Completely clear your watchlist','wlCleared',1,'special','check');
+A('watchlist','always-prepared','Always Prepared','Have 25 titles ready to watch','wlPeak',25,'silver','bookmark');
 /* I · collections */
 A('franchise','franchise-starter','Franchise Starter','Watch 2 films from the same collection','maxCol',2,'bronze','layers');
 A('franchise','franchise-fan','Franchise Fan','Watch 5 films from the same collection','maxCol',5,'silver','layers');
@@ -604,7 +607,7 @@ A('streak','every-month','Every Month','Watch at least one movie every month for
 A('streak','new-year-new-films','New Year, New Films','Log a movie on January 1','newYear',1,'special','sparkle');
 A('streak','christmas-cinema','Christmas Cinema','Log a movie on December 25','xmas',1,'special','tree');
 A('streak','weekend-watcher','Weekend Watcher','Watch films on 10 different weekends','weekends',10,'silver','sun');
-A('streak','midnight-movie','Midnight Movie','Log a film between midnight and 4 AM','midnight',1,'special','moon',{needs:'log-time'});
+A('streak','midnight-movie','Midnight Movie','Log a film between midnight and 4 AM','midnight',1,'special','moon');
 /* K · special & hidden */
 A('secret','the-one','The One','Watch a movie released in 2001','y2001',1,'special','monolith',{hidden:1});
 A('secret','may-the-force-be-with-you','May the Force Be With You','Watch a Star Wars film on May 4','may4',1,'special','saber',{hidden:1});
@@ -616,7 +619,7 @@ A('secret','short-and-sweet','Short and Sweet','Watch 10 films under 90 minutes'
 A('secret','old-but-gold','Old but Gold','Watch a film more than 100 years old','old100',1,'special','strip',{hidden:1});
 A('secret','the-collector','The Collector','Create 10 custom lists','lists',10,'silver','stack');
 A('secret','curator','Curator','Add 100 titles to custom lists','listTitles',100,'gold','stack');
-A('secret','profile-perfection','Profile Perfection','Complete all available profile customization fields','profileFull',1,'special','person',{needs:'profile-fields'});
+A('secret','profile-perfection','Profile Perfection','Complete all available profile customization fields','profileFull',1,'special','person');
 A('secret','the-completionist','The Completionist','Unlock 50 achievements','unlocked',50,'gold','trophy');
 A('secret','achievement-hunter','Achievement Hunter','Unlock 100 achievements','unlocked',100,'platinum','trophy');
 })();
@@ -624,52 +627,85 @@ const ACHM=Object.fromEntries(ACH.map(a=>[a.id,a])),achSid=id=>id.replace('.','-
 
 /* ---------- metrics: everything is derived from real viewing records ---------- */
 function achStats(){
-  const S={G:{}},its=Object.values(D.items||{}),mv=its.filter(i=>i.type=='movie'&&i.logs?.length),tv=its.filter(i=>i.type=='tv'),td=today();
-  const ok=d=>/^\d{4}-\d\d-\d\d$/.test(d||''),dn=d=>Date.parse(d+'T00:00:00Z')/864e5,mx=a=>a.reduce((m,x)=>x>m?x:m,0);
+  const S={G:{}},its=Object.values(D.items||{}),mv=its.filter(i=>i.type=='movie'&&i.logs?.length).map(i=>({...i,logs:achDedupe(i.logs)})),tv=its.filter(i=>i.type=='tv'),td=today();
+  const ok=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')&&d<=td&&!!new Date(d+'T00:00:00Z').toJSON()?.startsWith(d),dn=d=>Date.parse(d+'T00:00:00Z')/864e5,mx=a=>a.reduce((m,x)=>x>m?x:m,0);
   const run=a=>{let b=0,c=0,p=null;[...new Set(a)].sort((x,y)=>x-y).forEach(n=>{c=p!==null&&n==p+1?c+1:1;p=n;if(c>b)b=c});return b};
   /* movies: every log is one watch; each title counts once for "unique" */
   S.watches=mv.reduce((s,i)=>s+i.logs.length,0);S.unique=mv.length;
   S.maxWatches=mx(mv.map(i=>i.logs.length));S.maxRewatch=Math.max(0,S.maxWatches-1);S.rewatched=mv.filter(i=>i.logs.length>1).length;
   /* dates (logs with an unknown date still count above, just not here) */
   const day={},mins={},all=new Set,mon=new Set,hor=(i)=>(i.genres||[]).includes('Horror');let spo={},fri=0,ny=0,xm=0,m4=0;
-  mv.forEach(i=>i.logs.forEach(l=>{const d=l.date;if(!ok(d))return;(day[d]??=new Set).add(i.id);mins[d]=(mins[d]||0)+(+l.min||0);all.add(d);mon.add(+d.slice(0,4)*12+ +d.slice(5,7)-1);
-    const md=d.slice(5),dow=(dn(d)+4)%7;if(md=='01-01')ny=1;if(md=='12-25')xm=1;if(md=='05-04'&&/star wars/i.test(i.title||''))m4=1;
+  mv.forEach(i=>i.logs.forEach(l=>{const d=l.date;if(!ok(d))return;(day[d]??=new Set).add(i.id);mins[d]=(mins[d]||0)+(+l.min>0?+l.min:+i.rt>0?+i.rt:0);all.add(d);mon.add(+d.slice(0,4)*12+ +d.slice(5,7)-1);
+    const md=d.slice(5),dow=(dn(d)+4)%7;if(md=='01-01')ny=1;if(md=='12-25')xm=1;if(md=='05-04'&&(+i.cid===10||/star wars/i.test(i.title||'')))m4=1;
     if(hor(i)){if(dow==5&&md.slice(3)=='13')fri=1;if(md.slice(0,2)=='10'){const y=d.slice(0,4);spo[y]=(spo[y]||0)+1}}}));
   tv.forEach(i=>[...Object.values(i.ep||{}),...(i.erw||[]).map(l=>l.date),...(i.swl||[]).map(l=>l.date),...(i.logs||[]).map(l=>l.date)].forEach(d=>ok(d)&&all.add(d)));
   S.maxDay=mx(Object.values(day).map(s=>s.size));S.maxMin=mx(Object.values(mins));S.streak=run([...all].map(dn));S.monthRun=run([...mon]);
-  S.newYear=ny;S.xmas=xm;S.may4=m4;S.fri13=fri;S.spooky=mx(Object.values(spo));
-  S.weekends=new Set([...all].map(dn).filter(n=>[6,0].includes((n+4)%7)).map(n=>(n+4)%7==0?n-1:n)).size;
-  /* TV: first watches = s.ep, rewatched episodes = s.erw, season rewatches = s.swl, whole-show logs only if no episode data */
+  S.midnight=mv.some(i=>i.logs.some(l=>/^0[0-3]:/.test(l.hm||'')))?1:0;S.newYear=ny;S.xmas=xm;S.may4=m4;S.fri13=fri;S.spooky=mx(Object.values(spo));
+  S.weekends=new Set(Object.keys(day).map(dn).filter(n=>[6,0].includes((n+4)%7)).map(n=>(n+4)%7==0?n-1:n)).size;
+    /* TV — the site's own definitions: episode = key in s.ep (first watch) or entry in s.erw (rewatch) or a season rewatch in s.swl;
+     a season is finished when s.sr[n] exists (the site sets it) or every episode of it (sl[n].c) is logged;
+     "caught up" = every season whose air date has passed is finished (same test as the site's "Finished <show>" prompt);
+     a series is finished when TMDb status is Ended/Canceled AND all its seasons are finished. */
   S.tvEps=0;S.seasonsDone=0;S.caughtUp=0;S.finished=0;
-  tv.forEach(i=>{const e=Object.keys(i.ep||{}).length,sw=(i.swl||[]).reduce((s,l)=>s+((i.sl||[]).find(x=>x.n==l.n)?.c||0),0);
-    S.tvEps+=e+(i.erw||[]).length+sw+(!e&&i.logs?.length?i.logs.length*(i.eps||1):0);S.seasonsDone+=Object.keys(i.sr||{}).length;
-    const full=i.eps>0&&e>=i.eps;if(full)S.caughtUp++;if(['Ended','Canceled'].includes(i.status)&&(full||(!e&&i.logs?.length)))S.finished++});
-  /* genres / world / eras (movies only, each title once) */
-  const co=new Set,la=new Set,dc=new Set,yr=new Date(td).getFullYear();S.foreign=0;S.silent=0;S.pre1970=0;S.pre1960=0;S.y2001=0;S.long3h=0;S.short=0;S.old100=0;
-  mv.forEach(i=>{(i.genres||[]).forEach(g=>S.G[g]=(S.G[g]||0)+1);(i.countries||[]).forEach(c=>co.add(c));
-    const L=i.langs||[];L.filter(x=>x!='No Language').forEach(x=>la.add(x));if(L.length&&!L.includes('English')&&!L.includes('No Language'))S.foreign++;if(L.includes('No Language'))S.silent++;
-    const y=+i.year;if(y){dc.add(Math.floor(y/10));if(y<1970)S.pre1970++;if(y<1960)S.pre1960++;if(y==2001)S.y2001=1;if(y<=yr-100)S.old100=1}
+  tv.forEach(i=>{
+    const sl=(Array.isArray(i.sl)?i.sl:[]).filter(x=>x&&+x.n>0&&+x.c>0),keys=Object.keys(i.ep||{}),main=keys.filter(k=>+k.split(':')[0]>0),sr=i.sr||{},per={};
+    main.forEach(k=>{const n=k.split(':')[0];per[n]=(per[n]||0)+1});
+    const sw=achDedupe(i.swl).reduce((t,l)=>t+(sl.find(x=>x.n==l.n)?.c||0),0),whole=!keys.length&&achDedupe(i.logs).length>0;
+    S.tvEps+=keys.length+achDedupe(i.erw).length+sw+(whole?achDedupe(i.logs).length*(i.eps>0?i.eps:1):0);
+    const sd=n=>!!sr[n]||(per[n]||0)>=(sl.find(x=>x.n==n)?.c||Infinity);
+    const done=new Set([...Object.keys(sr).filter(n=>sr[n]&&+n>0),...sl.filter(x=>sd(x.n)).map(x=>String(x.n))]),ended=['Ended','Canceled'].includes(i.status);
+    S.seasonsDone+=done.size||(whole&&ended?Math.max(1,sl.length):0);
+    const full=(i.eps>0&&main.length>=i.eps)||(sl.length>0&&sl.every(x=>(per[x.n]||0)>=x.c)),aired=sl.filter(x=>x.d&&x.d<=td),allDone=sl.length>0&&sl.every(x=>sd(x.n));
+    if(full||(aired.length>0&&aired.every(x=>sd(x.n)))||(whole&&ended))S.caughtUp++;
+    if(ended&&(full||allDone||whole))S.finished++});
+  /* genres / world / eras (movies only, each title once; blank/duplicate metadata ignored) */
+  const co=new Set,la=new Set,dc=new Set,yr=new Date(td).getFullYear(),cl=a=>[...new Set((Array.isArray(a)?a:[]).map(x=>String(x??'').trim()).filter(Boolean))];S.foreign=0;S.silent=0;S.pre1970=0;S.pre1960=0;S.y2001=0;S.long3h=0;S.short=0;S.old100=0;
+  mv.forEach(i=>{cl(i.genres).forEach(g=>S.G[g]=(S.G[g]||0)+1);cl(i.countries).forEach(c=>co.add(c));
+    const L=cl(i.langs),real=L.filter(x=>x!='No Language'),y=achYear(i,yr);real.forEach(x=>la.add(x));
+    if(real.length&&!real.includes('English'))S.foreign++;                 /* foreign = has a known spoken language and English isn't one */
+    if(L.includes('No Language')&&y&&y<=1936)S.silent++;                  /* silent = "No Language" AND released 1936 or earlier */
+    if(y){dc.add(Math.floor(y/10));if(y<1970)S.pre1970++;if(y<1960)S.pre1960++;if(y==2001)S.y2001=1;if(y<yr-100)S.old100=1}
     if(i.rt>180)S.long3h=1;if(i.rt>0&&i.rt<90)S.short++});
   S.genres=Object.keys(S.G).length;S.countries=co.size;S.languages=la.size;S.decades=dc.size;
-  /* directors / actors / duos */
-  const dr={},ac={},du={};
-  mv.forEach(i=>{new Set(i.dir||[]).forEach(n=>dr[n]=(dr[n]||0)+1);const c=[...new Set((i.cast||[]).map(x=>x.n).filter(Boolean))].sort();c.forEach(n=>ac[n]=(ac[n]||0)+1);
-    for(let a=0;a<c.length;a++)for(let b=a+1;b<c.length;b++){const k=c[a]+'|'+c[b];du[k]=(du[k]||0)+1}});
+    /* directors / actors / duos: each film counts once per person (rewatches don't add). "Actors" = the top-billed cast FilmStack stores (up to 20);
+     "same two actors" pairs are taken from the first 10 billed so big casts stay fast. Names are trimmed; blanks ignored. */
+  const dr=Object.create(null),ac=Object.create(null),du=Object.create(null);
+  mv.forEach(i=>{cl(i.dir).forEach(n=>dr[n]=(dr[n]||0)+1);
+    const cast=cl((Array.isArray(i.cast)?i.cast:[]).map(x=>x&&x.n)),c=cast.slice().sort(),lead=cast.slice(0,10).sort();c.forEach(n=>ac[n]=(ac[n]||0)+1);
+    for(let a=0;a<lead.length;a++)for(let b=a+1;b<lead.length;b++){const k=lead[a]+'|'+lead[b];du[k]=(du[k]||0)+1}});
   S.maxDir=mx(Object.values(dr));S.directors=Object.keys(dr).length;S.maxActor=mx(Object.values(ac));S.actors=Object.keys(ac).length;S.maxDuo=mx(Object.values(du));
-  /* ratings: latest rating per movie */
-  const rt=mv.map(latestR).filter(Boolean);S.rated=rt.length;S.tens=rt.filter(r=>r>=10).length;S.ones=rt.filter(r=>r<=1).length;S.lows=rt.filter(r=>r<=3).length;S.extremes=Math.min(S.tens,S.ones);
+  /* ratings: one rating per movie = its latest rated log (0 = unrated; values outside 0–10 ignored). Scale is 0.5–10 in half steps.
+     tens = 10/10 · ones = 1/10 or lower (0.5 included) · lows = 3/10 or lower · average badges need at least 10 rated movies */
+  const rt=mv.map(latestR).map(Number).filter(r=>r>0&&r<=10);S.rated=rt.length;S.tens=rt.filter(r=>r>=10).length;S.ones=rt.filter(r=>r<=1).length;S.lows=rt.filter(r=>r<=3).length;S.extremes=Math.min(S.tens,S.ones);
   const av=rt.length?rt.reduce((s,r)=>s+r,0)/rt.length:0;S.avgHigh=rt.length>=10&&av>8.5?1:0;S.avgLow=rt.length>=10&&av<5?1:0;
-  /* collections */
+  /* collections: maxCol = most distinct logged films from one collection. A collection is COMPLETE when it has at least 2 released films
+     (part has a release date on/before today) and every one of them is logged. Collections whose film list hasn't synced yet (parts:null) never count. */
   const cn={};mv.forEach(i=>{if(i.cid)(cn[i.cid]??=new Set).add(i.id)});S.maxCol=mx(Object.values(cn).map(s=>s.size));
-  S.colDone=Object.values(D.cmeta||{}).filter(m=>{const rp=(m.parts||[]).filter(p=>p.d&&p.d<=td);return rp.length>1&&rp.every(p=>D.items['movie:'+p.id]?.logs?.length)}).length;
+  S.colDone=Object.values(D.cmeta||{}).filter(m=>{const rp=[...new Map((Array.isArray(m?.parts)?m.parts:[]).filter(p=>p&&p.d&&p.d<=td).map(p=>[p.id,p])).values()];return rp.length>1&&rp.every(p=>D.items['movie:'+p.id]?.logs?.length)}).length;
   /* state-based counts (kept as high-water marks so deleting later never revokes) */
-  const ls=(D.lists||[]).filter(l=>l.kind!='people');S.wl=its.filter(i=>i.wl).length;S.lists=ls.length;S.listTitles=ls.reduce((s,l)=>s+(l.items?.length||0),0);
+  const ls=(D.lists||[]).filter(l=>l.kind!='people');const H=D.ach?.hw||{},cur=its.filter(i=>i.wl);S.wl=new Set([...(H.wlEver||[]),...cur.map(achKey)]).size;S.wlPeak=Math.max(cur.length,H.wlPeak||0);S.wlWatched=new Set(H.wlw||[]).size;S.wlCleared=H.cleared?1:0;S.profileFull=['name','bio','loc','fg','quote','link','avatar','banner'].every(k=>String(D.profile?.[k]||'').trim())?1:0;S.lists=ls.length;S.listTitles=ls.reduce((s,l)=>s+(l.items?.length||0),0);
   return S}
+const achYear=(i,cur)=>{const y=+i.year||+String(i.date||'').slice(0,4);return y>=1870&&y<=cur+1?y:0};
+const achDedupe=ls=>{const seen=new Set;return(ls||[]).filter(l=>{if(!l.lid)return true;if(seen.has(l.lid))return false;seen.add(l.lid);return true})};
+const achKey=i=>i.type+':'+i.id;
+/* Watchlist events. FilmStack only stores *current* watchlist state, so real events are recorded by comparing each check with the previous one
+   (snapshot in D.ach.hw.snap). Nothing is guessed for the past: history before this feature isn't backfilled.
+   wlEver  = every title ever seen on the list      wlPeak = most titles on it at once
+   wlw     = movies that were on the list, unwatched at the last check, and are logged now      cleared = list went from non-empty to empty by removing titles */
+function achTrack(){
+  const H=D.ach.hw,its=Object.values(D.items||{}),cur=its.filter(i=>i.wl),w=cur.map(achKey),p=H.snap,before=JSON.stringify([H.snap,H.wlEver,H.wlPeak,H.wlw,H.cleared]);
+  if(!p)H.wlPeak=Math.max(H.wlPeak||0,H.wl||0);            /* Part 1 saved the peak count in hw.wl */
+  H.wlEver=[...new Set([...(H.wlEver||[]),...w])];H.wlPeak=Math.max(H.wlPeak||0,w.length);
+  if(p){const pl=new Set(p.l),got=p.w.filter(k=>!pl.has(k)&&D.items[k]?.type=='movie'&&D.items[k].logs?.length);
+    if(got.length)H.wlw=[...new Set([...(H.wlw||[]),...got])];
+    if(p.w.length&&!w.length&&H.wlEver.length>=5&&p.w.every(k=>D.items[k]&&!D.items[k].wl))H.cleared=1}   /* needs 5+ titles ever, and every title still exists (so it was removed, not lost) */
+  H.snap={w,l:cur.filter(i=>i.type=='movie'&&i.logs?.length).map(achKey)};
+  return JSON.stringify([H.snap,H.wlEver,H.wlPeak,H.wlw,H.cleared])!==before}
 const achVal=(S,k)=>k.startsWith('g:')?S.G[k.slice(2)]||0:+S[k]||0;
 
 /* ---------- evaluation: safe to run any number of times ---------- */
 function achRun(o={}){
-  const A=D.ach??={v:1,u:{},hw:{}};A.u??={};A.hw??={};const S=achStats(),fresh=[];let hwc=0;
+  const A=D.ach??={v:1,u:{},hw:{}};A.u??={};A.hw??={};const tr=achTrack(),S=achStats(),fresh=[];let hwc=tr?1:0;
   ['wl','lists','listTitles'].forEach(k=>{if(S[k]>(A.hw[k]||0)){A.hw[k]=S[k];hwc=1}else S[k]=A.hw[k]||0});
   const at=new Date().toISOString(),d=today();
   for(let pass=0;pass<3;pass++){let more=0;S.unlocked=Object.keys(A.u).length;
@@ -683,8 +719,14 @@ function achList(){const S=achStats();['wl','lists','listTitles'].forEach(k=>S[k
   return ACH.map(a=>{const u=D.ach?.u?.[a.id],p=achProgress(a.id,S);return{...a,unlocked:!!u,date:u?.d||'',backfilled:!!u?.bf,badge:'badge-'+achSid(a.id),...p}})}
 /* hooks */
 function achHook(){try{if(!D)return;const r=achRun();if(r.fresh.length)toast('\u{1F3C6} '+r.fresh[0].name+(r.fresh.length>1?' +'+(r.fresh.length-1)+' more':''))}catch(e){console.warn('achievements',e)}}
-function achBackfill(){try{if(!D)return;const r=achRun({backfill:1});if(r.changed)save()}catch(e){console.warn('achievements',e)}}
-
+function achBackfill(){try{if(!D)return;const first=!(D.ach?.bfv>=2),r=achRun({backfill:first});if(first)D.ach.bfv=2;if(first||r.changed)save()}catch(e){console.warn('achievements',e)}}
+const achTime=()=>{const f=z=>new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());try{return f(D?.tz||undefined)}catch(e){return f()}};
+const ACHF={s:'all',c:''};
+function achCard(a){const h=a.hidden&&!a.unlocked,tier=a.tier=='special'?'Special':a.tier[0].toUpperCase()+a.tier.slice(1)+' · '+a.rarity;
+  return`<div class="ach-c">${achBadge(a.id,64,{decorative:true})}<div><b>${h?'Hidden achievement':esc(a.name)}</b><small>${h?'Its requirement stays secret until you earn it.':esc(a.desc)}</small><small>${tier}</small>${a.unlocked?`<small>✓ Unlocked ${esc(a.date)}${a.backfilled?' (from your history)':''}</small>`:h?'<small>Locked</small>':`<progress max="${a.n}" value="${a.v}" aria-label="Progress"></progress><small>${a.v.toLocaleString()} of ${a.n.toLocaleString()}</small>`}</div></div>`}
+function achPage(){achMountSprite();const all=achList(),rows=all.filter(a=>(ACHF.s=='all'||(ACHF.s=='earned')==a.unlocked)&&(!ACHF.c||a.cat==ACHF.c)),
+  opt=(o,cur)=>o.map(([v,t])=>`<option value="${v}" ${v==cur?'selected':''}>${esc(t)}</option>`).join('');
+  $('#app').innerHTML=`<main><h1>Achievements</h1><p class="mu">${all.filter(a=>a.unlocked).length} of ${all.length} unlocked</p><p><select class="btn" aria-label="Status" onchange="ACHF.s=this.value;achPage()">${opt([['all','All'],['earned','Unlocked'],['locked','Locked']],ACHF.s)}</select> <select class="btn" aria-label="Category" onchange="ACHF.c=this.value;achPage()">${opt([['','Every category'],...Object.entries(ACH_CAT)],ACHF.c)}</select></p><div class="ach-g">${rows.map(achCard).join('')||'<p class="mu">Nothing here yet. Log something to start earning badges.</p>'}</div></main>`}
 /* ---------- badge artwork: one inline sprite, built from the catalog ---------- */
 const _c=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0z`,_s=(d,w=2)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,_e=d=>`<path fill-rule="evenodd" d="${d}"/>`;
 const ACH_GLYPH={
@@ -775,6 +817,215 @@ function achSelfTest(){
     T('TV episodes counted (3 + 1 rewatch)',achStats().tvEps==4);T('season + series finished',D.ach.u['tv.season-complete']&&D.ach.u['tv.series-finale']&&D.ach.u['tv.all-caught-up']);
     D={items:{'movie:1':mk(1,'movie',{logs:[lg('')]})},lists:[],cmeta:{}};achRun();T('unknown-date log counts as a watch',D.ach.u['film.first-frame']);
     T('`needs` achievements never unlock',ACH.filter(a=>a.needs).every(a=>!D.ach.u[a.id]));
+      /* ---- Part 2: movies / rewatches / genres / world ---- */
+    const run=(items)=>{D={items:Object.fromEntries(items.map(i=>['movie:'+i.id,i])),lists:[],cmeta:{}};achRun();return D.ach.u},
+      seq=(n,f)=>Array.from({length:n},(_,k)=>f(k+1));
+    let u=run(seq(9,i=>mk(i,'movie',{logs:[lg('2024-01-'+String(i).padStart(2,'0'))]})));T('9 unique → no Getting Started',!u['film.getting-started']);
+    u=run(seq(10,i=>mk(i,'movie',{logs:[lg('2024-01-'+String(i).padStart(2,'0'))]})));T('10 unique → Getting Started',u['film.getting-started']&&!u['film.film-enthusiast']);
+    u=run(seq(24,i=>mk(i,'movie',{logs:[lg('2024-01-01')]})));T('24 unique → no Film Enthusiast',!u['film.film-enthusiast']);u=run(seq(25,i=>mk(i,'movie',{logs:[lg('2024-01-01')]})));T('25 unique → Film Enthusiast',u['film.film-enthusiast']);
+    u=run(seq(4,i=>mk(i,'movie',{logs:[lg('2024-05-05')]})));T('4 movies one day → Triple, not Marathon',u['film.triple-feature']&&!u['film.movie-marathon']);
+    u=run(seq(5,i=>mk(i,'movie',{logs:[lg('2024-05-05')]})));T('5 movies one day → Marathon',u['film.movie-marathon']);
+    u=run([mk(1,'movie',{logs:[lg('2024-05-05'),lg('2024-05-05')]})]);T('same movie twice in one day ≠ Double Feature',!u['film.double-feature']);
+    u=run([mk(1,'movie',{logs:[lg('2024-05-05')]}),mk(2,'movie',{logs:[lg('2024-05-06')]})]);T('2 movies on 2 days ≠ Double Feature',!u['film.double-feature']);
+    const dup=lg('2024-01-01');u=run([mk(1,'movie',{logs:[dup,{...dup},{...dup}]})]);T('duplicate log records (same lid) count once',achStats().watches==1&&!u['rewatch.worth-another-watch']);
+    u=run([mk(1,'movie',{logs:[lg('2024-01-01'),lg('2024-01-01')]})]);T('two distinct logs same day = 2 watches',achStats().watches==2&&u['rewatch.worth-another-watch']);
+    u=run([mk(1,'movie',{logs:[lg('2024-01-01')]})]);T('1 watch → no rewatch badge',!u['rewatch.worth-another-watch']);
+    const W=n=>run([mk(1,'movie',{logs:seq(n,k=>lg('2020-01-01'))})]);
+        u=W(2);T('2 watches → no Again?!',!u['rewatch.again']);u=W(3);T('3 watches → Again?!',u['rewatch.again']&&!u['rewatch.comfort-movie']);
+        u=W(4);T('4 watches → no Comfort Movie',!u['rewatch.comfort-movie']);u=W(5);T('5 watches → Comfort Movie',u['rewatch.comfort-movie']&&!u['rewatch.an-old-friend']);u=W(9);T('9 watches → no An Old Friend',!u['rewatch.an-old-friend']);u=W(10);T('10 watches → An Old Friend',u['rewatch.an-old-friend']);
+    u=W(24);T('24 watches → no Can’t Get Enough',!u['rewatch.cant-get-enough']);u=W(25);T('25 watches → Can’t Get Enough',u['rewatch.cant-get-enough']);
+    u=W(49);T('49 → no On Repeat',!u['rewatch.on-repeat']);u=W(50);T('50 → On Repeat',u['rewatch.on-repeat']);u=W(99);T('99 → no Forever Favourite',!u['rewatch.forever-favourite']);u=W(100);T('100 → Forever Favourite',u['rewatch.forever-favourite']);
+    u=run(seq(9,i=>mk(i,'movie',{logs:[lg('2020-01-01'),lg('2020-02-01')]})));T('9 movies watched twice → not yet',!u['rewatch.the-familiar-face']&&!u['rewatch.second-times-the-charm']);
+    u=run(seq(10,i=>mk(i,'movie',{logs:[lg('2020-01-01'),lg('2020-02-01')]})));T('10 movies watched twice → both rewatch badges',u['rewatch.the-familiar-face']&&u['rewatch.second-times-the-charm']);
+    u=run([mk(1,'movie',{logs:seq(30,k=>lg('2020-01-01'))})]);T('one movie ×30 ≠ 10 different rewatched',!u['rewatch.second-times-the-charm']);
+    const G=(n,g,extra={})=>run(seq(n,i=>mk(i,'movie',{genres:g,logs:[lg('2024-01-01')],...extra})));
+    u=run(seq(4,i=>mk(i,'movie',{genres:['G'+i],logs:[lg('2024-01-01')]})));T('4 genres → no Genre Explorer',!u['genre.genre-explorer']);u=run(seq(5,i=>mk(i,'movie',{genres:['G'+i],logs:[lg('2024-01-01')]})));T('5 genres → Genre Explorer',u['genre.genre-explorer']);
+    u=run(seq(10,i=>mk(i,'movie',{genres:['G'+i],logs:[lg('2024-01-01')]})));T('10 genres → Collector',u['genre.genre-collector']&&!u['genre.jack-of-all-genres']);u=run(seq(15,i=>mk(i,'movie',{genres:['G'+i],logs:[lg('2024-01-01')]})));T('15 genres → Jack of All Genres',u['genre.jack-of-all-genres']);
+    u=run(seq(5,i=>mk(i,'movie',{genres:['A','A',' A ','','B'],logs:[lg('2024-01-01')]})));T('duplicate/blank genre entries count once',achStats().genres==2);
+    u=G(24,['Action']);T('24 action → no Action Hero',!u['genre.action-hero']);u=G(25,['Action']);T('25 action → Action Hero',u['genre.action-hero']);
+    u=run([mk(1,'movie',{genres:['Action'],logs:seq(30,k=>lg('2024-01-01'))}),...seq(23,i=>mk(i+1,'movie',{genres:['Action'],logs:[lg('2024-01-01')]}))]);T('rewatches don’t inflate genre counts (24 titles, 53 watches)',!u['genre.action-hero']);
+    u=G(25,['Science Fiction']);T('Science Fiction maps',u['genre.sci-fi-explorer']);u=G(25,['Music']);T('Musical = TMDb “Music”',u['genre.musical-maestro']);u=G(25,['Documentary']);T('Documentary maps',u['genre.documentary-lover']);
+    u=run([...seq(24,i=>mk(i,'movie',{genres:['Action'],logs:[lg('2024-01-01')]})),mk(99,'movie',{genres:[],logs:[lg('2024-01-01')]})]);T('movie with no genres counts for nothing, breaks nothing',!u['genre.action-hero']);
+    const C=(n,f)=>run(seq(n,i=>mk(i,'movie',{countries:[f(i)],logs:[lg('2024-01-01')]})));
+    u=C(4,i=>'C'+i);T('4 countries → none',!u['world.around-the-world']);u=C(5,i=>'C'+i);T('5 countries → Around the World',u['world.around-the-world']);
+    u=C(9,i=>'C'+i);T('9 countries → no Global Cinephile',!u['world.global-cinephile']);u=C(10,i=>'C'+i);T('10 → Global Cinephile',u['world.global-cinephile']);
+    u=C(19,i=>'C'+i);T('19 → no World Traveler',!u['world.world-traveler']);u=C(20,i=>'C'+i);T('20 → World Traveler',u['world.world-traveler']);u=C(29,i=>'C'+i);T('29 → no International Expert',!u['world.international-expert']);u=C(30,i=>'C'+i);T('30 → International Expert',u['world.international-expert']);
+    u=C(10,i=>i%2?'France':' France ');T('“France” vs “ France ” = one country',achStats().countries==1);
+    u=run(seq(5,i=>mk(i,'movie',{countries:['France','Italy','Japan','Spain','India'],logs:[lg('2024-01-01')]})));T('one movie, many countries → each counts',u['world.around-the-world']);
+    u=run(seq(5,i=>mk(i,'movie',{countries:[],logs:[lg('2024-01-01')]})));T('missing countries → nothing, no crash',!u['world.around-the-world']&&achStats().countries==0);
+    const F=(n,l)=>run(seq(n,i=>mk(i,'movie',{langs:l,logs:[lg('2024-01-01')]})));
+    u=F(4,['French']);T('4 foreign films → none',!u['world.subtitles-on']);u=F(5,['French']);T('5 foreign films → Subtitles On',u['world.subtitles-on']);
+    u=F(5,['English','French']);T('English + French = not foreign',!u['world.subtitles-on']);u=F(5,[]);T('unknown language not foreign',!u['world.subtitles-on']);u=F(5,['No Language']);T('“No Language” only not foreign',!u['world.subtitles-on']);
+    u=F(5,['French','No Language']);T('French + No Language = foreign',u['world.subtitles-on']);
+    u=run(seq(4,i=>mk(i,'movie',{langs:['L'+i],logs:[lg('2024-01-01')]})));T('4 languages → none',!u['world.language-learner']);u=run(seq(5,i=>mk(i,'movie',{langs:['L'+i],logs:[lg('2024-01-01')]})));T('5 languages → Language Learner',u['world.language-learner']);
+    u=run(seq(5,i=>mk(i,'movie',{langs:['English','No Language','English'],logs:[lg('2024-01-01')]})));T('English counted once, “No Language” not a language',achStats().languages==1);
+    const Y=(y,x={})=>run([mk(1,'movie',{year:y,logs:[lg('2024-01-01')],...x})]);
+    u=Y('1927',{langs:['No Language']});T('No Language + 1927 → Silent Cinema',u['world.silent-cinema']);u=Y('1936',{langs:['No Language']});T('No Language + 1936 → silent (boundary)',u['world.silent-cinema']);u=Y('1937',{langs:['No Language']});T('No Language + 1937 → not silent',!u['world.silent-cinema']);
+    u=Y('2015',{langs:['No Language']});T('modern no-dialogue film not silent',!u['world.silent-cinema']);u=Y('1927',{langs:['English']});T('1927 with English listed not silent (no signal)',!u['world.silent-cinema']);u=Y('',{langs:['No Language'],date:''});T('silent: missing year → not awarded',!u['world.silent-cinema']);
+    u=Y('1969');T('1969 → A Classic Experience',u['world.a-classic-experience']);u=Y('1970');T('1970 → not pre-1970',!u['world.a-classic-experience']);
+    u=run(seq(9,i=>mk(i,'movie',{year:'1959',logs:[lg('2024-01-01')]})));T('9 films ≤1959 → no Golden Age',!u['world.golden-age']);u=run(seq(10,i=>mk(i,'movie',{year:'1959',logs:[lg('2024-01-01')]})));T('10 films 1959 → Golden Age',u['world.golden-age']);
+    u=run(seq(10,i=>mk(i,'movie',{year:'1960',logs:[lg('2024-01-01')]})));T('1960 is not before 1960',!u['world.golden-age']);
+    u=run(seq(10,i=>mk(i,'movie',{year:'',date:'1950-06-01',logs:[lg('2024-01-01')]})));T('missing year falls back to release date',u['world.golden-age']);
+    u=run(seq(10,i=>mk(i,'movie',{year:'abc',date:'',logs:[lg('2024-01-01')]})));T('garbage year ignored (no crash, no era badges)',!u['world.golden-age']&&achStats().decades==0);
+    u=run(seq(4,i=>mk(i,'movie',{year:String(1940+i*10),logs:[lg('2024-01-01')]})));T('4 decades → no Time Traveler',!u['world.time-traveler']);u=run(seq(5,i=>mk(i,'movie',{year:String(1940+i*10),logs:[lg('2024-01-01')]})));T('5 decades → Time Traveler',u['world.time-traveler']);
+    u=run([mk(1,'movie',{year:'1990',logs:[lg('2024-01-01')]}),mk(2,'movie',{year:'1999',logs:[lg('2024-01-01')]})]);T('1990 & 1999 = one decade',achStats().decades==1);
+    u=run(seq(9,i=>mk(i,'movie',{year:String(1900+i*10),logs:[lg('2024-01-01')]})));T('9 decades → no Decade Collector',!u['world.decade-collector']);u=run(seq(10,i=>mk(i,'movie',{year:String(1900+i*10),logs:[lg('2024-01-01')]})));T('10 decades → Decade Collector',u['world.decade-collector']);
+        /* ---- Part 3: TV / people / ratings / watchlist / collections ---- */
+    const PAST='2000-01-01',FUT='2999-01-01',tvk=(id,o={})=>({id,type:'tv',title:'S'+id,eps:0,status:'Returning Series',sl:[],ep:{},sr:{},erw:[],swl:[],logs:[],...o}),
+      epsOf=(n,s=1,from=1)=>Object.fromEntries(seq(n,k=>[s+':'+(from+k-1),'2024-01-01'])),runT=(items)=>{D={items:Object.fromEntries(items.map(i=>[i.type+':'+i.id,i])),lists:[],cmeta:{}};achRun();return D.ach.u};
+    /* TV — episode milestones (first watches + rewatches) */
+    const EP=n=>runT([tvk(1,{ep:{...epsOf(Math.min(n,30),1),...epsOf(Math.max(0,n-30),2)}})]);
+    u=EP(0);T('0 episodes → nothing',!u['tv.pilot-episode']);
+    [[1,'pilot-episode'],[10,'episode-one'],[25,'binge-watcher'],[50,'tv-enthusiast'],[100,'serial-binger'],[250,'television-addict'],[500,'tv-legend']].forEach(([n,s])=>{
+      u=EP(n);T(n+' episodes → '+s,u['tv.'+s]);if(n>1){u=EP(n-1);T((n-1)+' episodes → not '+s,!u['tv.'+s])}});
+    u=runT([tvk(1,{ep:epsOf(9),erw:[{lid:'a',k:'1:1',date:'2024-02-01'}]})]);T('9 first watches + 1 rewatch = 10 episodes',u['tv.episode-one']);
+    u=runT([tvk(1,{ep:epsOf(9),erw:[{lid:'a',k:'1:1',date:'2024-02-01'},{lid:'a',k:'1:1',date:'2024-02-01'}]})]);T('duplicate rewatch record (same lid) counts once',achStats().tvEps==10);
+    u=runT([tvk(1,{ep:epsOf(5),sl:[{n:1,c:5}],swl:[{lid:'s1',n:1,date:'2024-03-01'},{lid:'s1',n:1,date:'2024-03-01'}]})]);T('season rewatch adds that season’s episodes once (5+5)',achStats().tvEps==10);
+    u=runT([tvk(1,{eps:12,logs:[{lid:'w',date:'2024-01-01'}]})]);T('whole-show log w/o episode data = its episode count',achStats().tvEps==12&&u['tv.episode-one']);
+    u=runT([tvk(1,{eps:0,logs:[{lid:'w',date:'2024-01-01'}]})]);T('whole-show log with unknown episode count = 1',achStats().tvEps==1);
+    u=runT([tvk(1,{ep:epsOf(3),eps:12,logs:[{lid:'w',date:'2024-01-01'}]})]);T('whole-show log ignored when episode data exists',achStats().tvEps==3);
+    u=runT([tvk(1,{ep:{'0:1':'2024-01-01','1:1':'2024-01-01'}})]);T('special (season 0) counts as an episode watched',achStats().tvEps==2);
+    /* TV — seasons */
+    u=runT([tvk(1,{sl:[{n:1,c:10}],ep:epsOf(10)})]);T('all episodes of a season logged → Season Complete',u['tv.season-complete']);
+    u=runT([tvk(1,{sl:[{n:1,c:10}],ep:epsOf(9)})]);T('9 of 10 episodes → not complete',!u['tv.season-complete']);
+    u=runT([tvk(1,{sl:[{n:1,c:10}],ep:epsOf(9),sr:{1:{r:0,d:'2024-01-01'}}})]);T('site marked season finished (s.sr) → complete',u['tv.season-complete']);
+    u=runT([tvk(1,{sl:[{n:1,c:10},{n:2,c:10}],ep:epsOf(10,2)})]);T('season 2 complete counts even if season 1 not',achStats().seasonsDone==1);
+    u=runT([tvk(1,{sl:[{n:1,c:0}],ep:{}})]);T('season with 0 episodes is never “complete”',!u['tv.season-complete']);
+    /* TV — caught up */
+    const S2=(o={})=>tvk(1,{sl:[{n:1,c:10,d:PAST},{n:2,c:10,d:PAST},{n:3,c:10,d:FUT}],...o});
+    u=runT([S2({ep:{...epsOf(10,1),...epsOf(10,2)}})]);T('every aired season done, future season ignored → All Caught Up',u['tv.all-caught-up']&&!u['tv.series-finale']);
+    u=runT([S2({ep:epsOf(10,1)})]);T('one aired season missing → not caught up',!u['tv.all-caught-up']);
+    u=runT([S2({sr:{1:{r:0},2:{r:0}}})]);T('site finished flags on both aired seasons → caught up',u['tv.all-caught-up']);
+    u=runT([S2({ep:{...epsOf(10,1),...epsOf(9,2)}})]);T('9/10 of an aired season → not caught up',!u['tv.all-caught-up']);
+    u=runT([tvk(1,{eps:6,sl:[{n:1,c:6}],ep:epsOf(6)})]);T('season air date unknown: falls back to “every episode logged”',u['tv.all-caught-up']);
+    u=runT([tvk(1,{eps:6,sl:[{n:1,c:6}],ep:epsOf(5)})]);T('…and 5/6 is not',!u['tv.all-caught-up']);
+    u=runT([tvk(1,{sl:[{n:1,c:6}],ep:epsOf(6)}),tvk(2,{})]);T('a show with nothing logged never counts',achStats().caughtUp==1);
+    /* TV — finished series */
+    const FIN=(st,o={})=>tvk(1,{status:st,sl:[{n:1,c:4,d:PAST},{n:2,c:4,d:PAST}],ep:{...epsOf(4,1),...epsOf(4,2)},...o});
+    u=runT([FIN('Ended')]);T('Ended + all seasons done → Series Finale',u['tv.series-finale']);u=runT([FIN('Canceled')]);T('Canceled counts as finished',u['tv.series-finale']);
+    u=runT([FIN('Returning Series')]);T('Returning Series is caught up, not finished',!u['tv.series-finale']&&u['tv.all-caught-up']);
+    u=runT([FIN('Ended',{ep:epsOf(4,1)})]);T('Ended but season 2 unwatched → not finished',!u['tv.series-finale']);
+    u=runT([FIN('Ended',{ep:{...epsOf(4,1),...epsOf(3,2)}})]);T('Ended, last episode missing → not finished',!u['tv.series-finale']);
+    u=runT([FIN('Ended',{ep:epsOf(4,1),sr:{2:{r:8}}})]);T('Ended, season 2 flagged finished by site → finished',u['tv.series-finale']);
+    u=runT([tvk(1,{status:'Ended',eps:8,sl:[],ep:epsOf(8)})]);T('Ended, no season list: all episodes logged → finished',u['tv.series-finale']);
+    u=runT([tvk(1,{status:'Ended',eps:8,sl:[],ep:epsOf(7)})]);T('…7/8 is not',!u['tv.series-finale']);
+    u=runT([tvk(1,{status:'Ended',eps:8,logs:[{lid:'w',date:'2024-01-01'}]})]);T('Ended show logged as a whole → finished + a season done',u['tv.series-finale']&&u['tv.season-complete']);
+    u=runT([tvk(1,{status:'Returning Series',eps:8,logs:[{lid:'w',date:'2024-01-01'}]})]);T('airing show logged as a whole → not finished',!u['tv.series-finale']);
+    u=runT([tvk(1,{status:'',eps:8,ep:epsOf(8)})]);T('unknown status never counts as finished',!u['tv.series-finale']);
+    const FS=n=>runT(seq(n,i=>tvk(i,{status:'Ended',eps:3,ep:epsOf(3)})));
+    u=FS(4);T('4 finished series → no The Long Haul',u['tv.series-finale']&&!u['tv.the-long-haul']);u=FS(5);T('5 finished → The Long Haul',u['tv.the-long-haul']&&!u['tv.small-screen-expert']);
+    u=FS(9);T('9 finished → no Small Screen Expert',!u['tv.small-screen-expert']);u=FS(10);T('10 finished → Small Screen Expert',u['tv.small-screen-expert']);
+    /* People */
+    const DIR=(n,d,x=i=>({}))=>runT(seq(n,i=>mk(i,'movie',{dir:d(i),logs:[lg('2024-01-01')],...x(i)})));
+    u=DIR(4,i=>['Nolan']);T('4 films one director → none',!u['people.directors-vision']);u=DIR(5,i=>['Nolan']);T('5 → Director’s Vision',u['people.directors-vision']);
+    u=DIR(9,i=>['Nolan']);T('9 → no Auteur Admirer',!u['people.auteur-admirer']);u=DIR(10,i=>['Nolan']);T('10 → Auteur Admirer',u['people.auteur-admirer']);
+    u=DIR(19,i=>['Nolan']);T('19 → no Complete Collection',!u['people.the-complete-collection']);u=DIR(20,i=>['Nolan']);T('20 → The Complete Collection',u['people.the-complete-collection']);
+    u=DIR(5,i=>[i%2?'Nolan':' Nolan ']);T('“Nolan” and “ Nolan ” are one director',achStats().maxDir==5);
+    u=DIR(5,i=>['Nolan','Nolan','','  ']);T('repeated/blank director entries count once',achStats().maxDir==5&&achStats().directors==1);
+    u=runT([mk(1,'movie',{dir:['A'],logs:seq(9,k=>lg('2024-01-01'))})]);T('one film rewatched 9× is still 1 film by the director',achStats().maxDir==1);
+    u=runT(seq(5,i=>mk(i,'movie',{dir:['A','B'],logs:[lg('2024-01-01')]})));T('co-directed films credit both directors',achStats().maxDir==5&&achStats().directors==2);
+    u=DIR(9,i=>['D'+i]);T('9 different directors → no Behind the Camera',!u['people.behind-the-camera']);u=DIR(10,i=>['D'+i]);T('10 different directors → Behind the Camera',u['people.behind-the-camera']);
+    u=DIR(10,i=>[]);T('missing director data → nothing, no crash',!u['people.behind-the-camera']&&achStats().directors==0);
+    const ACT=(n,c)=>runT(seq(n,i=>mk(i,'movie',{cast:c(i),logs:[lg('2024-01-01')]})));
+    u=ACT(4,i=>[{n:'Tom'}]);T('4 films one actor → none',!u['people.starstruck']);u=ACT(5,i=>[{n:'Tom'}]);T('5 → Starstruck',u['people.starstruck']);
+    u=ACT(9,i=>[{n:'Tom'}]);T('9 → no Familiar Face',!u['people.familiar-face']);u=ACT(10,i=>[{n:'Tom'}]);T('10 → Familiar Face',u['people.familiar-face']);
+    u=ACT(19,i=>[{n:'Tom'}]);T('19 → no Superstar Fan',!u['people.superstar-fan']);u=ACT(20,i=>[{n:'Tom'}]);T('20 → Superstar Fan',u['people.superstar-fan']);
+    u=ACT(5,i=>[{n:'Tom'},null,{n:''},{},{n:'Tom'}]);T('null/blank/duplicate cast entries are safe and count once',achStats().maxActor==5&&achStats().actors==1);
+    u=ACT(5,i=>'not an array');T('malformed cast ignored',achStats().actors==0);
+    u=ACT(5,i=>[{n:'Tom'},{n:'Anna'}]);T('5 films, same two actors → Dynamic Duo',u['people.dynamic-duo']&&!u['people.dream-team']);
+    u=ACT(4,i=>[{n:'Tom'},{n:'Anna'}]);T('4 films same pair → no Dynamic Duo',!u['people.dynamic-duo']);
+    u=ACT(10,i=>i%2?[{n:'Tom'},{n:'Anna'}]:[{n:'Anna'},{n:'Tom'}]);T('10 films, pair in either billing order → Dream Team',u['people.dream-team']);u=ACT(9,i=>[{n:'Tom'},{n:'Anna'}]);T('9 → no Dream Team',!u['people.dream-team']);
+    u=ACT(10,i=>[{n:'Tom'},{n:'Anna'+(i%2)}]);T('Tom + two different co-stars alternating = no duo of 10',!u['people.dream-team']&&achStats().maxDuo==5);
+    u=runT(seq(5,i=>mk(i,'movie',{cast:[...seq(10,k=>({n:'X'+i+'_'+k})),{n:'Tom'},{n:'Anna'}],logs:[lg('2024-01-01')]})));T('pairs only use the first 10 billed (11th/12th billed pair ignored)',achStats().maxDuo==1&&achStats().maxActor==5);
+    u=runT([mk(1,'movie',{cast:[{n:'Tom'},{n:'Anna'}],logs:seq(10,k=>lg('2024-01-01'))})]);T('rewatching one film never builds a duo',achStats().maxDuo==1);
+    u=runT(seq(49,i=>mk(i,'movie',{cast:[{n:'A'+i}],logs:[lg('2024-01-01')]})));T('49 different actors → no Cast Connoisseur',!u['people.cast-connoisseur']);
+    u=runT(seq(50,i=>mk(i,'movie',{cast:[{n:'A'+i}],logs:[lg('2024-01-01')]})));T('50 different actors → Cast Connoisseur',u['people.cast-connoisseur']);
+    /* Ratings */
+    const RT=(arr)=>runT(arr.map((r,i)=>mk(i+1,'movie',{logs:[lg('2024-01-01',r)]})));
+    u=RT([0,0,0]);T('unrated (0) never counts',!u['rating.first-impression']&&achStats().rated==0);u=RT([0,7]);T('one rating → First Impression',u['rating.first-impression']&&achStats().rated==1);
+    u=RT(seq(9,()=>7));T('9 rated → no Critical Eye',!u['rating.critical-eye']);u=RT(seq(10,()=>7));T('10 rated → Critical Eye',u['rating.critical-eye']);
+    u=RT(seq(49,()=>7));T('49 → no Movie Critic',!u['rating.movie-critic']);u=RT(seq(50,()=>7));T('50 → Movie Critic',u['rating.movie-critic']);
+    u=RT(seq(99,()=>7));T('99 → no Professional Reviewer / Unbiased?',!u['rating.professional-reviewer']&&!u['rating.unbiased']);u=RT(seq(100,()=>7));T('100 → Professional Reviewer + Unbiased?',u['rating.professional-reviewer']&&u['rating.unbiased']);
+    u=runT([mk(1,'movie',{logs:[lg('2024-01-01',10),lg('2024-06-01',6)]})]);T('latest rating wins (10 then 6 → not a 10)',achStats().tens==0&&achStats().rated==1);
+    u=runT([mk(1,'movie',{logs:[lg('2024-01-01',6),lg('2024-06-01',10)]})]);T('re-rated 10 later → counts as a 10',achStats().tens==1&&u['rating.perfect-ten']);
+    u=runT([mk(1,'movie',{logs:[lg('2024-01-01',9),lg('2024-06-01',0)]})]);T('an unrated rewatch doesn’t erase the earlier rating',achStats().rated==1);
+    u=runT([mk(1,'movie',{logs:[lg('2024-01-01',9),{...lg('2024-01-01',9),lid:undefined}]})]);T('one movie rated on several logs = 1 rated movie',achStats().rated==1);
+    u=RT(seq(9,()=>10));T('9 tens → Perfect Ten, not Perfectionist',u['rating.perfect-ten']&&!u['rating.perfectionist']);u=RT(seq(10,()=>10));T('10 tens → Perfectionist',u['rating.perfectionist']);
+    u=RT(seq(9,()=>3));T('9 ratings ≤3 → no Harsh Critic',!u['rating.harsh-critic']);u=RT(seq(10,()=>3));T('10 ratings of exactly 3 → Harsh Critic',u['rating.harsh-critic']);
+    u=RT(seq(10,()=>3.5));T('3.5 is not ≤3',!u['rating.harsh-critic']);u=RT(seq(10,()=>0.5));T('0.5 counts as ≤3 and ≤1',u['rating.harsh-critic']&&achStats().ones==10);
+    u=RT([...seq(10,()=>10),...seq(9,()=>1)]);T('10 tens + 9 ones → no No Middle Ground',!u['rating.no-middle-ground']);u=RT([...seq(10,()=>10),...seq(10,()=>1)]);T('10 tens + 10 ones → No Middle Ground',u['rating.no-middle-ground']);
+    u=RT(seq(20,()=>10));T('20 tens alone ≠ No Middle Ground',!u['rating.no-middle-ground']);
+    u=RT([9,...seq(9,()=>8.5)]);T('average 8.55 over 10 → Generous Reviewer',u['rating.generous-reviewer']&&!u['rating.tough-crowd']);u=RT(seq(10,()=>8.5));T('average exactly 8.5 → not above',!u['rating.generous-reviewer']);
+    u=RT(seq(9,()=>10));T('average badges need 10 rated movies (9 tens)',!u['rating.generous-reviewer']);
+    u=RT([4.5,...seq(9,()=>5)]);T('average 4.95 over 10 → Tough Crowd',u['rating.tough-crowd']);u=RT(seq(10,()=>5));T('average exactly 5 → not below',!u['rating.tough-crowd']);u=RT(seq(9,()=>1));T('9 ones → no Tough Crowd (needs 10 rated)',!u['rating.tough-crowd']);
+    u=RT([11,-2,'abc',NaN,7]);T('out-of-range / garbage ratings ignored',achStats().rated==1);
+    u=RT(seq(10,()=>'8'));T('numeric strings handled',achStats().rated==10&&achStats().avgHigh==0);
+    D={items:Object.fromEntries(seq(10,i=>['movie:'+i,mk(i,'movie',{logs:[lg('2024-01-01',10)]})])),lists:[],cmeta:{}};achRun();const before=D.ach.u['rating.perfectionist'].d;
+    seq(10,i=>D.items['movie:'+i].logs[0].rating=2);achRun();T('lowering ratings later never revokes badges',D.ach.u['rating.perfectionist']&&D.ach.u['rating.perfectionist'].d==before);
+    /* Watchlist (events are recorded between checks) */
+    const wlRun=(items)=>{D={items:Object.fromEntries(items.map(i=>[i.type+':'+i.id,i])),lists:[],cmeta:{}};return achRun()},W3=(id,o={})=>mk(id,'movie',{wl:1,...o});
+    wlRun(seq(1,i=>W3(i)));T('first title on watchlist → Planning Ahead',D.ach.u['watchlist.planning-ahead']);
+    wlRun(seq(9,i=>W3(i)));T('9 titles → no The Waiting Game',!D.ach.u['watchlist.the-waiting-game']);wlRun(seq(10,i=>W3(i)));T('10 titles → The Waiting Game',D.ach.u['watchlist.the-waiting-game']);
+    wlRun(seq(49,i=>W3(i)));T('49 → no So Much to Watch',!D.ach.u['watchlist.so-much-to-watch']);wlRun(seq(50,i=>W3(i)));T('50 → So Much to Watch',D.ach.u['watchlist.so-much-to-watch']);
+    wlRun(seq(99,i=>W3(i)));T('99 → no Endless Backlog',!D.ach.u['watchlist.endless-backlog']);wlRun(seq(100,i=>W3(i)));T('100 → Endless Backlog',D.ach.u['watchlist.endless-backlog']);
+    wlRun(seq(24,i=>W3(i)));T('24 on the list → no Always Prepared',!D.ach.u['watchlist.always-prepared']);wlRun(seq(25,i=>W3(i)));T('25 on the list → Always Prepared',D.ach.u['watchlist.always-prepared']);
+    wlRun(seq(25,i=>W3(i)));seq(25,i=>D.items['movie:'+i].wl=0);achRun();T('removing titles later never revokes',D.ach.u['watchlist.always-prepared']&&D.ach.u['watchlist.the-waiting-game']);
+    wlRun(seq(6,i=>W3(i)));seq(6,i=>D.items['movie:'+i].wl=0);achRun();seq(4,i=>{D.items['movie:'+(i+10)]=W3(i+10)});achRun();T('adds count every title ever listed (6 removed + 4 new = 10)',D.ach.u['watchlist.the-waiting-game']);
+    wlRun(seq(3,i=>W3(i)));seq(3,i=>D.items['movie:'+i].wl=0);achRun();seq(3,i=>{D.items['movie:'+i].wl=1});achRun();T('re-adding the same title doesn’t count twice',achStats().wl==3);
+    wlRun([W3(1),mk(2,'movie',{})]);T('titles not on the list don’t count',achStats().wl==1);
+    D={items:{'movie:1':W3(1),'movie:2':W3(2),'movie:3':W3(3)},lists:[],cmeta:{},ach:{v:1,u:{},hw:{wl:12}}};achRun();T('Part 1 saved peak (hw.wl=12) is kept as the starting point',D.ach.u['watchlist.the-waiting-game']&&achStats().wlPeak==12);
+    /* watched from watchlist */
+    wlRun([W3(1),W3(2)]);D.items['movie:1'].logs=[lg('2026-01-01')];achRun();T('unwatched listed movie then logged → Finally!',D.ach.u['watchlist.finally']&&achStats().wlWatched==1);
+    achRun();achRun();T('re-running never double counts',achStats().wlWatched==1);
+    wlRun([W3(1,{logs:[lg('2024-01-01')]}),W3(2)]);T('already-logged listed movie at first run is NOT counted (history unknown)',!D.ach.u['watchlist.finally']);
+    D.items['movie:1'].logs.push(lg('2026-01-01'));achRun();T('rewatching a listed movie already seen is not “from the watchlist”',!D.ach.u['watchlist.finally']);
+    wlRun([mk(1,'movie',{logs:[lg('2024-01-01')]})]);D.items['movie:1'].wl=1;achRun();D.items['movie:1'].logs.push(lg('2026-01-02'));achRun();T('seen first, listed later, rewatched → not counted',!D.ach.u['watchlist.finally']);
+    wlRun([mk(1,'movie',{})]);D.items['movie:1'].wl=1;achRun();D.items['movie:1'].logs=[lg('2026-01-01')];achRun();T('listed after the first check, then watched → counted',D.ach.u['watchlist.finally']);
+    wlRun([mk(1,'movie',{wl:1})]);D.items['movie:1'].wl=0;achRun();D.items['movie:1'].logs=[lg('2026-01-01')];achRun();T('removed from list, then watched → not counted',!D.ach.u['watchlist.finally']);
+    wlRun([tvk(1,{wl:1})]);D.items['tv:1'].logs=[{lid:'w',date:'2026-01-01'}];achRun();T('TV shows never count as “watched a movie from the watchlist”',!D.ach.u['watchlist.finally']);
+    wlRun(seq(30,i=>W3(i)));seq(9,i=>D.items['movie:'+i].logs=[lg('2026-01-01')]);achRun();T('9 listed movies watched → no One Down',D.ach.u['watchlist.finally']&&!D.ach.u['watchlist.one-down']);
+    D.items['movie:10'].logs=[lg('2026-01-02')];achRun();T('10th watched on a later check → One Down',D.ach.u['watchlist.one-down']);
+    seq(14,i=>D.items['movie:'+(i+10)].logs=[lg('2026-01-03')]);achRun();T('24 listed movies watched → no Watchlist Warrior',!D.ach.u['watchlist.watchlist-warrior']);
+    D.items['movie:25'].logs=[lg('2026-01-04')];achRun();T('25 → Watchlist Warrior',D.ach.u['watchlist.watchlist-warrior']);
+    /* clearing the watchlist */
+    wlRun(seq(5,i=>W3(i)));seq(5,i=>D.items['movie:'+i].wl=0);achRun();T('5 titles all removed → Fresh Start',D.ach.u['watchlist.fresh-start']);
+    wlRun(seq(4,i=>W3(i)));seq(4,i=>D.items['movie:'+i].wl=0);achRun();T('only 4 titles ever → not Fresh Start (toggling one title isn’t clearing)',!D.ach.u['watchlist.fresh-start']);
+    wlRun(seq(6,i=>W3(i)));D.items['movie:1'].wl=0;achRun();T('one title still left → not cleared',!D.ach.u['watchlist.fresh-start']);
+    wlRun(seq(6,i=>W3(i)));D.items={};achRun();T('library vanishing (sync glitch) is not a cleared list',!D.ach.u['watchlist.fresh-start']);
+    wlRun([]);T('empty list that was always empty → no Fresh Start',!D.ach.u['watchlist.fresh-start']);
+    wlRun(seq(5,i=>W3(i)));seq(5,i=>D.items['movie:'+i].wl=0);achRun();seq(5,i=>D.items['movie:'+i].wl=1);achRun();T('Fresh Start stays unlocked after re-adding',D.ach.u['watchlist.fresh-start']);
+    /* Collections */
+    const COL=(logged,parts,cid=1)=>{const it=seq(logged,i=>mk(i,'movie',{cid,logs:[lg('2024-01-01')]}));D={items:Object.fromEntries(it.map(i=>['movie:'+i.id,i])),lists:[],cmeta:{[cid]:{name:'C',parts}}};achRun();return D.ach.u},PT=(n,d=PAST)=>seq(n,i=>({id:i,d}));
+    u=COL(1,PT(4));T('1 film of a collection → none',!u['franchise.franchise-starter']);u=COL(2,PT(4));T('2 films → Franchise Starter',u['franchise.franchise-starter']&&!u['franchise.franchise-fan']);
+    u=COL(4,PT(8));T('4 films → no Franchise Fan',!u['franchise.franchise-fan']);u=COL(5,PT(8));T('5 films → Franchise Fan',u['franchise.franchise-fan']);
+    D={items:{'movie:1':mk(1,'movie',{cid:1,logs:seq(8,()=>lg('2024-01-01'))}),'movie:2':mk(2,'movie',{cid:2,logs:[lg('2024-01-01')]})},lists:[],cmeta:{}};achRun();T('rewatches and different collections don’t add up',achStats().maxCol==1);
+    u=COL(3,PT(3));T('every released film logged → Saga Completionist',u['franchise.saga-completionist']);u=COL(2,PT(3));T('one film missing → not complete',!u['franchise.saga-completionist']);
+    u=COL(3,[...PT(3),{id:9,d:FUT}]);T('unreleased part not required',u['franchise.saga-completionist']);u=COL(3,[...PT(3),{id:9,d:''}]);T('part with no release date not required',u['franchise.saga-completionist']);
+    u=COL(3,[...PT(3),{id:9,d:PAST}]);T('released part not logged → not complete',!u['franchise.saga-completionist']);
+    u=COL(3,null);T('film list not synced yet (parts:null) → not complete',!u['franchise.saga-completionist']);
+    u=COL(1,PT(1));T('a one-film “collection” is not completable',!u['franchise.saga-completionist']);
+    u=COL(2,[{id:1,d:PAST},{id:1,d:PAST},{id:2,d:PAST}]);T('duplicate part ids in metadata counted once',u['franchise.saga-completionist']);
+    const MC=n=>{const it=[];seq(n,c=>{it.push(mk(c*10+1,'movie',{cid:c,logs:[lg('2024-01-01')]}),mk(c*10+2,'movie',{cid:c,logs:[lg('2024-01-01')]}))});D={items:Object.fromEntries(it.map(i=>['movie:'+i.id,i])),lists:[],cmeta:Object.fromEntries(seq(n,c=>[c,{name:'C'+c,parts:[{id:c*10+1,d:PAST},{id:c*10+2,d:PAST}]}]))};achRun();return D.ach.u};
+    u=MC(2);T('2 complete collections → no Superfan',u['franchise.saga-completionist']&&!u['franchise.superfan']);u=MC(3);T('3 → Superfan',u['franchise.superfan']);
+    u=MC(4);T('4 → no Collection Master',!u['franchise.collection-master']);u=MC(5);T('5 → Collection Master',u['franchise.collection-master']);
+    u=MC(9);T('9 → no No Loose Ends',!u['franchise.no-loose-ends']);u=MC(10);T('10 → No Loose Ends',u['franchise.no-loose-ends']);
+    /* no duplicate unlocks / stable dates across all new categories */
+    D={items:{...Object.fromEntries(seq(60,i=>['movie:'+i,mk(i,'movie',{dir:['D'],cast:[{n:'A'},{n:'B'}],genres:['Action'],cid:1,wl:i<30?1:0,logs:[lg('2024-01-'+String(i%28+1).padStart(2,'0'),i%11)]})])),'tv:1':tvk(1,{status:'Ended',eps:5,ep:epsOf(5)})},lists:[],cmeta:{1:{name:'C',parts:PT(60).map(p=>({id:p.id,d:PAST}))}}};
+    achRun();const snapU=JSON.stringify(D.ach.u),cntU=Object.keys(D.ach.u).length,r3=achRun();achRun();T('3 more runs: no new unlocks, no changed dates',r3.fresh.length==0&&JSON.stringify(D.ach.u)==snapU&&Object.keys(D.ach.u).length==cntU);
+    const idsU=Object.keys(D.ach.u);T('every unlocked id exists in the catalog',idsU.every(k=>ACHM[k]));
+    T('no achievement is waiting for data',ACH.every(a=>!a.needs));
+        const P4=(logs,o={},x={})=>{D={items:{'movie:1':mk(1,'movie',{logs,...o})},lists:[],cmeta:{},...x};achRun({backfill:1});return D.ach.u};
+    let q=P4([lg('2025-12-31'),lg('2026-01-01'),lg('2026-01-02')]);T('streak crosses New Year',q['streak.daily-viewer']&&q['streak.new-year-new-films']);
+    T('backfill is flagged',q['film.first-frame'].bf==1);const sn=JSON.stringify(q);achRun({backfill:1});T('second backfill changes nothing',JSON.stringify(D.ach.u)==sn);
+    q=P4([lg('2024-02-28'),lg('2024-02-29'),lg('2024-03-01')]);T('leap day keeps a streak',q['streak.daily-viewer']);
+    q=P4([lg('2025-02-29'),lg('2999-12-25')]);T('impossible and future dates ignored',!q['streak.christmas-cinema']&&achStats().streak==0);
+    q=P4([lg('2026-03-02',0,{hm:'04:00'})]);T('04:00 is not midnight',!q['streak.midnight-movie']);q=P4([lg('2026-03-02',0,{hm:'03:59'})]);T('03:59 is midnight',q['streak.midnight-movie']);
+    T('time is HH:MM',/^([01]\d|2[0-3]):[0-5]\d$/.test(achTime()));
+    const d4=lg('2026-03-02');P4([d4,{...d4}]);T('duplicate log counted once',achStats().watches==1);
+    P4([lg('2026-03-02'),lg('2026-03-03')]);D.items['movie:1'].logs.pop();T('progress recalculates after a delete',achProgress('rewatch.again').v==1);
+    q=P4([lg('2026-05-04')],{title:'The Empire Strikes Back',cid:10});T('Star Wars by collection',q['secret.may-the-force-be-with-you']);
+    q=P4([lg('2026-03-02')],{},{profile:Object.fromEntries(['name','bio','loc','fg','quote','link','avatar','banner'].map(k=>[k,'x']))});T('full profile',q['secret.profile-perfection']);
+    P4([]);const hc=achCard(achList().find(a=>a.id=='secret.the-one'));T('hidden card reveals nothing',!hc.includes('2001')&&!hc.includes('The One'));
     /* catalog + sprite integrity */
     const ids=ACH.map(a=>a.id);T('catalog ids unique',new Set(ids).size==ids.length);T('catalog ids well-formed',ids.every(i=>/^[a-z]+\.[a-z0-9-]+$/.test(i)));
     T('every field present',ACH.every(a=>a.name&&a.desc&&ACH_CAT[a.cat]&&ACH_RAR[a.tier]&&a.rule.k&&a.rule.n>0&&ACH_GLYPH[a.glyph]));
@@ -1117,7 +1368,7 @@ async function route(){if(!READY)return;const seq=++routeSeq,{p,a,params}=hashRo
   if(p=='lists'){LK=params.get('kind')=='people'?'people':'content';LSS=['upd','name','big','small'].includes(params.get('sort'))?params.get('sort'):'upd';LPG=Math.max(0,(parseInt(params.get('page')||'1',10)||1)-1)}
   if(p=='list'){LVS=['manual','title','new','old','rating'].includes(params.get('sort'))?params.get('sort'):'manual';LVP=Math.max(0,(parseInt(params.get('page')||'1',10)||1)-1)}
   if(!UID&&GATE.includes(p)){gateView(p);routing=false;return}$('#app').innerHTML='<div class="ld">Loading…</div>';if(!savedY)scrollTo(0,0);
-  try{if(p=='movie'||p=='tv'){M=await detail(p,a);if(seq===routeSeq)dview()}else if(p=='search'){if(seq===routeSeq)await search(a||'')}else if(p=='person'){if(seq===routeSeq)await person(a)}else if(p=='profile'){history.replaceState(history.state,'','#/u/'+encodeURIComponent(U));profile()}else if(p=='u'){if(seq===routeSeq)await userView(a)}else if(p=='members'){if(!isAdm())throw Error('The member directory is available to admins only.');if(seq===routeSeq)await members()}else if(p=='lists')lists();else if(p=='list')listView(a);else if(p=='watchlist')watchlist();else if(p=='pair'){if(seq===routeSeq)await pair(a)}else if(p=='studio'){await studio(a)}else if(p=='collection'){await collection(a)}else if(p=='diary')diary();else if(p=='library')lib();else if(p=='favs')favs();else if(p=='stats')stats();else if(p=='wrapped')wrapped();else if(p=='social'){if(seq===routeSeq)await socialLoad()}else if(p=='movie-night'){if(seq===routeSeq)await movieNight(a||'')}else if(p=='wpreview'&&WPREVIEW&&isAdm())wPreview();else if(p=='settings')settings();else await home()}
+  try{if(p=='movie'||p=='tv'){M=await detail(p,a);if(seq===routeSeq)dview()}else if(p=='search'){if(seq===routeSeq)await search(a||'')}else if(p=='person'){if(seq===routeSeq)await person(a)}else if(p=='profile'){history.replaceState(history.state,'','#/u/'+encodeURIComponent(U));profile()}else if(p=='u'){if(seq===routeSeq)await userView(a)}else if(p=='members'){if(!isAdm())throw Error('The member directory is available to admins only.');if(seq===routeSeq)await members()}else if(p=='lists')lists();else if(p=='list')listView(a);else if(p=='watchlist')watchlist();else if(p=='pair'){if(seq===routeSeq)await pair(a)}else if(p=='studio'){await studio(a)}else if(p=='collection'){await collection(a)}else if(p=='diary')diary();else if(p=='library')lib();else if(p=='favs')favs();else if(p=='stats')stats();else if(p=='wrapped')wrapped();else if(p=='social'){if(seq===routeSeq)await socialLoad()}else if(p=='movie-night'){if(seq===routeSeq)await movieNight(a||'')}else if(p=='wpreview'&&WPREVIEW&&isAdm())wPreview();else if(p=='achievements')achPage();else if(p=='settings')settings();else await home()}
   catch(e){if(seq===routeSeq)$('#app').innerHTML=`<main><div class="err">${esc(e.message)}<br><br>${UID&&!D.key&&!TMDB_KEY?'<a class="btn p" href="#/settings">Open settings</a>':''}</div></main>`}
   finally{if(seq===routeSeq)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(seq===routeSeq){scrollTo(0,savedY);routing=false}}))}}
 addEventListener('hashchange',route);
@@ -1438,7 +1689,7 @@ function rkCands(d){if(!d||!M||M.type!='movie')return[];const ly=+d.slice(0,4),r
 function rk(){const e=$('#lrk');if(!e)return;const d=UNK?'':$('#ld').value;e.innerHTML=rkCands(d).map(l=>{const has=l.items.some(i=>i.id==M.id&&i.type==M.type),v=RKM[l.id]??RKC;return has?`<small style="display:block;margin:6px 0">✓ Already in ${esc(l.name)}</small>`:`<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" class="lrk_c" data-l="${l.id}" style="width:auto" ${v?'checked':''} onchange="RKM[this.dataset.l]=this.checked?1:0"> Add to ${esc(l.name)}</label>`}).join('')}
 const rs=()=>$('#st').innerHTML=`<div class="stars big">${stars(ST,1)}</div> <b>${ST?ST+' / 10':'Unrated'}</b> <small>tap a star again for a half · keys 1–9, 0 (=10) · <a onclick="ST=0;rs()" style="cursor:pointer;text-decoration:underline">clear</a></small>`;
 function sc(e,n){ST=ST==n?n-.5:n;rs()}
-function saveLog(){if(SRM)return srSave();if(SW)return swSave();if(EW)return ewSave();const d=UNK?'':$('#ld').value;if(!UNK&&!d)return toast('Pick a date');ens();const s=D.items[key()],old=LG?s.logs.find(x=>x.lid==LG):null,o={lid:LG||Date.now().toString(36),date:d,rating:ST,min:M.type=='tv'?(M.rt*M.eps||M.rt):old&&s.crt&&old.min==s.crt?s.crt:M.rt,note:$('#ln').value.trim(),fav:FVL?1:0,rw:RWL?1:0};if(UNK)o.unk=1;if(old&&old.ord!=null&&d&&old.date==d)o.ord=old.ord;if(d&&!(o.ord!=null)){const same=(x,y)=>x.lid==y.lid&&x.type==y.type&&x.id==y.id,me={lid:o.lid,type:M.type,id:M.id},day=allLogs().filter(x=>x.date==d&&!same(x,me)).sort(cmpLog);day.forEach((x,j)=>{D.items[x.type+':'+x.id].logs.find(y=>y.lid==x.lid).ord=j});o.ord=day.length}
+function saveLog(){if(SRM)return srSave();if(SW)return swSave();if(EW)return ewSave();const d=UNK?'':$('#ld').value;if(!UNK&&!d)return toast('Pick a date');ens();const s=D.items[key()],old=LG?s.logs.find(x=>x.lid==LG):null,o={lid:LG||Date.now().toString(36),date:d,rating:ST,min:M.type=='tv'?(M.rt*M.eps||M.rt):old&&s.crt&&old.min==s.crt?s.crt:M.rt,note:$('#ln').value.trim(),fav:FVL?1:0,rw:RWL?1:0};if(UNK)o.unk=1;const hm=old?old.hm:achTime();if(hm)o.hm=hm;if(old&&old.ord!=null&&d&&old.date==d)o.ord=old.ord;if(d&&!(o.ord!=null)){const same=(x,y)=>x.lid==y.lid&&x.type==y.type&&x.id==y.id,me={lid:o.lid,type:M.type,id:M.id},day=allLogs().filter(x=>x.date==d&&!same(x,me)).sort(cmpLog);day.forEach((x,j)=>{D.items[x.type+':'+x.id].logs.find(y=>y.lid==x.lid).ord=j});o.ord=day.length}
 s.logs=LG?s.logs.map(x=>x.lid==LG?o:x):[...s.logs,o];let rkn=[];document.querySelectorAll('.lrk_c:checked').forEach(c=>{const rl=LF(c.dataset.l);if(rl&&!rl.items.some(i=>i.id==M.id&&i.type==M.type)){rl.items.push({id:M.id,type:M.type,title:M.title,year:M.year,poster:s.poster||M.poster});rl.upd=Date.now();rkn.push(rl.name)}});rkn=rkn.join(', ');save();modal();dview();toast(rkn?'Saved · added to '+rkn:'Saved')}
 async function imgM(k){IT=k||IT;modal('<div class="ld">Loading images…</div>');if(!IM||IM.k!=key())try{IM={k:key(),...await api(`/${M.type}/${M.id}/images`,'include_image_language=en,null')};IPG=0}catch(e){IM={k:key(),posters:[],backdrops:[]};IPG=0}
 const p=IT=='poster',AL=(p?IM.posters:IM.backdrops),IPS=48,IT_=Math.max(1,Math.ceil(AL.length/IPS));if(IPG>=IT_)IPG=IT_-1;const L=AL.slice(IPG*IPS,IPG*IPS+IPS),ipg=IT_>1?`<div class="ipg"><button class="btn" ${IPG<1?'disabled':''} onclick="IPG--;imgM()">←</button><b>${IPG+1}/${IT_}</b><button class="btn" ${IPG>=IT_-1?'disabled':''} onclick="IPG++;imgM()">→</button></div>`:'';
