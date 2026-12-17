@@ -216,9 +216,15 @@ html:has(body.wone .wp),html:has(.wp) body.wone{background:#0f1117!important}bod
 .mn-friend:has(input:focus-visible){outline:2px solid var(--ac)}
 .sf-conn{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.sf-conn .btn b{margin-right:4px}.pf-conn-list{max-height:55vh;overflow:auto}
 .ach-b{display:inline-block;vertical-align:middle;flex:none}.ach-b.xs{--ach-num:0}.ach-b.lk{filter:grayscale(1) brightness(.6);opacity:.75}
-.ach-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.ach-c{display:flex;gap:12px;padding:14px;background:var(--sf);border:1px solid var(--ln);border-radius:14px}
+.ach-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.ach-c{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;background:var(--sf);border:1px solid var(--ln);color:inherit;position:relative}
+.ach-c.on{border-color:color-mix(in srgb,var(--c) 55%,transparent);background:radial-gradient(circle at 0 0,color-mix(in srgb,var(--c) 22%,transparent),transparent 65%),var(--sf)}
+.ach-c.on>.ach-b{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--c) 70%,transparent))}
+.ach-c.stack{box-shadow:5px 5px 0 -1px var(--sf),5px 5px 0 0 var(--ln),10px 10px 0 -1px var(--sf),10px 10px 0 0 var(--ln)}
+a.ach-c{transition:transform .15s}a.ach-c:hover,a.ach-c:focus-visible{transform:translateY(-3px);border-color:var(--c)}
 .ach-c>div{flex:1;min-width:0}.ach-c small{display:block;color:var(--mu)}.ach-c progress{width:100%;accent-color:var(--ac)}
+.ach-p{display:flex;gap:3px;margin:8px 0 3px}.ach-p i{flex:1;height:5px;border-radius:3px;background:var(--ln)}.ach-p i.y{background:var(--c)}
+.ach-hero{display:flex;gap:20px;align-items:center}.ach-ring{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(var(--bg) 60%,transparent 61%),conic-gradient(var(--gd) calc(var(--p)*1%),var(--ln) 0);font-size:22px}
 </style></head><body>
 <header style="display:none"><a class="logo" href="#/">film<b>stack</b></a><nav><a href="#/diary">Diary</a><a href="#/library">Library</a><a href="#/favs">Favorites</a><a href="#/stats">Stats</a><a href="#/wrapped">Wrapped</a><a href="#/watchlist">Watchlist</a><a href="#/lists">Lists</a><a href="#/social">Social</a></nav><form onsubmit="return srch()"><input id="q" oninput="deb(srch)" placeholder="Search…"></form><button class="bell" onclick="ntM()" title="Notifications">🔔<b id="bc" style="display:none"></b></button><span id="gb"><button class="btn" onclick="authM('in')">Sign in</button><button class="btn p" onclick="authM('up')">Sign up</button></span><a class="av" href="#/profile" id="ub"></a><!-- WPREVIEW-BUTTON: delete this line to remove the preview button --><a class="btn" id="wpvb" href="#/wpreview" style="display:none">Preview Wrapped</a></header>
 <div id="app"></div><div id="md"></div><div id="zm"></div><div id="sy"></div>
@@ -508,7 +514,7 @@ const boot=()=>{READY=1;applyTheme();$('header').style.display='';hdr();bellUpd(
    Rules   : {k:<metric>, n:<target>}  → done when metric >= n. "g:<Genre>" = movies in that genre.
    `needs` : rule can't be measured yet (data not recorded) → never unlocks, progress = null.
 ================================================================== */
-const ACH_RAR={bronze:'Common',silver:'Uncommon',gold:'Rare',platinum:'Epic',special:'Special'};
+const ACH_RAR={bronze:'Common',silver:'Uncommon',gold:'Rare',platinum:'Epic',special:'Special',mythic:'Mythic'};
 const ACH_CAT={film:'Film milestones',rewatch:'Rewatching',tv:'TV shows',genre:'Genres',world:'World & eras',people:'Directors & actors',rating:'Ratings',watchlist:'Watchlist',franchise:'Franchises',streak:'Calendar & streaks',secret:'Special'};
 const ACH=[];
 (()=>{
@@ -622,6 +628,15 @@ A('secret','curator','Curator','Add 100 titles to custom lists','listTitles',100
 A('secret','profile-perfection','Profile Perfection','Complete all available profile customization fields','profileFull',1,'special','person');
 A('secret','the-completionist','The Completionist','Unlock 50 achievements','unlocked',50,'gold','trophy');
 A('secret','achievement-hunter','Achievement Hunter','Unlock 100 achievements','unlocked',100,'platinum','trophy');
+/* mythic ladder: [metric, name, description, glyph, targets] */
+[['unique','Films','Watch # unique movies','trophy',[3000,4000,5000]],['watches','Watches','Log # movie watches','reel',[100,250,500,1000,2500,5000]],['maxDay','Binge Day','Watch # different movies in one day','ticket',[8,10]],
+['rewatched','Rewinds','Rewatch # different movies','repeat',[25,50,100,250]],['tvEps','Episodes','Watch # episodes','tv',[1000,2500,5000,10000]],['seasonsDone','Seasons','Finish # seasons','strip',[10,25,50,100,250]],['finished','Series','Finish # TV series','check',[25,50,100]],
+['countries','Passport','Watch films from # countries','globe',[40,50,75]],['foreign','Subtitles','Watch # foreign-language films','speech',[25,50,100,250]],['languages','Tongues','Watch films in # languages','speech',[10,15,20]],
+['maxDir','Devotee','Watch # films by one director','megaphone',[30,50]],['maxActor','Superfan','Watch # films with one actor','person',[30,50]],['rated','Critic','Rate # movies','star',[250,500,1000,2500]],['tens','Perfection','Give # movies a 10/10','sparkle',[25,50,100]],
+['colDone','Sagas','Complete # collections','crown',[25,50]],['streak','Streak','Log something on # consecutive days','flame',[200,365]],['monthRun','Calendar','Watch a movie every month for # months','calendar',[24,60]],['weekends','Weekends','Watch films on # different weekends','sun',[25,52,100,250]],
+['short','Shorts','Watch # films under 90 minutes','clock',[50,100,250]],['wl','Backlog','Add # titles to your watchlist','bookmark',[250,500]],['lists','Collector','Create # custom lists','stack',[25,50]],['listTitles','Curator','Add # titles to custom lists','layers',[250,500]],['unlocked','Completionist','Unlock # achievements','trophy',[150,200,250]]]
+.forEach(([k,nm,d,g,ts])=>ts.forEach((n,i)=>A(k=='unlocked'?'secret':k=='watches'?'film':ACH.find(a=>a.rule.k==k).cat,'mythic-'+k.toLowerCase()+'-'+n,'Mythic '+nm+' '+['I','II','III','IV','V','VI'][i],d.replace('#',n.toLocaleString('en')),k,n,'mythic',g)));
+['Action','Comedy','Horror','Romance','Science Fiction','Drama','Animation','Mystery','Documentary','Fantasy','Thriller','Music'].forEach(g=>{const b=ACH.find(a=>a.rule.k=='g:'+g);[250,500].forEach((n,i)=>A('genre','mythic-'+g.toLowerCase().replace(/ /g,'-')+'-'+n,'Mythic '+g+' '+['I','II'][i],'Watch '+n+' '+g+' films','g:'+g,n,'mythic',b.glyph))});
 })();
 const ACHM=Object.fromEntries(ACH.map(a=>[a.id,a])),achSid=id=>id.replace('.','-');
 
@@ -719,14 +734,46 @@ function achList(){const S=achStats();['wl','lists','listTitles'].forEach(k=>S[k
   return ACH.map(a=>{const u=D.ach?.u?.[a.id],p=achProgress(a.id,S);return{...a,unlocked:!!u,date:u?.d||'',backfilled:!!u?.bf,badge:'badge-'+achSid(a.id),...p}})}
 /* hooks */
 function achHook(){try{if(!D)return;const r=achRun();if(r.fresh.length)toast('\u{1F3C6} '+r.fresh[0].name+(r.fresh.length>1?' +'+(r.fresh.length-1)+' more':''))}catch(e){console.warn('achievements',e)}}
-function achBackfill(){try{if(!D)return;const first=!(D.ach?.bfv>=2),r=achRun({backfill:first});if(first)D.ach.bfv=2;if(first||r.changed)save()}catch(e){console.warn('achievements',e)}}
+function achBackfill(){try{if(!D)return;const first=!(D.ach?.bfv>=3),r=achRun({backfill:first});if(first)D.ach.bfv=3;if(first||r.changed)save()}catch(e){console.warn('achievements',e)}}
 const achTime=()=>{const f=z=>new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());try{return f(D?.tz||undefined)}catch(e){return f()}};
 const ACHF={s:'all',c:''};
-function achCard(a){const h=a.hidden&&!a.unlocked,tier=a.tier=='special'?'Special':a.tier[0].toUpperCase()+a.tier.slice(1)+' · '+a.rarity;
-  return`<div class="ach-c">${achBadge(a.id,64,{decorative:true})}<div><b>${h?'Hidden achievement':esc(a.name)}</b><small>${h?'Its requirement stays secret until you earn it.':esc(a.desc)}</small><small>${tier}</small>${a.unlocked?`<small>✓ Unlocked ${esc(a.date)}${a.backfilled?' (from your history)':''}</small>`:h?'<small>Locked</small>':`<progress max="${a.n}" value="${a.v}" aria-label="Progress"></progress><small>${a.v.toLocaleString()} of ${a.n.toLocaleString()}</small>`}</div></div>`}
-function achPage(){achMountSprite();const all=achList(),rows=all.filter(a=>(ACHF.s=='all'||(ACHF.s=='earned')==a.unlocked)&&(!ACHF.c||a.cat==ACHF.c)),
-  opt=(o,cur)=>o.map(([v,t])=>`<option value="${v}" ${v==cur?'selected':''}>${esc(t)}</option>`).join('');
-  $('#app').innerHTML=`<main><h1>Achievements</h1><p class="mu">${all.filter(a=>a.unlocked).length} of ${all.length} unlocked</p><p><select class="btn" aria-label="Status" onchange="ACHF.s=this.value;achPage()">${opt([['all','All'],['earned','Unlocked'],['locked','Locked']],ACHF.s)}</select> <select class="btn" aria-label="Category" onchange="ACHF.c=this.value;achPage()">${opt([['','Every category'],...Object.entries(ACH_CAT)],ACHF.c)}</select></p><div class="ach-g">${rows.map(achCard).join('')||'<p class="mu">Nothing here yet. Log something to start earning badges.</p>'}</div></main>`}
+const ACHN={unique:'Films watched',watches:'Total watches',maxDay:'Films in one day',maxWatches:'Rewatching one film',rewatched:'Films rewatched',tvEps:'Episodes',seasonsDone:'Seasons finished',finished:'Series finished',genres:'Genre range',countries:'Countries',foreign:'Foreign-language films',languages:'Languages',decades:'Decades',maxDir:'One director',maxActor:'One actor',maxDuo:'Actor duos',rated:'Films rated',tens:'Perfect scores',wl:'Watchlist additions',wlWatched:'Watched from watchlist',maxCol:'One collection',colDone:'Collections completed',streak:'Daily streak',monthRun:'Monthly run',weekends:'Weekends',short:'Short films',lists:'Custom lists',listTitles:'Titles in lists',unlocked:'Achievements unlocked'};
+const achFam=a=>a.rule.k=='maxRewatch'?'maxWatches':a.rule.k;
+/* ---- date achieved: replay dated logs and find the first day the target was met ---- */
+const achIsDay=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')&&d<=today();
+const achLogDays=()=>[...new Set(Object.values(D.items).flatMap(i=>[...(i.logs||[]).map(l=>l.date),...Object.values(i.ep||{}),...(i.erw||[]).map(l=>l.date),...(i.swl||[]).map(l=>l.date),...Object.values(i.sr||{}).map(x=>x?.d)]).filter(achIsDay))].sort();
+function achStatsAt(x){const keep=D,on=d=>achIsDay(d)&&d<=x,F=l=>(l||[]).filter(y=>on(y.date)),items={};
+  for(const[k,i]of Object.entries(keep.items)){const ep=Object.fromEntries(Object.entries(i.ep||{}).filter(([,d])=>on(d))),lost=Object.keys(i.ep||{}).length&&!Object.keys(ep).length;
+    items[k]={...i,wl:0,logs:lost?[]:F(i.logs),ep,erw:F(i.erw),swl:F(i.swl),sr:Object.fromEntries(Object.entries(i.sr||{}).filter(([,v])=>on(v?.d)))}}
+  try{D={...keep,items,lists:[],profile:{},ach:{u:{},hw:{}}};return achStats()}finally{D=keep}}
+function achFind(a,days,at){const hit=i=>achVal(at(days[i]),a.rule.k)>=a.rule.n;let lo=0,hi=days.length-1;if(hi<0||!hit(hi))return'';while(lo<hi){const m=(lo+hi)>>1;hit(m)?hi=m:lo=m+1}return days[lo]}
+let ACHD={key:'',d:{}};
+async function achDates(rows){const key=UID+JSON.stringify(Object.values(D.items).map(i=>[i.logs?.map(l=>[l.date,l.rating]),i.ep,i.erw,i.swl,i.sr]));
+  if(key!=ACHD.key)ACHD={key,d:{}};const run=ACHD;if(run.busy)return;
+  const todo=rows.filter(a=>a.unlocked&&run.d[a.id]===undefined);if(!todo.length)return;run.busy=1;
+  try{const days=achLogDays(),C={},at=d=>C[d]??=achStatsAt(d),noLog=['wl','wlPeak','wlWatched','wlCleared','lists','listTitles','profileFull','unlocked'];
+    for(const a of todo){await new Promise(r=>setTimeout(r));if(run!==ACHD)return;run.d[a.id]=noLog.includes(a.rule.k)?(a.backfilled?'':a.date):achFind(a,days,at)}
+    const known=rows.filter(a=>a.rule.k!='unlocked'&&run.d[a.id]).map(a=>run.d[a.id]).sort();
+    todo.filter(a=>a.rule.k=='unlocked').forEach(a=>run.d[a.id]=known[a.rule.n-1]||'')
+  }finally{run.busy=0}
+  if(location.hash.startsWith('#/achievements'))achPage(location.hash.split('?')[0].split('/')[2])}
+/* ---- UI ---- */
+const achWhen=a=>{const d=ACHD.d[a.id];return d===undefined?'Finding date…':d?'Achieved '+esc(d):'Date unknown'};
+const achBar=a=>`<progress max="${a.n}" value="${a.v}" aria-label="Progress"></progress><small>${a.v.toLocaleString()} of ${a.n.toLocaleString()}</small>`;
+function achCard(f){f=[].concat(f);const got=f.filter(a=>a.unlocked),top=got[got.length-1],next=f.find(a=>!a.unlocked),a=top||next,h=a.hidden&&!a.unlocked;
+  return`<a class="ach-c${top?' on':''}${f.length>1?' stack':''}" style="--c:${ACH_FR[a.tier][0]}" href="#/achievements/${ACH.findIndex(x=>x.id==f[0].id)}">${achBadge(a.id,72,{decorative:true})}<div><b>${h?'Hidden achievement':esc(a.name)}</b><small>${h?'A secret until you earn it.':esc(a.desc)}</small>${f.length>1?`<span class="ach-p">${f.map(x=>`<i class="${x.unlocked?'y':''}"></i>`).join('')}</span><small>${got.length} of ${f.length} earned</small>`:''}${top?`<small>${achWhen(top)}</small>`:''}${next&&!h?(top?`<small>Next: ${esc(next.name)}</small>`:'')+achBar(next):''}</div></a>`}
+function achOn(a){const d=ACHD.d[a.id];if(!a.unlocked||!d)return'';
+  const t=Object.values(D.items).filter(i=>(i.logs||[]).some(l=>l.date==d)||Object.values(i.ep||{}).includes(d)).slice(0,6);
+  return t.length?`<small>Logged that day: ${t.map(i=>`<a href="#/${i.type}/${i.id}">${esc(i.title)}</a>`).join(', ')}</small>`:''}
+function achPage(sel){achMountSprite();const all=achList(),map={};all.forEach(a=>(map[achFam(a)]??=[]).push(a));
+  const fams=Object.values(map).map(f=>f.sort((a,b)=>a.n-b.n)),got=all.filter(a=>a.unlocked).length,pct=Math.floor(got/all.length*100);
+  const one=!!sel&&fams.find(f=>ACH.findIndex(x=>x.id==f[0].id)==sel);
+  if(one){const k=achFam(one[0]),secret=one.every(a=>a.hidden&&!a.unlocked),title=secret?'Hidden achievement':ACHN[k]||(k.startsWith('g:')?k.slice(2)+' films':one[0].name);
+    $('#app').innerHTML=`<main><p><a href="#/achievements">← All achievements</a></p><h1>${esc(title)}</h1><p class="mu">${one.filter(a=>a.unlocked).length} of ${one.length} earned</p>${one.map(a=>{const h=a.hidden&&!a.unlocked;return`<div class="ach-c${a.unlocked?' on':''}" style="--c:${ACH_FR[a.tier][0]};margin-bottom:10px">${achBadge(a.id,88,{decorative:true})}<div><b>${h?'Hidden achievement':esc(a.name)}</b><small>${h?'A secret until you earn it.':esc(a.desc)}</small><small>${a.rarity}</small>${a.unlocked?`<small>${achWhen(a)}</small>${achOn(a)}`:h?'':achBar(a)}</div></div>`}).join('')}</main>`}
+  else{const shown=fams.filter(f=>(!ACHF.c||f[0].cat==ACHF.c)&&(ACHF.s=='all'||f.some(a=>(ACHF.s=='earned')==a.unlocked))),
+      opt=(o,cur)=>o.map(([v,t])=>`<option value="${v}" ${v==cur?'selected':''}>${esc(t)}</option>`).join('');
+    $('#app').innerHTML=`<main><div class="ach-hero"><div class="ach-ring" style="--p:${pct}"><b>${pct}%</b></div><div><h1>Achievements</h1><p class="mu">${got} of ${all.length} unlocked</p></div></div><p><select class="btn" aria-label="Status" onchange="ACHF.s=this.value;achPage()">${opt([['all','All'],['earned','Unlocked'],['locked','Locked']],ACHF.s)}</select> <select class="btn" aria-label="Category" onchange="ACHF.c=this.value;achPage()">${opt([['','Every category'],...Object.entries(ACH_CAT)],ACHF.c)}</select></p><div class="ach-g">${shown.map(achCard).join('')||'<p class="mu">Nothing matches these filters.</p>'}</div></main>`}
+  achDates(all)}
 /* ---------- badge artwork: one inline sprite, built from the catalog ---------- */
 const _c=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0z`,_s=(d,w=2)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,_e=d=>`<path fill-rule="evenodd" d="${d}"/>`;
 const ACH_GLYPH={
@@ -776,7 +823,7 @@ const ACH_GLYPH={
  saber:'<path d="M4.5 19.5L17 7l2 2L6.5 21.5z"/><path d="M16 3.5l4.5 4.5-1.6 1.6-4.5-4.5z"/>',
  stack:'<path d="M3 5h18v3H3zM3 10.5h18v3H3zM3 16h12v3H3z"/>'};
 /* tier frames (shape + colour differ, so tiers don't rely on colour alone) */
-const ACH_FR={bronze:['#f2b98c','#7a3f1a','#2b1305','#fff1e0'],silver:['#f7f9fc','#8b95a7','#222b3a','#222b3a'],gold:['#ffe680','#b8860b','#3d2800','#3d2800'],platinum:['#efe1ff','#5b34d6','#ffffff','#ffffff'],special:['#8ff5d8','#17727f','#052f36','#052f36'],neutral:['#9aa3b5','#4b5366','#e8ebf2','#e8ebf2']};
+const ACH_FR={bronze:['#f2b98c','#7a3f1a','#2b1305','#fff1e0'],silver:['#f7f9fc','#8b95a7','#222b3a','#222b3a'],gold:['#ffe680','#b8860b','#3d2800','#3d2800'],platinum:['#efe1ff','#5b34d6','#ffffff','#ffffff'],special:['#8ff5d8','#17727f','#052f36','#052f36'],mythic:['#ff5d7a','#5a0f3c','#ffffff','#ffffff'],neutral:['#9aa3b5','#4b5366','#e8ebf2','#e8ebf2']};
 function achFrame(t){const[a,b,s]=ACH_FR[t];const fill=`fill="url(#gr-${t})"`;
  if(t=='bronze')return`<circle cx="32" cy="32" r="30" ${fill} stroke="${s}" stroke-width="2"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/>`;
  if(t=='silver')return`<circle cx="32" cy="32" r="30" ${fill} stroke="${s}" stroke-width="2"/><circle cx="32" cy="32" r="25" fill="none" stroke="${s}" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="2.2 2.6"/>`;
@@ -1026,6 +1073,8 @@ function achSelfTest(){
     q=P4([lg('2026-05-04')],{title:'The Empire Strikes Back',cid:10});T('Star Wars by collection',q['secret.may-the-force-be-with-you']);
     q=P4([lg('2026-03-02')],{},{profile:Object.fromEntries(['name','bio','loc','fg','quote','link','avatar','banner'].map(k=>[k,'x']))});T('full profile',q['secret.profile-perfection']);
     P4([]);const hc=achCard(achList().find(a=>a.id=='secret.the-one'));T('hidden card reveals nothing',!hc.includes('2001')&&!hc.includes('The One'));
+        P4([lg(''),lg('2026-03-05'),lg('2026-03-09'),lg('2026-03-12')]);T('date achieved skips unknown dates',achFind(ACHM['rewatch.again'],achLogDays(),achStatsAt)=='2026-03-12');
+    P4([lg('')]);T('no dated logs → date unknown',achFind(ACHM['film.first-frame'],achLogDays(),achStatsAt)=='');
     /* catalog + sprite integrity */
     const ids=ACH.map(a=>a.id);T('catalog ids unique',new Set(ids).size==ids.length);T('catalog ids well-formed',ids.every(i=>/^[a-z]+\.[a-z0-9-]+$/.test(i)));
     T('every field present',ACH.every(a=>a.name&&a.desc&&ACH_CAT[a.cat]&&ACH_RAR[a.tier]&&a.rule.k&&a.rule.n>0&&ACH_GLYPH[a.glyph]));
@@ -1368,7 +1417,7 @@ async function route(){if(!READY)return;const seq=++routeSeq,{p,a,params}=hashRo
   if(p=='lists'){LK=params.get('kind')=='people'?'people':'content';LSS=['upd','name','big','small'].includes(params.get('sort'))?params.get('sort'):'upd';LPG=Math.max(0,(parseInt(params.get('page')||'1',10)||1)-1)}
   if(p=='list'){LVS=['manual','title','new','old','rating'].includes(params.get('sort'))?params.get('sort'):'manual';LVP=Math.max(0,(parseInt(params.get('page')||'1',10)||1)-1)}
   if(!UID&&GATE.includes(p)){gateView(p);routing=false;return}$('#app').innerHTML='<div class="ld">Loading…</div>';if(!savedY)scrollTo(0,0);
-  try{if(p=='movie'||p=='tv'){M=await detail(p,a);if(seq===routeSeq)dview()}else if(p=='search'){if(seq===routeSeq)await search(a||'')}else if(p=='person'){if(seq===routeSeq)await person(a)}else if(p=='profile'){history.replaceState(history.state,'','#/u/'+encodeURIComponent(U));profile()}else if(p=='u'){if(seq===routeSeq)await userView(a)}else if(p=='members'){if(!isAdm())throw Error('The member directory is available to admins only.');if(seq===routeSeq)await members()}else if(p=='lists')lists();else if(p=='list')listView(a);else if(p=='watchlist')watchlist();else if(p=='pair'){if(seq===routeSeq)await pair(a)}else if(p=='studio'){await studio(a)}else if(p=='collection'){await collection(a)}else if(p=='diary')diary();else if(p=='library')lib();else if(p=='favs')favs();else if(p=='stats')stats();else if(p=='wrapped')wrapped();else if(p=='social'){if(seq===routeSeq)await socialLoad()}else if(p=='movie-night'){if(seq===routeSeq)await movieNight(a||'')}else if(p=='wpreview'&&WPREVIEW&&isAdm())wPreview();else if(p=='achievements')achPage();else if(p=='settings')settings();else await home()}
+  try{if(p=='movie'||p=='tv'){M=await detail(p,a);if(seq===routeSeq)dview()}else if(p=='search'){if(seq===routeSeq)await search(a||'')}else if(p=='person'){if(seq===routeSeq)await person(a)}else if(p=='profile'){history.replaceState(history.state,'','#/u/'+encodeURIComponent(U));profile()}else if(p=='u'){if(seq===routeSeq)await userView(a)}else if(p=='members'){if(!isAdm())throw Error('The member directory is available to admins only.');if(seq===routeSeq)await members()}else if(p=='lists')lists();else if(p=='list')listView(a);else if(p=='watchlist')watchlist();else if(p=='pair'){if(seq===routeSeq)await pair(a)}else if(p=='studio'){await studio(a)}else if(p=='collection'){await collection(a)}else if(p=='diary')diary();else if(p=='library')lib();else if(p=='favs')favs();else if(p=='stats')stats();else if(p=='wrapped')wrapped();else if(p=='social'){if(seq===routeSeq)await socialLoad()}else if(p=='movie-night'){if(seq===routeSeq)await movieNight(a||'')}else if(p=='wpreview'&&WPREVIEW&&isAdm())wPreview();else if(p=='achievements')achPage(a);else if(p=='settings')settings();else await home()}
   catch(e){if(seq===routeSeq)$('#app').innerHTML=`<main><div class="err">${esc(e.message)}<br><br>${UID&&!D.key&&!TMDB_KEY?'<a class="btn p" href="#/settings">Open settings</a>':''}</div></main>`}
   finally{if(seq===routeSeq)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(seq===routeSeq){scrollTo(0,savedY);routing=false}}))}}
 addEventListener('hashchange',route);
