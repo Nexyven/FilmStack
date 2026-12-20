@@ -225,6 +225,53 @@ a.ach-c{transition:transform .15s}a.ach-c:hover,a.ach-c:focus-visible{transform:
 .ach-c>div{flex:1;min-width:0}.ach-c small{display:block;color:var(--mu)}.ach-c progress{width:100%;accent-color:var(--ac)}
 .ach-p{display:flex;gap:3px;margin:8px 0 3px}.ach-p i{flex:1;height:5px;border-radius:3px;background:var(--ln)}.ach-p i.y{background:var(--c)}
 .ach-hero{display:flex;gap:20px;align-items:center}.ach-ring{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(var(--bg) 60%,transparent 61%),conic-gradient(var(--gd) calc(var(--p)*1%),var(--ln) 0);font-size:22px}
+/* ===== profile customization ===== */
+.cxp{position:relative;isolation:isolate;min-height:calc(100vh - 64px);background-color:var(--bg);color:var(--tx);--ln:color-mix(in srgb,var(--tx) 12%,transparent);background-size:cover;background-position:center}
+.cxp.cx-hasbg{background-attachment:fixed;background-size:cover!important}
+.cxp.cx-hasbg .panel{background:color-mix(in srgb,var(--sf) 86%,transparent);backdrop-filter:blur(8px)}
+.cxp.fn-serif{font-family:Georgia,'Times New Roman',serif}
+.cxp.fn-classic{font-family:'Palatino Linotype',Palatino,'Book Antiqua',serif}.cxp.fn-classic h2,.cxp.fn-classic h3{text-transform:uppercase;letter-spacing:.08em;font-size:15px}
+.cxp.fn-typewriter{font-family:'Courier New',ui-monospace,monospace}
+.cxp.fn-modern{font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif}
+.cxp.cs-square .card img,.cxp.cs-square .ph,.cxp.cs-square .panel,.cxp.cs-square .tile,.cxp.cs-square .btn,.cxp.cs-square .cx-facts>div,.cxp.cs-square .cx-wall,.cxp.cs-square .cx-showf{border-radius:0}
+.cxp.cs-min .card img,.cxp.cs-min .ph{border-radius:2px}.cxp.cs-min .card:hover img{transform:none}
+.cxp.cs-min .panel,.cxp.cs-min .tile{background:transparent;border-width:0 0 1px;border-radius:0}
+.cxp.cs-min .cx-wall{background:none;border:0;padding:0}.cxp.cs-min .cx-facts>div{background:transparent;border-width:0 0 1px;border-radius:0;padding-left:0}.cxp.cs-min .rn{display:none}
+.cxp.ly-single .pf{max-width:760px;margin-left:auto;margin-right:auto}
+.cxp.ly-single .pf,.cxp.ly-grid .pf,.pf.cx-one{grid-template-columns:minmax(0,1fr)}
+.cxp.ly-grid .cx-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;align-items:start}
+.cxp.ly-grid .cxs.cx-w{grid-column:1/-1}
+@media(max-width:700px){.cxp.ly-grid .cx-main{grid-template-columns:minmax(0,1fr)}.cx-g{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+.cx-main>.cxs:first-child>h2:first-child,.cx-main>.cxs:first-child>.cx-empty{margin-top:0}
+.cx-cust{right:84px;font-size:14px;font-weight:600}
+.cx-tl{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cx-title{display:inline-block;padding:2px 12px;border-radius:99px;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--ac) 20%,transparent);border:1px solid color-mix(in srgb,var(--ac) 55%,transparent)}
+.cx-world{background:color-mix(in srgb,var(--gd) 18%,transparent);border-color:color-mix(in srgb,var(--gd) 60%,transparent)}
+.cx-goldname{background:linear-gradient(90deg,#f5c518,#fff2a8 45%,#d4af37 70%,#f5c518);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px #f5c51855);display:inline-block}
+.cx-goldname:after{content:" ✦"}
+.cx-frame{box-shadow:0 0 0 3px var(--gd),0 0 0 7px var(--bg),0 0 0 9px var(--gd)!important}
+.cx-strip-s{display:flex;gap:28px;flex-wrap:wrap;margin:18px 0 4px}.cx-strip-s b{display:block;font-size:24px;letter-spacing:-.5px;line-height:1.1}.cx-strip-s span{color:var(--mu);font-size:13px}
+.cx-g{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:12px}.cx-g .card{flex:none}
+.cx-wall{padding:16px;border-radius:16px;background:linear-gradient(145deg,color-mix(in srgb,var(--ac) 14%,var(--sf)),var(--sf));border:1px solid var(--ln)}
+.cx-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}.cx-facts>div{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px 14px}.cx-facts small{display:block;font-size:12px}.cx-facts b{font-weight:650;overflow-wrap:anywhere}
+.cx-badges{display:flex;gap:10px;flex-wrap:wrap}
+.cx-feat{display:flex;gap:16px;flex-wrap:wrap}.cx-fb{display:grid;justify-items:center;gap:6px;width:92px;text-align:center;font-size:12px}
+.cx-showf{padding:16px;border-radius:16px;border:2px solid var(--gd);background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--gd) 22%,transparent),transparent 70%),var(--sf);box-shadow:0 0 24px color-mix(in srgb,var(--gd) 25%,transparent)}
+.cx-empty{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px dashed var(--ln);border-radius:14px;padding:14px 16px;margin-top:22px}.cx-empty b{flex:none}.cx-empty span{color:var(--mu);flex:1;min-width:160px}
+.cx-col{display:flex;height:100%;transform:scale(1.08)}.cx-col img{flex:1;min-width:0;height:100%;object-fit:cover}
+.cxp.cx-bg-horror{background-image:radial-gradient(ellipse at 50% -10%,rgba(190,20,20,.30),transparent 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 2px,transparent 2px 16px);background-size:auto}
+.cxp.cx-bg-saga{background-image:radial-gradient(circle at 20% 10%,rgba(255,200,80,.18),transparent 45%),radial-gradient(circle at 85% 30%,rgba(120,140,255,.18),transparent 50%),radial-gradient(1px 1px at 20px 30px,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 90px 120px,rgba(255,255,255,.4),transparent);background-size:auto,auto,140px 160px,200px 220px}
+.mb:has(.cx-ed){width:720px}
+.cx-ed select{width:100%}.cx-ed h3{margin:18px 0 8px;font-size:15px}.cx-ed .tabs{flex-wrap:wrap}
+.mb .cx-ck{display:flex;gap:8px;align-items:center;color:var(--tx);margin:12px 0 6px}.mb .cx-ck input{width:auto}
+.cx-row{display:flex;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--ln);border-radius:10px;margin-bottom:6px;background:var(--sf);cursor:grab}.cx-row.off{opacity:.5}.cx-row .btn{padding:3px 9px}.cx-rl{flex:1;min-width:0;font-weight:600}.cx-dh{color:var(--mu)}
+.cx-sl{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}.cx-s img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;cursor:pointer;display:block}.cx-s.e{aspect-ratio:2/3;display:grid;place-items:center;border:1px dashed var(--ln);border-radius:8px;color:var(--mu);font-size:22px;cursor:pointer}.cx-s.e:hover{border-color:var(--ac);color:var(--tx)}.cx-sb{display:flex;gap:2px;margin-top:3px}.cx-sb button{flex:1;background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:1px 0;cursor:pointer;font-size:11px}
+.mb .cx-bl{display:flex;gap:10px;align-items:center;margin:0;padding:6px 4px;border-bottom:1px solid var(--ln);color:var(--tx);cursor:pointer}.mb .cx-bl input{width:auto}.cx-bl span{display:grid}
+.cx-rwd{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}.cx-rwd>div{flex:1;display:grid}.cx-rwd.lk .cx-ri{opacity:.6}
+.cxp h1+p.mu{color:var(--tx);text-shadow:0 1px 6px var(--bg)}
+.cx-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px}
+.cx-actions .sf-conn{display:contents}
+.cx-actions .btn{margin:0}
 </style></head><body>
 <header style="display:none"><a class="logo" href="#/">film<b>stack</b></a><nav><a href="#/diary">Diary</a><a href="#/library">Library</a><a href="#/favs">Favorites</a><a href="#/stats">Stats</a><a href="#/wrapped">Wrapped</a><a href="#/watchlist">Watchlist</a><a href="#/lists">Lists</a><a href="#/social">Social</a></nav><form onsubmit="return srch()"><input id="q" oninput="deb(srch)" placeholder="Search…"></form><button class="bell" onclick="ntM()" title="Notifications">🔔<b id="bc" style="display:none"></b></button><span id="gb"><button class="btn" onclick="authM('in')">Sign in</button><button class="btn p" onclick="authM('up')">Sign up</button></span><a class="av" href="#/profile" id="ub"></a><!-- WPREVIEW-BUTTON: delete this line to remove the preview button --><a class="btn" id="wpvb" href="#/wpreview" style="display:none">Preview Wrapped</a></header>
 <div id="app"></div><div id="md"></div><div id="zm"></div><div id="sy"></div>
@@ -304,7 +351,7 @@ async function claimName(user){const base=cleanName(user.user_metadata?.name||(u
 function pubSnap(){const items={};
   for(const[k,i]of Object.entries(D.items)){if(!i.logs?.length&&!i.wl&&!i.titleFav)continue;
     items[k]={id:i.id,type:i.type,title:i.title,year:i.year,date:i.date,poster:i.poster,backdrop:i.backdrop,genres:i.genres,dir:i.dir,dirIds:i.dirIds,cast:(i.cast||[]).slice(0,10).map(c=>({n:c.n,id:c.id})),rt:i.rt,eps:i.eps,wl:i.wl?1:0,titleFav:i.titleFav?1:0,logs:(i.logs||[]).map(({note,hm,...l})=>l)}}
-  return{profile:D.profile,theme:D.theme,custom:D.custom,tz:D.tz,social:{shareActivity:D.social?.shareActivity!==false},items,
+  return{profile:D.profile,ach:{v:1,u:D.ach?.u||{},hw:{}},theme:D.theme,custom:D.custom,tz:D.tz,social:{shareActivity:D.social?.shareActivity!==false},items,
     lists:D.lists.map(l=>({id:l.id,name:l.name,pin:l.pin,upd:l.upd,kind:l.kind,items:new Array((l.items||[]).length).fill(0)})),
     people:Object.fromEntries(Object.entries(D.people).filter(([,v])=>v.fav).map(([k,v])=>[k,{name:v.name,fav:1,photo:String(v.photo||'').startsWith('data:')?'':v.photo}]))}}
 async function pubSync(){if(!UID||!D||!U)return;const its=Object.values(D.items).filter(i=>i.logs?.length),priv=!!D.priv;
@@ -2333,6 +2380,184 @@ async function pfConnOpen(k){
  }catch(e){if(el())el().innerHTML=`<p class="mu">${esc(e.message||'Could not load this list')}</p>`}
 }
 {const _profile=profile;profile=function(){const r=_profile.apply(this,arguments);try{pfConnLoad()}catch(e){}return r}}
+/* ===================== PROFILE CUSTOMIZATION ===================== */
+const CXTH={'Midnight Cinema':['#0a0e1f','#141a33','#e8ecff','#8a94c4','#5b7cff'],'Letterboxd Green':['#14181c','#1f272f','#e9eef2','#8899aa','#00e054'],'Noir':['#0b0b0b','#171717','#f2f2f2','#8c8c8c','#e5e5e5'],'Golden Age':['#17120a','#251c10','#f6ead2','#a8946b','#d4af37'],'Neon Cinema':['#0b0414','#1a0b2e','#f7eaff','#a98bc9','#ff2bd6'],'Vintage Film':['#20180f','#30241a','#efe0c4','#a89574','#c8742f'],'Minimalist':['#fafafa','#ffffff','#161616','#6b6b6b','#161616'],'Sunset':['#1d0f14','#2e1620','#ffeadb','#c69a8f','#ff7a45']};
+const CXFN={'':'Inter (default)',serif:'Classic serif',classic:'Old Hollywood',typewriter:'Typewriter',modern:'Modern sans'};
+const CXCS={round:'Rounded posters',square:'Square posters',min:'Minimal (flat)'};
+const CXLY={classic:'Main column + sidebar',single:'Single column',grid:'Two-column grid'};
+const CXGOLD='#d4af37';
+const CXR=[
+ {k:'gold',id:'film.cinephile',n:'Golden accent',d:'Adds a gold accent color you can switch on.'},
+ {k:'horror',id:'genre.horror-enthusiast',n:'Horror background',d:'A blood-red, grainy profile background.'},
+ {k:'frame',id:'people.directors-vision',n:'Director’s frame',d:'A gold double-ring frame around your avatar.'},
+ {k:'world',id:'world.international-expert',n:'World cinema badge',d:'A 🌍 badge beside your username.'},
+ {k:'name',id:'film.master-of-cinema',n:'Golden username',d:'A shimmering gold decoration on your name.'},
+ {k:'show',id:'secret.achievement-hunter',n:'Showcase frame',d:'A golden frame around your featured badges.'},
+ {k:'saga',id:'franchise.saga-completionist',n:'Saga background',d:'A starry, epic franchise-style background.'}];
+const CXTI=[['Aspiring Cinephile'],['Movie Enthusiast'],['TV Show Addict'],['Casual Viewer'],['Weekend Watcher'],['Horror Specialist','genre.horror-enthusiast'],['Film Addict','film.film-addict'],['Cinephile','film.cinephile'],['Saga Completionist','franchise.saga-completionist'],['Director’s Disciple','people.directors-vision'],['International Film Expert','world.international-expert'],['Master of Cinema','film.master-of-cinema'],['Achievement Hunter','secret.achievement-hunter']];
+const CXF=[['favMovie','Favorite movie of all time'],['curFav','Current favorite film'],['favTv','Favorite TV show'],['char','Favorite movie character'],['decade','Favorite decade of cinema'],['soundtrack','Favorite movie soundtrack'],['underrated','Most underrated film'],['guilty','Guilty-pleasure watch'],['snack','Go-to movie snack'],['watching','What I’m watching right now']];
+/* key, label, default side column (1=sidebar), wide in grid layout */
+const CXS=[['featured','Featured badges',0,0],['details','Film facts',0,0],['top10','Top 10 movies',0,1],['wall','Poster wall',0,1],['favFilms','Favorite films',0,0],['favShows','Favorite TV shows',0,0],['favActors','Favorite actors',0,0],['favDirectors','Favorite directors',0,0],['watching','Currently watching',0,0],['recent','Recently watched',0,1],['achievements','Achievements',0,1],['reviews','Recent reviews',0,1],['stats','Viewing statistics',1,0],['genres','Genre breakdown',1,0],['watchlist','Watchlist preview',1,0],['ratings','Ratings',1,0],['diary','Diary',1,0],['lists','Custom lists',1,0]];
+const CXK=Object.fromEntries(CXS.map(([k,l,s,w])=>[k,{l,s,w}]));
+const CXEM={featured:['Pin up to 5 of your favorite badges.','show'],details:['Add your favorite movie, character, soundtrack and more.','facts'],top10:['Build your personal top 10.','show'],wall:['Create your own poster wall.','show'],watching:['Show what you’re watching right now.','show'],achievements:['Earn achievements by logging films and shows.',''],genres:['Log some titles to see your genres.',''],watchlist:['Add titles to your watchlist.','']};
+let CXTAB='look',CXP=null,CXRS=[],CXL=[],CXDRAG='';
+const CXC=()=>D.profile?.cx||{},CXW=()=>(D.profile.cx??={});
+const cxHas=id=>!!D?.ach?.u?.[id];
+const cxRw=(C,k)=>{const r=CXR.find(x=>x.k==k);return!!r&&cxHas(r.id)&&!(C.rwOff||[]).includes(k)};
+const cxPoster=x=>{const u=D.items?.[x.type+':'+x.id]?.poster||x.poster||'';return u&&u[0]=='/'?IMG+'w342'+u:u};
+const cxTile=(x,n)=>{const u=cxPoster(x);return`<a class="card cx-pc" href="#/${esc(x.type)}/${esc(x.id)}" title="${esc(x.title)}">${n?`<span class="rn">${n}</span>`:''}${u?`<img loading="lazy" src="${esc(u)}" alt="${esc(x.title)}">`:'<div class="ph"></div>'}</a>`};
+const cxOrder=C=>{const o=(C.order||[]).filter(k=>CXK[k]);Object.keys(CXK).forEach(k=>{if(!o.includes(k))o.push(k)});return o};
+const cxTitleOk=C=>{const t=CXTI.find(x=>x[0]==C.title);return t&&(!t[1]||cxHas(t[1]))?t[0]:''};
 
+/* ---- section builders for the NEW sections (the old ones are re-used as they are) ---- */
+const CXB={
+ featured:x=>{const ids=(x.C.feat||[]).filter(id=>ACHM[id]&&cxHas(id)).slice(0,5);if(!ids.length)return'';return`<h2>Featured achievements</h2><div class="cx-feat${x.rw('show')?' cx-showf':''}">${ids.map(id=>`<div class="cx-fb" title="${esc(ACHM[id].desc)}">${achBadge(id,64)}<b>${esc(ACHM[id].name)}</b></div>`).join('')}</div>`},
+ details:x=>{const f=x.C.facts||{},a=CXF.filter(([k])=>String(f[k]||'').trim());if(!a.length)return'';return`<h2>Film facts</h2><div class="cx-facts">${a.map(([k,l])=>`<div><small>${l}</small><b>${esc(f[k])}</b></div>`).join('')}</div>`},
+ top10:x=>{const a=(x.C.top10||[]).slice(0,10);if(!a.length)return'';return`<h2>My top 10 movies</h2><div class="cx-g" style="--n:5">${a.map((m,i)=>cxTile(m,i+1)).join('')}</div>`},
+ wall:x=>{const w=x.C.wall||{},n=[4,6,9,12].includes(w.n)?w.n:6,a=(w.items||[]).slice(0,n);if(!a.length)return'';const c={4:4,6:3,9:3,12:4}[n];return`<h2>${esc(w.t||'My Cinema Collection')}</h2><div class="cx-wall"><div class="cx-g" style="--n:${c}">${a.map(m=>cxTile(m)).join('')}</div></div>`},
+ watching:x=>{const a=(x.C.watching||[]).slice(0,6);if(!a.length)return'';return`<h2>Currently watching</h2><div class="cx-g" style="--n:6">${a.map(m=>cxTile(m)).join('')}</div>`},
+ achievements:x=>{const u=D.ach?.u||{},ids=Object.keys(u).filter(id=>ACHM[id]).sort((a,b)=>String(u[b].d||'').localeCompare(String(u[a].d||'')));if(!ids.length)return'';return`<h2>Achievements <small>${ids.length} of ${ACH.length} earned</small></h2><div class="cx-badges">${ids.slice(0,40).map(id=>`<span title="${esc(ACHM[id].name)}">${achBadge(id,46)}</span>`).join('')}</div>${ids.length>40?`<p class="mu" style="margin-top:8px">+ ${ids.length-40} more</p>`:''}${x.VW?'':'<p style="margin-top:8px"><a href="#/achievements" style="color:var(--ac)">View all achievements</a></p>'}`},
+ genres:x=>{const m=new Map;x.UL.forEach(l=>(l.genres||[]).forEach(g=>m.set(g,(m.get(g)||0)+1)));const a=[...m].sort((p,q)=>q[1]-p[1]).slice(0,6);if(!a.length)return'';const mx=a[0][1];return`<div class="panel"><h3>Genre breakdown</h3>${a.map(([g,n])=>`<div class="rk"><span>${esc(g)}</span><u><i style="width:${n/mx*100}%"></i></u><b>${n}</b></div>`).join('')}</div>`},
+ watchlist:x=>{const all=Object.values(D.items||{}).filter(i=>i.wl),a=all.filter(i=>i.poster).slice(0,6);if(!a.length)return'';return`<div class="panel"><h3>${x.VW?'Watchlist':'<a class="pl" href="#/watchlist">Watchlist</a>'} <small>${all.length} to watch</small></h3><div class="cx-g" style="--n:3">${a.map(i=>cxTile(i)).join('')}</div></div>`}
+};
+const CXE=k=>{const[t,tab]=CXEM[k]||['',''];return`<div class="cx-empty"><b>${CXK[k].l}</b><span>${t}</span>${tab?`<button class="btn" onclick="cxEdit('${tab}')">Set up</button>`:''}</div>`};
+
+/* ---- take the already-rendered old profile apart into named sections ---- */
+function cxGrab(main){
+ const S={},left=main.querySelector('.pf>div'),side=main.querySelector('.pf>aside');
+ const MAP={'favorite films':'favFilms','favorite shows':'favShows','favorite actors':'favActors','favorite directors':'favDirectors','favorites':'favFilms','recently logged':'recent'};
+ let cur=null;
+ [...left.children].forEach(el=>{
+  if(el.id=='profile-reviews'){cur=null;S.reviews=[el];return}
+  if(el.tagName=='H2'){const t=el.textContent.trim().toLowerCase();cur=MAP[t]||null;if(cur){if(cur=='recent')el.textContent='Recently watched';(S[cur]??=[]).push(el)}return}
+  if(!cur&&el.classList.contains('panel')){S._bar=el;return}
+  if(cur)S[cur].push(el)});
+ const SM={'diary':'diary','ratings':'ratings','pinned lists':'lists','recently updated lists':'lists','at a glance':'stats'};
+ [...side.children].forEach(el=>{
+  if(el.tagName=='A'){S._sb=el;return}
+  const h=el.querySelector('h3'),k=SM[h?h.textContent.trim().toLowerCase():''];
+  if(k)(S[k]??=[]).push(el)});
+ return S}
+
+/* ---- apply colors / fonts / classes to the profile wrapper ---- */
+function cxStyle(w,C){
+ const t=CXTH[C.theme],s=w.style;
+ ['bg','sf','tx','mu'].forEach((k,i)=>t?s.setProperty('--'+k,t[i]):s.removeProperty('--'+k));
+ const ac=/^#[0-9a-f]{6}$/i.test(C.accent||'')?C.accent:(t&&t[4]);
+ if(ac){s.setProperty('--ac',ac);const[R,G,B]=[1,3,5].map(i=>parseInt(ac.substr(i,2),16));s.setProperty('--ax',R*.299+G*.587+B*.114>150?'#000':'#fff')}else{s.removeProperty('--ac');s.removeProperty('--ax')}
+ const bg=/^(data:image\/|https?:\/\/)/.test(C.bg||'')?C.bg.replace(/"/g,'%22'):'',d=C.bgDim==null?55:+C.bgDim;
+ s.backgroundImage=bg?`linear-gradient(color-mix(in srgb,var(--bg) ${d}%,transparent),color-mix(in srgb,var(--bg) ${d}%,transparent)),url("${bg}")`:'';
+ const rb=C.rwbg=='horror'&&cxHas('genre.horror-enthusiast')?'cx-bg-horror':C.rwbg=='saga'&&cxHas('franchise.saga-completionist')?'cx-bg-saga':'';
+ w.className='cxp cs-'+(CXCS[C.card]?C.card:'round')+' ly-'+(CXLY[C.layout]?C.layout:'classic')+(C.font&&CXFN[C.font]?' fn-'+C.font:'')+(bg?' cx-hasbg':'')+(rb?' '+rb:'')}
+const cxLive=()=>{const w=document.querySelector('#app .cxp');if(w)cxStyle(w,CXC())};
+
+/* ---- main render: runs right after the old profile() ---- */
+function cxRender(){
+ const app=$('#app'),main=app&&app.querySelector('main');
+ if(!main||!main.querySelector('.pf')||app.querySelector('.cxp'))return;
+ try{achMountSprite()}catch(e){}
+ const VW=!!RO,P=D.profile,C=P.cx||{},S=cxGrab(main);
+ const w=document.createElement('div');[...app.childNodes].forEach(n=>w.appendChild(n));app.appendChild(w);cxStyle(w,C);
+ const bd=w.querySelector('.bd.pb');
+ if(bd&&C.collageOn){const src=((C.collage||[]).length?C.collage:[...(C.top10||[]),...(C.wall?.items||[]),...(P.top?.movie||[])]).filter(cxPoster).slice(0,8);if(src.length){bd.style.backgroundImage='none';bd.innerHTML=`<div class="cx-col">${src.map(m=>`<img src="${esc(cxPoster(m))}" alt="">`).join('')}</div>`}}
+ if(!VW)w.insertAdjacentHTML('afterbegin','<button class="dots cx-cust" onclick="cxEdit()">🎨 Customize</button>');
+ /* name, title, avatar decoration */
+ const h1=main.querySelector('h1'),av=main.querySelector('.acts2')?.firstElementChild;
+ if(h1){if(cxRw(C,'name'))h1.classList.add('cx-goldname');
+  const ti=cxTitleOk(C),hx=(ti?`<span class="cx-title">${esc(ti)}</span>`:'')+(cxRw(C,'world')?'<span class="cx-title cx-world">🌍 World cinema</span>':'');
+  if(hx&&h1.nextElementSibling)h1.nextElementSibling.insertAdjacentHTML('afterend',`<div class="cx-tl">${hx}</div>`)}
+ if(av&&cxRw(C,'frame'))av.classList.add('cx-frame');
+ /* sections */
+ const A=allLogs(),UL=latestLogs(A),hrs=Math.round(A.reduce((s,l)=>s+(l.min||0),0)/60),nA=Object.keys(D.ach?.u||{}).length;
+ const strip=`<div class="cx-strip-s"><div><b>${UL.filter(l=>l.type=='movie').length.toLocaleString()}</b><span>Films watched</span></div><div><b>${UL.filter(l=>l.type=='tv').length.toLocaleString()}</b><span>Shows watched</span></div><div><b>${hrs.toLocaleString()}</b><span>Hours watched</span></div><div><b>${nA.toLocaleString()}</b><span>Achievements</span></div></div>`;
+ const ctx={VW,P,C,UL,A,rw:k=>cxRw(C,k)},hid=new Set(C.hide||[]),cl=(C.layout||'classic')=='classic';
+ const mk=k=>{const el=document.createElement('section');el.className='cxs'+(CXK[k].w?' cx-w':'');el.dataset.k=k;
+  if(S[k]&&k!='watchlist')S[k].forEach(n=>el.appendChild(n));
+  else if(CXB[k]){const h=CXB[k](ctx);if(h)el.innerHTML=h;else if(!VW&&CXEM[k])el.innerHTML=CXE(k);else return null}
+  else return null;
+  return el};
+ const L=document.createElement('div'),R=document.createElement('aside');L.className='cx-main';
+ if(S._bar)L.appendChild(S._bar);
+ cxOrder(C).forEach(k=>{if(hid.has(k)&&!(FE&&/^fav/.test(k)))return;const el=mk(k);if(!el)return;const sd=C.side&&k in C.side?C.side[k]:CXK[k].s;(cl&&sd?R:L).appendChild(el)});
+ const pf=document.createElement('div'),hasR=cl&&R.children.length;
+ pf.className='pf cxpf'+(hasR?'':' cx-one');pf.appendChild(L);if(hasR)pf.appendChild(R);
+ if(S.reviews&&hid.has('reviews')){const d=document.createElement('div');d.hidden=true;d.appendChild(S.reviews[0]);pf.appendChild(d)}
+ main.querySelector('.pf').replaceWith(pf);
+ pf.insertAdjacentHTML('beforebegin',strip);
+ const bar=document.createElement('div');bar.className='cx-actions';
+ [S._sb,w.querySelector('#sf-profile-follow'),w.querySelector('#sf-conn'),w.querySelector('button[onclick="cpLink()"]')].forEach(e=>e&&bar.appendChild(e));
+ pf.insertAdjacentElement('beforebegin',bar)}
+
+/* ================= the "Customize profile" editor (owner only) ================= */
+function cxEdit(tab){
+ if(RO)return;try{achMountSprite()}catch(e){}
+ const same=!tab||tab==CXTAB;if(tab)CXTAB=tab;
+ const sc=same?(document.querySelector('#md .mb')?.scrollTop||0):0;
+ const T=[['look','Appearance'],['sections','Sections'],['facts','About & facts'],['show','Showcase'],['rewards','Rewards']];
+ modal(`<div class="cx-ed"><h2 style="margin-top:0">Customize profile</h2><div class="tabs">${T.map(([k,n])=>`<button class="${CXTAB==k?'on':''}" onclick="cxEdit('${k}')">${n}</button>`).join('')}</div>${CXTABS[CXTAB]()}<div class="acts"><button class="btn p" onclick="modal()">Done</button></div></div>`);
+ const b=document.querySelector('#md .mb');if(b)b.scrollTop=sc}
+function cxSet(k,v,nr){const c=CXW();if(v===''||v==null)delete c[k];else c[k]=v;save();['theme','accent','font','card','bg','bgDim','rwbg'].includes(k)?cxLive():profile();if(!nr)cxEdit()}
+function cxTheme(i){const k=Object.keys(CXTH)[i],c=CXW();k?c.theme=k:delete c.theme;save();cxLive();cxEdit()}
+function cxAcc(v){CXW().accent=v;cxLive()}
+function cxDim(v){CXW().bgDim=+v;cxLive()}
+function cxBg(f){if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1280/i.width),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);CXW().bg=c.toDataURL('image/jpeg',.6);save();cxLive();toast('Background set');cxEdit('look')};i.src=r.result};r.readAsDataURL(f)}
+function cxWall(k,v){const c=CXW();c.wall??={};c.wall[k]=v;save();profile();cxEdit()}
+function cxSaveFacts(){const P=D.profile,f={};['name','bio','loc','fg','quote','link'].forEach(k=>P[k]=$('#cxp_'+k).value.trim());if(P.link&&!/^https?:\/\//.test(P.link))P.link='https://'+P.link;CXF.forEach(([k])=>{const v=$('#cxf_'+k).value.trim();if(v)f[k]=v});CXW().facts=f;save();profile();toast('Profile saved')}
+function cxRwT(k){const c=CXW(),a=c.rwOff??=[];c.rwOff=a.includes(k)?a.filter(x=>x!=k):[...a,k];save();profile();cxEdit()}
+/* sections tab actions */
+function cxDS(e){CXDRAG=e.currentTarget.dataset.k;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',CXDRAG)}catch(_){}}
+function cxDrop(e){e.preventDefault();const t=e.currentTarget.dataset.k;if(!CXDRAG||CXDRAG==t)return;const c=CXW(),o0=cxOrder(c),a=o0.indexOf(CXDRAG),b=o0.indexOf(t),o=o0.filter(k=>k!=CXDRAG);o.splice(a<b?o.indexOf(t)+1:o.indexOf(t),0,CXDRAG);c.order=o;CXDRAG='';save();profile();cxEdit()}
+function cxMv2(k,d){const c=CXW(),o=cxOrder(c),i=o.indexOf(k),j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];c.order=o;save();profile();cxEdit()}
+function cxHide(k){const c=CXW(),a=c.hide||[];c.hide=a.includes(k)?a.filter(x=>x!=k):[...a,k];save();profile();cxEdit()}
+function cxSide(k){const c=CXW();c.side??={};const cur=k in c.side?c.side[k]:CXK[k].s;c.side[k]=cur?0:1;save();profile();cxEdit()}
+function cxReset(){const c=CXW();delete c.order;delete c.hide;delete c.side;save();profile();cxEdit()}
+/* poster slots (top 10, wall, currently watching, banner collage) */
+const cxArr=k=>{const c=CXC();return k=='wall'?(c.wall?.items||[]):(c[k]||[])};
+const cxArrW=k=>{const c=CXW();if(k=='wall'){c.wall??={};return c.wall.items??=[]}return c[k]??=[]};
+const cxSlots=(k,n)=>{const a=cxArr(k);return`<div class="cx-sl">${[...Array(n)].map((_,i)=>a[i]?`<div class="cx-s"><img src="${esc(cxPoster(a[i]))}" title="${esc(a[i].title)}" onclick="cxPick('${k}',${i})"><div class="cx-sb"><button onclick="cxMv('${k}',${i},-1)">◀</button><button onclick="cxMv('${k}',${i},1)">▶</button><button onclick="cxRm('${k}',${i})">✕</button></div></div>`:`<div class="cx-s e" onclick="cxPick('${k}',${i})">+</div>`).join('')}</div>`};
+function cxMv(k,i,d){const a=cxArrW(k),j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();profile();cxEdit()}
+function cxRm(k,i){cxArrW(k).splice(i,1);save();profile();cxEdit()}
+function cxPick(k,i){CXP={k,i};modal(`<h2 style="margin-top:0">Pick a title</h2><div class="acts2"><input id="cxq" placeholder="Search films &amp; shows…" onkeydown="if(event.key=='Enter')cxSearch()"><button class="btn p" onclick="cxSearch()">Search</button></div><div id="cxr" class="ig"></div><div class="mh">From your library</div><div id="cxl" class="ig"></div><div class="acts"><button class="btn" onclick="cxEdit()">Back</button></div>`);
+ CXL=Object.values(D.items||{}).filter(x=>x.poster&&(x.logs?.length||x.titleFav||x.wl)).sort((a,b)=>String(b.logs?.[b.logs.length-1]?.date||'').localeCompare(String(a.logs?.[a.logs.length-1]?.date||''))).slice(0,60).map(x=>({id:x.id,type:x.type,title:x.title,year:x.year,poster:x.poster}));
+ $('#cxl').innerHTML=CXL.map((x,j)=>`<img loading="lazy" title="${esc(x.title)}" src="${esc(cxPoster(x))}" onclick="cxChoose('l',${j})">`).join('')||'<p class="mu">Log a title first, or use the search above.</p>'}
+async function cxSearch(){const q=$('#cxq').value.trim();if(!q)return;try{CXRS=(await api('/search/multi','query='+encodeURIComponent(q))).results.filter(x=>['movie','tv'].includes(x.media_type)&&x.poster_path).slice(0,18).map(x=>({...norm(x),poster:IMG+'w500'+x.poster_path}));$('#cxr').innerHTML=CXRS.map((x,j)=>`<img loading="lazy" title="${esc(x.title)}${x.year?' ('+x.year+')':''}" src="${esc(x.poster.replace('w500','w185'))}" onclick="cxChoose('s',${j})">`).join('')||'<p class="mu">No results.</p>'}catch(e){toast(e.message)}}
+function cxChoose(src,j){const x=(src=='s'?CXRS:CXL)[j];if(!x||!CXP)return;const a=cxArrW(CXP.k),t={id:x.id,type:x.type,title:x.title,year:x.year,poster:x.poster},i=Math.min(CXP.i,a.length);
+ if(a.some((m,n)=>n!=i&&m.id==t.id&&m.type==t.type))return toast('Already in this list');
+ if(i<a.length)a[i]=t;else a.push(t);save();profile();cxEdit()}
+/* featured badge picker */
+function cxBadgeM(){const u=D.ach?.u||{},f=CXC().feat||[],rk={mythic:6,platinum:5,gold:4,special:3,silver:2,bronze:1},L=ACH.filter(a=>u[a.id]).sort((a,b)=>(rk[b.tier]||0)-(rk[a.tier]||0)||a.name.localeCompare(b.name));
+ modal(`<h2 style="margin-top:0">Featured badges</h2><p class="mu">Pick up to 5 earned achievements to pin to your profile.</p><input id="cxbq" placeholder="Filter…" oninput="cxBF(this.value)"><div id="cxbl" style="margin-top:10px;max-height:50vh;overflow:auto">${L.length?L.map(a=>`<label class="cx-bl" data-n="${esc(a.name.toLowerCase())}"><input type="checkbox" ${f.includes(a.id)?'checked':''} onchange="cxFeat('${a.id}',this)">${achBadge(a.id,34)}<span>${esc(a.name)}<small>${esc(ACH_RAR[a.tier]||'')}</small></span></label>`).join(''):'<p class="mu">You haven’t earned any achievements yet.</p>'}</div><div class="acts"><button class="btn p" onclick="cxEdit('show')">Done</button></div>`)}
+function cxBF(q){q=q.toLowerCase();document.querySelectorAll('#cxbl .cx-bl').forEach(e=>e.style.display=e.dataset.n.includes(q)?'':'none')}
+function cxFeat(id,el){const c=CXW(),a=c.feat??=[];if(el.checked){if(a.length>=5){el.checked=false;return toast('You can pin up to 5 badges')}a.push(id)}else c.feat=a.filter(x=>x!=id);save();profile()}
+
+/* editor tabs */
+const CXTABS={
+ look:()=>{const C=CXC(),dim=C.bgDim==null?55:+C.bgDim,gold=cxHas('film.cinephile'),sel=(o,cur)=>Object.entries(o).map(([k,v])=>`<option value="${k}" ${(cur||'')==k?'selected':''}>${v}</option>`).join('');
+  return`<h3>Theme preset <small>(only affects your public profile)</small></h3><div class="sw"><button class="swb ${C.theme?'':'on'}" onclick="cxTheme(-1)"><span><i style="background:var(--bg)"></i><i style="background:var(--sf)"></i><i style="background:var(--ac)"></i></span>Site theme</button>${Object.entries(CXTH).map(([n,t],i)=>`<button class="swb ${C.theme==n?'on':''}" onclick="cxTheme(${i})"><span>${t.map(c=>`<i style="background:${c}"></i>`).join('')}</span>${n}</button>`).join('')}</div>
+<h3>Accent color</h3><div class="acts2" style="align-items:center"><input type="color" style="width:64px;height:40px;padding:2px" value="${/^#[0-9a-f]{6}$/i.test(C.accent||'')?C.accent:'#7c5cff'}" oninput="cxAcc(this.value)" onchange="cxSet('accent',this.value,1)"><button class="btn" onclick="cxSet('accent','')">Reset</button><button class="btn" ${gold?'':'disabled title="Unlock by earning Cinephile"'} onclick="cxSet('accent','${CXGOLD}')">★ Cinephile gold${gold?'':' 🔒'}</button></div>
+<h3>Style</h3><label>Font</label><select onchange="cxSet('font',this.value)">${sel(CXFN,C.font)}</select><label>Poster cards</label><select onchange="cxSet('card',this.value)">${sel(CXCS,C.card||'round')}</select><label>Profile layout</label><select onchange="cxSet('layout',this.value)">${sel(CXLY,C.layout||'classic')}</select>
+<h3>Images</h3><div class="acts2"><button class="btn" onclick="bnM()">Choose / upload banner</button><button class="btn" onclick="avM()">Profile picture</button></div>
+<label class="cx-ck"><input type="checkbox" ${C.collageOn?'checked':''} onchange="cxSet('collageOn',this.checked?1:'')"> Use a poster collage as my banner</label><button class="btn" onclick="cxEdit('show')">Choose collage posters</button>
+<label>Page background image</label><div class="acts2"><label class="btn" style="margin:0">Upload image<input type="file" accept="image/*" hidden onchange="cxBg(this.files[0])"></label>${C.bg?`<button class="btn" onclick="cxSet('bg','')">Remove</button>`:''}</div>${C.bg?`<label>Background dimming (${dim}%)</label><input type="range" min="0" max="90" value="${dim}" oninput="cxDim(this.value)" onchange="cxSet('bgDim',this.value,1)">`:''}`},
+ sections:()=>{const C=CXC(),o=cxOrder(C),h=new Set(C.hide||[]),cl=(C.layout||'classic')=='classic',sd=k=>C.side&&k in C.side?C.side[k]:CXK[k].s;
+  return`<p class="mu" style="margin-bottom:10px">Drag a row to reorder (or use the arrows). The eye shows or hides a section.${cl?' “Main / Sidebar” moves it between columns.':''}</p><div>${o.map((k,i)=>`<div class="cx-row${h.has(k)?' off':''}" draggable="true" data-k="${k}" ondragstart="cxDS(event)" ondragover="event.preventDefault()" ondrop="cxDrop(event)"><span class="cx-dh">⠿</span><span class="cx-rl">${CXK[k].l}</span>${cl?`<button class="btn" onclick="cxSide('${k}')">${sd(k)?'Sidebar':'Main'}</button>`:''}<button class="btn" ${i?'':'disabled'} onclick="cxMv2('${k}',-1)">▲</button><button class="btn" ${i<o.length-1?'':'disabled'} onclick="cxMv2('${k}',1)">▼</button><button class="btn" title="${h.has(k)?'Show':'Hide'}" onclick="cxHide('${k}')">${h.has(k)?'🚫':'👁'}</button></div>`).join('')}</div><div class="acts" style="justify-content:flex-start"><button class="btn" onclick="cxReset()">Reset sections</button></div>`},
+ facts:()=>{const f=CXC().facts||{},P=D.profile,pf=(k,l,t)=>`<label>${l}</label>${t?`<textarea id="cxp_${k}" rows="3">${esc(P[k]||'')}</textarea>`:`<input id="cxp_${k}" value="${esc(P[k]||'')}">`}`;return`<h3 style="margin-top:0">About you</h3>${pf('name','Display name')}${pf('bio','Bio',1)}${pf('loc','Location')}${pf('fg','Favorite genre')}${pf('quote','Favorite quote',1)}${pf('link','Website')}<h3>Film facts <small>(all optional)</small></h3>${CXF.map(([k,l])=>`<label>${l}</label><input id="cxf_${k}" maxlength="80" value="${esc(f[k]||'')}">`).join('')}<div class="acts"><button class="btn p" onclick="cxSaveFacts()">Save</button></div>`},
+  show:()=>{const C=CXC(),w=C.wall||{},n=[4,6,9,12].includes(w.n)?w.n:6,feat=(C.feat||[]).filter(id=>ACHM[id]&&cxHas(id));
+  return`<h3 style="margin-top:0">Title under your username</h3><select onchange="cxSet('title',this.value)"><option value="">None</option>${CXTI.map(([t,id])=>`<option value="${esc(t)}" ${C.title==t?'selected':''} ${id&&!cxHas(id)?'disabled':''}>${esc(t)}${id&&!cxHas(id)?' 🔒':''}</option>`).join('')}</select>
+<h3>Featured badges <small>${feat.length}/5</small></h3><div class="cx-badges">${feat.map(id=>achBadge(id,44)).join('')||'<small>None pinned yet.</small>'}</div><button class="btn" style="margin-top:8px" onclick="cxBadgeM()">Choose badges</button>
+<h3>Top 10 movies</h3>${cxSlots('top10',10)}
+<h3>Poster wall</h3><label>Title</label><input maxlength="40" value="${esc(w.t||'My Cinema Collection')}" onchange="cxWall('t',this.value)"><label>Posters to show</label><select onchange="cxWall('n',+this.value)">${[4,6,9,12].map(v=>`<option ${v==n?'selected':''}>${v}</option>`).join('')}</select><div style="margin-top:10px">${cxSlots('wall',n)}</div>
+<h3>Currently watching</h3>${cxSlots('watching',6)}
+<h3>Banner collage posters</h3><p class="mu" style="margin-bottom:8px">Used when “poster collage banner” is on. Leave empty to use your top films automatically.</p>${cxSlots('collage',8)}`},
+ rewards:()=>{const C=CXC(),off=C.rwOff||[];
+  return`<p class="mu">Free cosmetic rewards for achievements you’ve earned.</p>${CXR.map(r=>{const ok=cxHas(r.id);let ctl='<span class="mu">🔒</span>';
+   if(ok){if(r.k=='gold'){const on=C.accent==CXGOLD;ctl=`<button class="btn ${on?'p':''}" onclick="cxSet('accent','${on?'':CXGOLD}')">${on?'On':'Use'}</button>`}
+    else if(r.k=='horror'||r.k=='saga'){const on=C.rwbg==r.k;ctl=`<button class="btn ${on?'p':''}" onclick="cxSet('rwbg','${on?'':r.k}')">${on?'On':'Use'}</button>`}
+    else{const on=!off.includes(r.k);ctl=`<button class="btn ${on?'p':''}" onclick="cxRwT('${r.k}')">${on?'On':'Off'}</button>`}}
+   return`<div class="cx-rwd${ok?'':' lk'}"><span class="cx-ri">${achBadge(r.id,40)}</span><div><b>${r.n}</b><small>${ok?r.d:'Unlock by earning “'+esc(ACHM[r.id]?.name||r.id)+'”'}</small></div>${ctl}</div>`}).join('')}`}
+};
+
+/* hook into the profile page */
+{const _pcx=profile;profile=function(){const r=_pcx.apply(this,arguments);try{cxRender()}catch(e){console.warn('profile customization',e)}return r}}
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
