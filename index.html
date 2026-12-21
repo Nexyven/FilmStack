@@ -272,6 +272,23 @@ a.ach-c{transition:transform .15s}a.ach-c:hover,a.ach-c:focus-visible{transform:
 .cx-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px}
 .cx-actions .sf-conn{display:contents}
 .cx-actions .btn{margin:0}
+/* space between avatar and name */
+.cx-frame,.cx-flame{margin:6px 22px 6px 12px!important;flex:none}
+.cx-glow{margin-right:18px;flex:none}
+/* center featured achievements */
+.cx-feat{justify-content:center}
+/* stackable background layers */
+.cx-fxl{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.cx-fxl.cx-bg-horror{background-image:radial-gradient(ellipse at 50% -10%,rgba(190,20,20,.30),transparent 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 2px,transparent 2px 16px)}
+.cx-fxl.cx-bg-saga{background-image:radial-gradient(circle at 20% 10%,rgba(255,200,80,.18),transparent 45%),radial-gradient(circle at 85% 30%,rgba(120,140,255,.18),transparent 50%),radial-gradient(1px 1px at 20px 30px,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 90px 120px,rgba(255,255,255,.4),transparent);background-size:auto,auto,140px 160px,200px 220px}
+.cx-fxl.cx-bg-neon{background-image:radial-gradient(ellipse at 15% 0,rgba(255,43,214,.28),transparent 55%),radial-gradient(ellipse at 90% 20%,rgba(0,220,255,.22),transparent 55%)}
+.cx-fxl.cx-bg-curtain{background-image:linear-gradient(90deg,transparent 30%,var(--bg)),linear-gradient(270deg,transparent 30%,var(--bg)),repeating-linear-gradient(90deg,rgba(170,14,30,.7) 0 12px,rgba(95,6,16,.7) 12px 26px),repeating-linear-gradient(90deg,rgba(170,14,30,.7) 0 12px,rgba(95,6,16,.7) 12px 26px);background-repeat:no-repeat;background-position:left top,right top,left top,right top;background-size:min(130px,16vw) 100%}
+.cx-fxl.cx-bg-sepia{background-image:radial-gradient(ellipse at 50% 0,rgba(212,175,55,.22),transparent 65%),repeating-linear-gradient(0deg,rgba(255,235,190,.035) 0 1px,transparent 1px 4px)}
+.cx-fxl.cx-bg-noir{background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 5px),radial-gradient(ellipse at 50% 0,rgba(255,255,255,.1),transparent 60%)}
+.cx-fxl.cx-bg-snow{background-image:radial-gradient(2px 2px at 20px 30px,#fff9,transparent),radial-gradient(2px 2px at 90px 120px,#fff8,transparent),radial-gradient(3px 3px at 160px 60px,#fff7,transparent),radial-gradient(ellipse at 50% -10%,rgba(150,200,255,.2),transparent 60%);background-size:180px 180px,220px 220px,260px 260px,auto}
+/* film facts picker */
+.cx-fl{display:grid;gap:6px;max-height:34vh;overflow:auto;margin-top:8px}
+.cx-fr{text-align:left;background:var(--sf);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:9px 12px;cursor:pointer;font:inherit}.cx-fr:hover{border-color:var(--ac)}.cx-fr small{color:var(--mu);margin-left:8px}
 .cxp.cx-bg-neon{background-image:radial-gradient(ellipse at 15% 0,rgba(255,43,214,.28),transparent 55%),radial-gradient(ellipse at 90% 20%,rgba(0,220,255,.22),transparent 55%);background-size:auto}
 .cxp.cx-bg-curtain{background-image:linear-gradient(90deg,transparent 30%,var(--bg)),linear-gradient(270deg,transparent 30%,var(--bg)),repeating-linear-gradient(90deg,rgba(170,14,30,.7) 0 12px,rgba(95,6,16,.7) 12px 26px),repeating-linear-gradient(90deg,rgba(170,14,30,.7) 0 12px,rgba(95,6,16,.7) 12px 26px);background-repeat:no-repeat;background-position:left top,right top,left top,right top;background-size:min(130px,16vw) 100%}
 .cxp.cx-bg-sepia{background-image:radial-gradient(ellipse at 50% 0,rgba(212,175,55,.22),transparent 65%),repeating-linear-gradient(0deg,rgba(255,235,190,.035) 0 1px,transparent 1px 4px);background-size:auto}
@@ -2614,6 +2631,56 @@ CXB.records=x=>{const A=x.A.filter(l=>/^\d{4}-\d{2}-\d{2}$/.test(l.date||''));if
  row=(a,b)=>`<div class="cx-rec"><span>${a}</span><b>${b}</b></div>`;
  return`<div class="panel"><h3>Records</h3>${row('Longest daily streak',best+' day'+(best==1?'':'s'))}${row('Most watches in a day',d1[1])}${row('Busiest month',mn(m1[0])+' · '+m1[1])}${R.length?row('Average rating','★ '+avg.toFixed(1)+'/10'):''}${lg?row('Longest film',esc(lg.title)+' · '+Math.floor(lg.min/60)+'h '+lg.min%60+'m'):''}</div>`};
 {const _ah=achHook;achHook=function(){const had=new Set(CXR.filter(r=>cxHas(r.id)).map(r=>r.k));const r=_ah.apply(this,arguments);try{const n=CXR.filter(r=>cxHas(r.id)&&!had.has(r.k));if(n.length)setTimeout(()=>toast('🎁 Profile reward unlocked: '+n[0].n+(n.length>1?' +'+(n.length-1)+' more':'')),2600)}catch(e){}return r}}
+/* ===== film facts picker + stackable backgrounds ===== */
+/* fields that pick a title: [1] = title only, [1,'label'] = title + custom text */
+const CXFT={favMovie:[1],curFav:[1],favTv:[1],char:[1,'Character name'],soundtrack:[1,'Soundtrack or song (optional)'],underrated:[1],guilty:[1],watching:[1]};
+let cxfKey='',cxfRes=[],cxfLib=[],cxfScroll=0;
+const cxfRows=(a,s)=>a.map((x,j)=>`<button class="cx-fr" onclick="cxFChoose('${s}',${j})">${esc(x.title)}<small>${esc(x.year||'')}${x.year?' · ':''}${x.type=='tv'?'TV show':'Film'}</small></button>`).join('');
+function cxFactsCollect(){const P=D.profile,old=CXC().facts||{},f={};
+ ['name','bio','loc','fg','quote','link'].forEach(k=>{const e=$('#cxp_'+k);if(e)P[k]=e.value.trim()});
+ if(P.link&&!/^https?:\/\//.test(P.link))P.link='https://'+P.link;
+ CXF.forEach(([k])=>{const ty=CXFT[k],el=$('#cxf_'+k),v=el?el.value.trim():'';
+  if(!ty){if(v)f[k]=v;return}
+  const ov=old[k],o=ov&&typeof ov=='object'?ov:(ov?{title:ov}:null);
+  if(o)f[k]={...o,t:ty[1]?v:''};else if(ty[1]&&v)f[k]={t:v}});
+ CXW().facts=f;save()}
+cxSaveFacts=function(){cxFactsCollect();profile();toast('Profile saved')};
+function cxFPick(k){cxFactsCollect();cxfKey=k;cxfScroll=document.querySelector('#md .mb')?.scrollTop||0;
+ modal(`<h2 style="margin-top:0">${esc(CXF.find(x=>x[0]==k)[1])}</h2><div class="acts2"><input id="cxq" placeholder="Search films &amp; shows…" onkeydown="if(event.key=='Enter')cxFSearch()"><button class="btn p" onclick="cxFSearch()">Search</button></div><div id="cxfr" class="cx-fl"></div><div class="mh">From your library</div><div id="cxfl" class="cx-fl"></div><div class="acts"><button class="btn" onclick="cxFBack()">Back</button></div>`);
+ cxfLib=Object.values(D.items||{}).filter(x=>x.title&&(x.logs?.length||x.titleFav||x.wl)).sort((a,b)=>String(b.logs?.[b.logs.length-1]?.date||'').localeCompare(String(a.logs?.[a.logs.length-1]?.date||''))).slice(0,60).map(x=>({id:x.id,type:x.type,title:x.title,year:x.year}));
+ $('#cxfl').innerHTML=cxfRows(cxfLib,'l')||'<p class="mu">Log a title first, or use the search above.</p>'}
+async function cxFSearch(){const q=$('#cxq').value.trim();if(!q)return;try{cxfRes=(await api('/search/multi','query='+encodeURIComponent(q))).results.filter(x=>['movie','tv'].includes(x.media_type)).slice(0,12).map(x=>norm(x));$('#cxfr').innerHTML=cxfRows(cxfRes,'s')||'<p class="mu">No results.</p>'}catch(e){toast(e.message)}}
+function cxFBack(){cxEdit('facts');const b=document.querySelector('#md .mb');if(b)b.scrollTop=cxfScroll}
+function cxFChoose(s,j){const x=(s=='s'?cxfRes:cxfLib)[j];if(!x)return;const f=CXW().facts??={},o=f[cxfKey]&&typeof f[cxfKey]=='object'?f[cxfKey]:{};f[cxfKey]={t:o.t||'',id:x.id,type:x.type,title:x.title,year:x.year||''};save();profile();cxFBack()}
+function cxFClear(k){cxFactsCollect();const f=CXW().facts||{},o=f[k];if(o&&o.t)f[k]={t:o.t};else delete f[k];save();profile();cxEdit('facts')}
+const cxFRow=(k,l,f)=>{const ty=CXFT[k],v=f[k];
+ if(!ty)return`<label>${l}</label><input id="cxf_${k}" maxlength="80" value="${esc(typeof v=='string'?v:'')}">`;
+ const o=v&&typeof v=='object'?v:(v?{title:v}:null),has=o&&o.title;
+ return`<label>${l}</label><div class="acts2" style="align-items:center"><button class="btn" onclick="cxFPick('${k}')">${has?esc(o.title)+(o.year?' ('+esc(o.year)+')':''):'Choose a title…'}</button>${has?`<button class="btn" onclick="cxFClear('${k}')">Clear</button>`:''}</div>${ty[1]?`<input id="cxf_${k}" maxlength="80" placeholder="${esc(ty[1])}" value="${esc(o&&o.t||'')}" style="margin-top:6px">`:''}`};
+CXTABS.facts=()=>{const f=CXC().facts||{},P=D.profile,pf=(k,l,t)=>`<label>${l}</label>${t?`<textarea id="cxp_${k}" rows="3">${esc(P[k]||'')}</textarea>`:`<input id="cxp_${k}" value="${esc(P[k]||'')}">`}`;
+ return`<h3 style="margin-top:0">About you</h3>${pf('name','Display name')}${pf('bio','Bio',1)}${pf('loc','Location')}${pf('fg','Favorite genre')}${pf('quote','Favorite quote',1)}${pf('link','Website')}<h3>Film facts <small>(all optional)</small></h3>${CXF.map(([k,l])=>cxFRow(k,l,f)).join('')}<div class="acts"><button class="btn p" onclick="cxSaveFacts()">Save</button></div>`};
+CXB.details=x=>{const f=x.C.facts||{},a=CXF.map(([k,l])=>[k,l,f[k]]).filter(([k,l,v])=>v&&(typeof v=='string'?v.trim():(v.title||v.t)));if(!a.length)return'';
+ const lk=v=>v.id?`<a href="#/${esc(v.type)}/${esc(v.id)}" style="color:var(--ac)">${esc(v.title)}${v.year?' ('+esc(v.year)+')':''}</a>`:esc(v.title||'');
+ return`<h2>Film facts</h2><div class="cx-facts">${a.map(([k,l,v])=>{let h;
+  if(typeof v=='string')h=`<b>${esc(v)}</b>`;
+  else if(CXFT[k]&&CXFT[k][1]&&v.t)h=`<b>${esc(v.t)}</b>${v.title?`<small>from ${lk(v)}</small>`:''}`;
+  else h=`<b>${lk(v)}</b>`;
+  return`<div><small>${l}</small>${h}</div>`}).join('')}</div>`};
+/* stackable backgrounds: each one is its own layer */
+const cxFxList=C=>Array.isArray(C.fx)?C.fx:(C.rwbg?[C.rwbg]:[]);
+const cxFxCls=k=>k=='horror'?'cx-bg-horror':k=='saga'?'cx-bg-saga':(CXR.find(r=>r.k==k)||{}).bgc;
+function cxFx(k){const c=CXW(),a=cxFxList(c).slice();delete c.rwbg;c.fx=a.includes(k)?a.filter(x=>x!=k):[...a,k];save();cxLive();cxEdit()}
+{const _cs=cxStyle;cxStyle=function(w,C){
+ if(C.rwbg){const a=Array.isArray(C.fx)?C.fx:[];if(!a.includes(C.rwbg))a.push(C.rwbg);C.fx=a;delete C.rwbg}
+ _cs.apply(this,arguments);
+ w.querySelectorAll(':scope>.cx-fxl').forEach(e=>e.remove());
+ cxFxList(C).forEach(k=>{const r=CXR.find(x=>x.k==k),c=cxFxCls(k);if(r&&c&&cxHas(r.id)){const d=document.createElement('div');d.className='cx-fxl '+c;w.append(d)}})}}
+CXTABS.rewards=()=>{const C=CXC(),off=C.rwOff||[],fx=cxFxList(C);
+ return`<p class="mu"><b>${CXR.filter(r=>cxHas(r.id)).length} of ${CXR.length}</b> unlocked · Free cosmetic rewards for achievements you’ve earned. Backgrounds can be stacked.</p>${CXR.map(r=>{const ok=cxHas(r.id),isBg=r.bgc||r.k=='horror'||r.k=='saga';let ctl='<span class="mu">🔒</span>';
+  if(ok){if(r.k=='gold'||r.acc){const a=r.acc||CXGOLD,on=C.accent==a;ctl=`<button class="btn ${on?'p':''}" onclick="cxSet('accent','${on?'':a}')">${on?'On':'Use'}</button>`}
+   else if(isBg){const on=fx.includes(r.k);ctl=`<button class="btn ${on?'p':''}" onclick="cxFx('${r.k}')">${on?'On':'Use'}</button>`}
+   else{const on=!off.includes(r.k);ctl=`<button class="btn ${on?'p':''}" onclick="cxRwT('${r.k}')">${on?'On':'Off'}</button>`}}
+  return`<div class="cx-rwd${ok?'':' lk'}"><span class="cx-ri">${achBadge(r.id,40)}</span><div><b>${r.n}</b><small>${ok?r.d:'Unlock by earning “'+esc(ACHM[r.id]?.name||r.id)+'”'}</small></div>${ctl}</div>`}).join('')}`};
 /* hook into the profile page */
 {const _pcx=profile;profile=function(){const r=_pcx.apply(this,arguments);try{cxRender()}catch(e){console.warn('profile customization',e)}return r}}
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
