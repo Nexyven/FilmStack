@@ -272,6 +272,21 @@ a.ach-c{transition:transform .15s}a.ach-c:hover,a.ach-c:focus-visible{transform:
 .cx-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px}
 .cx-actions .sf-conn{display:contents}
 .cx-actions .btn{margin:0}
+.cxp.cx-bg-neon{background-image:radial-gradient(ellipse at 15% 0,rgba(255,43,214,.28),transparent 55%),radial-gradient(ellipse at 90% 20%,rgba(0,220,255,.22),transparent 55%);background-size:auto}
+.cxp.cx-bg-curtain{background-image:repeating-linear-gradient(90deg,rgba(150,10,25,.34) 0 34px,rgba(90,5,15,.34) 34px 68px),linear-gradient(#0000,var(--bg) 70%);background-repeat:no-repeat;background-size:100% 260px}
+.cxp.cx-bg-sepia{background-image:radial-gradient(ellipse at 50% 0,rgba(212,175,55,.22),transparent 65%),repeating-linear-gradient(0deg,rgba(255,235,190,.035) 0 1px,transparent 1px 4px);background-size:auto}
+.cxp.cx-bg-noir{background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 5px),radial-gradient(ellipse at 50% 0,rgba(255,255,255,.1),transparent 60%);background-size:auto}
+.cxp.cx-bg-snow{background-image:radial-gradient(2px 2px at 20px 30px,#fff9,transparent),radial-gradient(2px 2px at 90px 120px,#fff8,transparent),radial-gradient(3px 3px at 160px 60px,#fff7,transparent),radial-gradient(ellipse at 50% -10%,rgba(150,200,255,.2),transparent 60%);background-size:180px 180px,220px 220px,260px 260px,auto}
+.cx-neonname{color:var(--tx);text-shadow:0 0 6px var(--ac),0 0 18px var(--ac),0 0 36px color-mix(in srgb,var(--ac) 60%,transparent)}
+.cx-rainbow{background:linear-gradient(90deg,#ff5a5a,#ffb84d,#f5ee5a,#5aff8a,#5ab8ff,#b45aff,#ff5a5a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;animation:cxrb 6s linear infinite}
+@keyframes cxrb{to{background-position:200% 0}}
+.cx-glow{animation:cxglow 2.6s ease-in-out infinite}
+@keyframes cxglow{0%,100%{box-shadow:0 0 0 3px var(--bg),0 0 14px 4px color-mix(in srgb,var(--ac) 55%,transparent)}50%{box-shadow:0 0 0 3px var(--bg),0 0 26px 10px color-mix(in srgb,var(--ac) 80%,transparent)}}
+.cx-flame{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #ff7a1a,0 0 18px 6px #ff4d0066!important}
+.cx-xp{height:8px;border-radius:99px;background:var(--ln);overflow:hidden}.cx-xp i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--gd))}
+.cx-tiers{display:flex;gap:6px;flex-wrap:wrap}.cx-tiers span{font-size:12px;padding:2px 10px;border-radius:99px;background:var(--ln)}
+.cx-ur{display:flex;gap:10px;align-items:center;padding:5px 0}.cx-ur>div{display:grid;min-width:0}.cx-ur small{color:var(--mu)}
+.cx-rec{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--ln);font-size:14px}.cx-rec span{color:var(--mu)}.cx-rec b{text-align:right;font-weight:650;min-width:0;overflow-wrap:anywhere}
 </style></head><body>
 <header style="display:none"><a class="logo" href="#/">film<b>stack</b></a><nav><a href="#/diary">Diary</a><a href="#/library">Library</a><a href="#/favs">Favorites</a><a href="#/stats">Stats</a><a href="#/wrapped">Wrapped</a><a href="#/watchlist">Watchlist</a><a href="#/lists">Lists</a><a href="#/social">Social</a></nav><form onsubmit="return srch()"><input id="q" oninput="deb(srch)" placeholder="Search…"></form><button class="bell" onclick="ntM()" title="Notifications">🔔<b id="bc" style="display:none"></b></button><span id="gb"><button class="btn" onclick="authM('in')">Sign in</button><button class="btn p" onclick="authM('up')">Sign up</button></span><a class="av" href="#/profile" id="ub"></a><!-- WPREVIEW-BUTTON: delete this line to remove the preview button --><a class="btn" id="wpvb" href="#/wpreview" style="display:none">Preview Wrapped</a></header>
 <div id="app"></div><div id="md"></div><div id="zm"></div><div id="sy"></div>
@@ -2393,8 +2408,26 @@ const CXR=[
  {k:'world',id:'world.international-expert',n:'World cinema badge',d:'A 🌍 badge beside your username.'},
  {k:'name',id:'film.master-of-cinema',n:'Golden username',d:'A shimmering gold decoration on your name.'},
  {k:'show',id:'secret.achievement-hunter',n:'Showcase frame',d:'A golden frame around your featured badges.'},
- {k:'saga',id:'franchise.saga-completionist',n:'Saga background',d:'A starry, epic franchise-style background.'}];
-const CXTI=[['Aspiring Cinephile'],['Movie Enthusiast'],['TV Show Addict'],['Casual Viewer'],['Weekend Watcher'],['Horror Specialist','genre.horror-enthusiast'],['Film Addict','film.film-addict'],['Cinephile','film.cinephile'],['Saga Completionist','franchise.saga-completionist'],['Director’s Disciple','people.directors-vision'],['International Film Expert','world.international-expert'],['Master of Cinema','film.master-of-cinema'],['Achievement Hunter','secret.achievement-hunter']];
+ {k:'saga',id:'franchise.saga-completionist',n:'Saga background',d:'A starry, epic franchise-style background.'},
+ {k:'ruby',id:'rating.critical-eye',n:'Ruby accent',d:'A deep ruby-red accent color.',acc:'#e0245e'},
+ {k:'emerald',id:'genre.genre-collector',n:'Emerald accent',d:'A rich emerald-green accent color.',acc:'#00c46a'},
+ {k:'ocean',id:'world.around-the-world',n:'Ocean accent',d:'A bright ocean-blue accent color.',acc:'#2bb3ff'},
+ {k:'pink',id:'rating.perfect-ten',n:'Perfect-ten pink',d:'A hot-pink accent color.',acc:'#ff4fa3'},
+ {k:'neon',id:'streak.monthly-commitment',n:'Neon nights background',d:'A glowing pink and cyan neon background.',bgc:'cx-bg-neon'},
+ {k:'curtain',id:'rating.movie-critic',n:'Red curtain background',d:'Theater curtains across the top of your profile.',bgc:'cx-bg-curtain'},
+ {k:'sepia',id:'world.golden-age',n:'Golden-age background',d:'A warm, sepia, old-film glow.',bgc:'cx-bg-sepia'},
+ {k:'noir',id:'rating.harsh-critic',n:'Film noir background',d:'Grainy black-and-white film texture.',bgc:'cx-bg-noir'},
+ {k:'snow',id:'streak.christmas-cinema',n:'Snowfall background',d:'A cozy, snowy winter background.',bgc:'cx-bg-snow'},
+ {k:'nneon',id:'streak.dedicated-cinephile',n:'Neon username',d:'Your name glows like a cinema marquee.',nm:'cx-neonname'},
+ {k:'rainbow',id:'genre.jack-of-all-genres',n:'Rainbow username',d:'An animated rainbow shimmer on your name.',nm:'cx-rainbow'},
+ {k:'glow',id:'streak.one-week-strong',n:'Avatar glow',d:'A soft pulsing glow around your avatar.',av:'cx-glow'},
+ {k:'flame',id:'streak.two-weeks-running',n:'Flame ring',d:'A fiery ring around your avatar.',av:'cx-flame'},
+ {k:'chipM',id:'film.movie-marathon',n:'Marathoner chip',d:'A 🎟️ Marathoner chip under your name.',chip:'🎟️ Marathoner'},
+ {k:'chipF',id:'franchise.superfan',n:'Superfan chip',d:'A 🎬 Superfan chip under your name.',chip:'🎬 Superfan'},
+ {k:'chipN',id:'streak.midnight-movie',n:'Night owl chip',d:'A 🌙 Night owl chip under your name.',chip:'🌙 Night owl'},
+ {k:'chipS',id:'tv.series-finale',n:'Series finisher chip',d:'A 📺 Series finisher chip under your name.',chip:'📺 Series finisher'},
+ {k:'chipP',id:'rating.professional-reviewer',n:'Pro reviewer chip',d:'A ✒️ Pro reviewer chip under your name.',chip:'✒️ Pro reviewer'}];
+const CXTI=[['Aspiring Cinephile'],['Movie Enthusiast'],['TV Show Addict'],['Casual Viewer'],['Weekend Watcher'],['Horror Specialist','genre.horror-enthusiast'],['Film Addict','film.film-addict'],['Cinephile','film.cinephile'],['Saga Completionist','franchise.saga-completionist'],['Director’s Disciple','people.directors-vision'],['International Film Expert','world.international-expert'],['Master of Cinema','film.master-of-cinema'],['Achievement Hunter','secret.achievement-hunter'],['Critic','rating.movie-critic'],['Marathoner','film.movie-marathon'],['Globetrotter','world.world-traveler'],['Genre Hopper','genre.genre-collector'],['Rewatch Royalty','rewatch.on-repeat'],['Streak Legend','streak.monthly-commitment'],['Backlog Boss','watchlist.watchlist-warrior'],['Superfan','franchise.superfan'],['Perfectionist','rating.perfectionist'],['Time Traveler','world.time-traveler'],['Night Owl','streak.midnight-movie']];
 const CXF=[['favMovie','Favorite movie of all time'],['curFav','Current favorite film'],['favTv','Favorite TV show'],['char','Favorite movie character'],['decade','Favorite decade of cinema'],['soundtrack','Favorite movie soundtrack'],['underrated','Most underrated film'],['guilty','Guilty-pleasure watch'],['snack','Go-to movie snack'],['watching','What I’m watching right now']];
 /* key, label, default side column (1=sidebar), wide in grid layout */
 const CXS=[['featured','Featured badges',0,0],['details','Film facts',0,0],['top10','Top 10 movies',0,1],['wall','Poster wall',0,1],['favFilms','Favorite films',0,0],['favShows','Favorite TV shows',0,0],['favActors','Favorite actors',0,0],['favDirectors','Favorite directors',0,0],['watching','Currently watching',0,0],['recent','Recently watched',0,1],['achievements','Achievements',0,1],['reviews','Recent reviews',0,1],['stats','Viewing statistics',1,0],['genres','Genre breakdown',1,0],['watchlist','Watchlist preview',1,0],['ratings','Ratings',1,0],['diary','Diary',1,0],['lists','Custom lists',1,0]];
@@ -2447,8 +2480,8 @@ function cxStyle(w,C){
  if(ac){s.setProperty('--ac',ac);const[R,G,B]=[1,3,5].map(i=>parseInt(ac.substr(i,2),16));s.setProperty('--ax',R*.299+G*.587+B*.114>150?'#000':'#fff')}else{s.removeProperty('--ac');s.removeProperty('--ax')}
  const bg=/^(data:image\/|https?:\/\/)/.test(C.bg||'')?C.bg.replace(/"/g,'%22'):'',d=C.bgDim==null?55:+C.bgDim;
  s.backgroundImage=bg?`linear-gradient(color-mix(in srgb,var(--bg) ${d}%,transparent),color-mix(in srgb,var(--bg) ${d}%,transparent)),url("${bg}")`:'';
- const rb=C.rwbg=='horror'&&cxHas('genre.horror-enthusiast')?'cx-bg-horror':C.rwbg=='saga'&&cxHas('franchise.saga-completionist')?'cx-bg-saga':'';
- w.className='cxp cs-'+(CXCS[C.card]?C.card:'round')+' ly-'+(CXLY[C.layout]?C.layout:'classic')+(C.font&&CXFN[C.font]?' fn-'+C.font:'')+(bg?' cx-hasbg':'')+(rb?' '+rb:'')}
+   const rr=CXR.find(r=>r.bgc&&r.k==C.rwbg&&cxHas(r.id)),rb=rr?rr.bgc:(C.rwbg=='horror'&&cxHas('genre.horror-enthusiast')?'cx-bg-horror':C.rwbg=='saga'&&cxHas('franchise.saga-completionist')?'cx-bg-saga':'');
+  w.className='cxp cs-'+(CXCS[C.card]?C.card:'round')+' ly-'+(CXLY[C.layout]?C.layout:'classic')+(C.font&&CXFN[C.font]?' fn-'+C.font:'')+(bg?' cx-hasbg':'')+(rb?' '+rb:'')}
 const cxLive=()=>{const w=document.querySelector('#app .cxp');if(w)cxStyle(w,CXC())};
 
 /* ---- main render: runs right after the old profile() ---- */
@@ -2463,13 +2496,14 @@ function cxRender(){
  if(!VW)w.insertAdjacentHTML('afterbegin','<button class="dots cx-cust" onclick="cxEdit()">🎨 Customize</button>');
  /* name, title, avatar decoration */
  const h1=main.querySelector('h1'),av=main.querySelector('.acts2')?.firstElementChild;
- if(h1){if(cxRw(C,'name'))h1.classList.add('cx-goldname');
-  const ti=cxTitleOk(C),hx=(ti?`<span class="cx-title">${esc(ti)}</span>`:'')+(cxRw(C,'world')?'<span class="cx-title cx-world">🌍 World cinema</span>':'');
+ if(h1){if(cxRw(C,'name'))h1.classList.add('cx-goldname');CXR.forEach(r=>{if(r.nm&&cxRw(C,r.k))h1.classList.add(r.nm)});
+  const ti=cxTitleOk(C),hx=(ti?`<span class="cx-title">${esc(ti)}</span>`:'')+(cxRw(C,'world')?'<span class="cx-title cx-world">🌍 World cinema</span>':'')+CXR.filter(r=>r.chip&&cxRw(C,r.k)).map(r=>'<span class="cx-title cx-world">'+r.chip+'</span>').join('');
   if(hx&&h1.nextElementSibling)h1.nextElementSibling.insertAdjacentHTML('afterend',`<div class="cx-tl">${hx}</div>`)}
  if(av&&cxRw(C,'frame'))av.classList.add('cx-frame');
+ if(av)CXR.forEach(r=>{if(r.av&&cxRw(C,r.k))av.classList.add(r.av)});
  /* sections */
  const A=allLogs(),UL=latestLogs(A),hrs=Math.round(A.reduce((s,l)=>s+(l.min||0),0)/60),nA=Object.keys(D.ach?.u||{}).length;
- const strip=`<div class="cx-strip-s"><div><b>${UL.filter(l=>l.type=='movie').length.toLocaleString()}</b><span>Films watched</span></div><div><b>${UL.filter(l=>l.type=='tv').length.toLocaleString()}</b><span>Shows watched</span></div><div><b>${hrs.toLocaleString()}</b><span>Hours watched</span></div><div><b>${nA.toLocaleString()}</b><span>Achievements</span></div></div>`;
+ const strip=`<div class="cx-strip-s"><div><b>${UL.filter(l=>l.type=='movie').length.toLocaleString()}</b><span>Films watched</span></div><div><b>${UL.filter(l=>l.type=='tv').length.toLocaleString()}</b><span>Shows watched</span></div><div><b>${hrs.toLocaleString()}</b><span>Hours watched</span></div><div><b>${nA.toLocaleString()}</b><span>Achievements</span></div><div><b>${cxLv().lv}</b><span>Level</span></div></div>`;
  const ctx={VW,P,C,UL,A,rw:k=>cxRw(C,k)},hid=new Set(C.hide||[]),cl=(C.layout||'classic')=='classic';
  const mk=k=>{const el=document.createElement('section');el.className='cxs'+(CXK[k].w?' cx-w':'');el.dataset.k=k;
   if(S[k]&&k!='watchlist')S[k].forEach(n=>el.appendChild(n));
@@ -2550,13 +2584,35 @@ const CXTABS={
 <h3>Currently watching</h3>${cxSlots('watching',6)}
 <h3>Banner collage posters</h3><p class="mu" style="margin-bottom:8px">Used when “poster collage banner” is on. Leave empty to use your top films automatically.</p>${cxSlots('collage',8)}`},
  rewards:()=>{const C=CXC(),off=C.rwOff||[];
-  return`<p class="mu">Free cosmetic rewards for achievements you’ve earned.</p>${CXR.map(r=>{const ok=cxHas(r.id);let ctl='<span class="mu">🔒</span>';
+  return`<p class="mu"><b>${CXR.filter(r=>cxHas(r.id)).length} of ${CXR.length}</b> unlocked · Free cosmetic rewards for achievements you’ve earned.</p>${CXR.map(r=>{const ok=cxHas(r.id);let ctl='<span class="mu">🔒</span>';
    if(ok){if(r.k=='gold'){const on=C.accent==CXGOLD;ctl=`<button class="btn ${on?'p':''}" onclick="cxSet('accent','${on?'':CXGOLD}')">${on?'On':'Use'}</button>`}
     else if(r.k=='horror'||r.k=='saga'){const on=C.rwbg==r.k;ctl=`<button class="btn ${on?'p':''}" onclick="cxSet('rwbg','${on?'':r.k}')">${on?'On':'Use'}</button>`}
-    else{const on=!off.includes(r.k);ctl=`<button class="btn ${on?'p':''}" onclick="cxRwT('${r.k}')">${on?'On':'Off'}</button>`}}
+    else if(r.acc){const on=C.accent==r.acc;ctl=`<button class="btn ${on?'p':''}" onclick="cxSet('accent','${on?'':r.acc}')">${on?'On':'Use'}</button>`}else if(r.bgc){const on=C.rwbg==r.k;ctl=`<button class="btn ${on?'p':''}" onclick="cxSet('rwbg','${on?'':r.k}')">${on?'On':'Use'}</button>`}else{const on=!off.includes(r.k);ctl=`<button class="btn ${on?'p':''}" onclick="cxRwT('${r.k}')">${on?'On':'Off'}</button>`}}
    return`<div class="cx-rwd${ok?'':' lk'}"><span class="cx-ri">${achBadge(r.id,40)}</span><div><b>${r.n}</b><small>${ok?r.d:'Unlock by earning “'+esc(ACHM[r.id]?.name||r.id)+'”'}</small></div>${ctl}</div>`}).join('')}`}
 };
-
+/* ===== extra profile features: level/xp, progress panel, records, reward-unlock toast ===== */
+const CXXP={bronze:10,silver:25,gold:60,platinum:150,special:80,mythic:300};
+const CXLN=[[30,'Legend'],[20,'Auteur'],[10,'Film Buff'],[5,'Regular'],[1,'Newcomer']];
+const cxLv=()=>{const u=D.ach?.u||{},xp=Object.keys(u).reduce((s,id)=>s+(CXXP[ACHM[id]?.tier]||0),0),lv=Math.floor(Math.sqrt(xp/20))+1,lo=20*(lv-1)**2,hi=20*lv**2;return{xp,lv,lo,hi,pct:Math.round((xp-lo)/(hi-lo)*100)}};
+const cxFd=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')?new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
+CXK.progress={l:'Level & progress',s:1,w:0};
+CXK.records={l:'Records',s:1,w:0};
+CXB.progress=x=>{const L=cxLv(),u=D.ach?.u||{},ids=Object.keys(u).filter(id=>ACHM[id]);if(!ids.length)return'';
+ const T={},rk={mythic:6,platinum:5,gold:4,special:3,silver:2,bronze:1};ids.forEach(id=>{const t=ACHM[id].tier;T[t]=(T[t]||0)+1});
+ const rare=ids.slice().sort((a,b)=>(rk[ACHM[b].tier]||0)-(rk[ACHM[a].tier]||0))[0],
+ rec=ids.slice().sort((a,b)=>String(u[b].d||'').localeCompare(String(u[a].d||''))).slice(0,3),
+ nm=(CXLN.find(([n])=>L.lv>=n)||[0,''])[1];
+ return`<div class="panel"><h3>Level ${L.lv} <small>${nm}</small></h3><div class="cx-xp"><i style="width:${L.pct}%"></i></div><p class="mu" style="font-size:12px;margin:4px 0 12px">${L.xp.toLocaleString()} XP · ${(L.hi-L.xp).toLocaleString()} to level ${L.lv+1}</p><div class="cx-tiers">${['bronze','silver','gold','platinum','special','mythic'].filter(t=>T[t]).map(t=>`<span>${ACH_RAR[t]} <b>${T[t]}</b></span>`).join('')}</div><h3 style="margin-top:14px">Rarest badge</h3><div class="cx-ur">${achBadge(rare,40)}<div><b>${esc(ACHM[rare].name)}</b><small>${ACH_RAR[ACHM[rare].tier]}</small></div></div><h3 style="margin-top:14px">Recently unlocked</h3>${rec.map(id=>`<div class="cx-ur">${achBadge(id,34)}<div><b>${esc(ACHM[id].name)}</b><small>${cxFd(u[id].d)}</small></div></div>`).join('')}</div>`};
+CXB.records=x=>{const A=x.A.filter(l=>/^\d{4}-\d{2}-\d{2}$/.test(l.date||''));if(!A.length)return'';
+ const days=[...new Set(A.map(l=>l.date))].sort(),t=s=>Date.parse(s+'T12:00:00Z')/864e5;
+ let best=1,run=1;for(let i=1;i<days.length;i++){run=Math.round(t(days[i])-t(days[i-1]))==1?run+1:1;if(run>best)best=run}
+ const bd={},bm={};A.forEach(l=>{bd[l.date]=(bd[l.date]||0)+1;const m=l.date.slice(0,7);bm[m]=(bm[m]||0)+1});
+ const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0],d1=top(bd),m1=top(bm),R=x.UL.filter(l=>l.rating>0),avg=R.length?R.reduce((s,l)=>s+l.rating,0)/R.length:0,
+ lg=x.UL.filter(l=>l.type=='movie'&&l.min).sort((a,b)=>b.min-a.min)[0],
+ mn=m=>new Date(m+'-15T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'}),
+ row=(a,b)=>`<div class="cx-rec"><span>${a}</span><b>${b}</b></div>`;
+ return`<div class="panel"><h3>Records</h3>${row('Longest daily streak',best+' day'+(best==1?'':'s'))}${row('Most watches in a day',d1[1])}${row('Busiest month',mn(m1[0])+' · '+m1[1])}${R.length?row('Average rating','★ '+avg.toFixed(1)+'/10'):''}${lg?row('Longest film',esc(lg.title)+' · '+Math.floor(lg.min/60)+'h '+lg.min%60+'m'):''}</div>`};
+{const _ah=achHook;achHook=function(){const had=new Set(CXR.filter(r=>cxHas(r.id)).map(r=>r.k));const r=_ah.apply(this,arguments);try{const n=CXR.filter(r=>cxHas(r.id)&&!had.has(r.k));if(n.length)setTimeout(()=>toast('🎁 Profile reward unlocked: '+n[0].n+(n.length>1?' +'+(n.length-1)+' more':'')),2600)}catch(e){}return r}}
 /* hook into the profile page */
 {const _pcx=profile;profile=function(){const r=_pcx.apply(this,arguments);try{cxRender()}catch(e){console.warn('profile customization',e)}return r}}
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
