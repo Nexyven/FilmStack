@@ -273,7 +273,7 @@ a.ach-c{transition:transform .15s}a.ach-c:hover,a.ach-c:focus-visible{transform:
 .cx-actions .sf-conn{display:contents}
 .cx-actions .btn{margin:0}
 .cxp.cx-bg-neon{background-image:radial-gradient(ellipse at 15% 0,rgba(255,43,214,.28),transparent 55%),radial-gradient(ellipse at 90% 20%,rgba(0,220,255,.22),transparent 55%);background-size:auto}
-.cxp.cx-bg-curtain{background-image:repeating-linear-gradient(90deg,rgba(150,10,25,.34) 0 34px,rgba(90,5,15,.34) 34px 68px),linear-gradient(#0000,var(--bg) 70%);background-repeat:no-repeat;background-size:100% 260px}
+.cxp.cx-bg-curtain{background-image:linear-gradient(90deg,transparent 30%,var(--bg)),linear-gradient(270deg,transparent 30%,var(--bg)),repeating-linear-gradient(90deg,rgba(170,14,30,.7) 0 12px,rgba(95,6,16,.7) 12px 26px),repeating-linear-gradient(90deg,rgba(170,14,30,.7) 0 12px,rgba(95,6,16,.7) 12px 26px);background-repeat:no-repeat;background-position:left top,right top,left top,right top;background-size:min(130px,16vw) 100%}
 .cxp.cx-bg-sepia{background-image:radial-gradient(ellipse at 50% 0,rgba(212,175,55,.22),transparent 65%),repeating-linear-gradient(0deg,rgba(255,235,190,.035) 0 1px,transparent 1px 4px);background-size:auto}
 .cxp.cx-bg-noir{background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 5px),radial-gradient(ellipse at 50% 0,rgba(255,255,255,.1),transparent 60%);background-size:auto}
 .cxp.cx-bg-snow{background-image:radial-gradient(2px 2px at 20px 30px,#fff9,transparent),radial-gradient(2px 2px at 90px 120px,#fff8,transparent),radial-gradient(3px 3px at 160px 60px,#fff7,transparent),radial-gradient(ellipse at 50% -10%,rgba(150,200,255,.2),transparent 60%);background-size:180px 180px,220px 220px,260px 260px,auto}
@@ -281,8 +281,9 @@ a.ach-c{transition:transform .15s}a.ach-c:hover,a.ach-c:focus-visible{transform:
 .cx-rainbow{background:linear-gradient(90deg,#ff5a5a,#ffb84d,#f5ee5a,#5aff8a,#5ab8ff,#b45aff,#ff5a5a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;animation:cxrb 6s linear infinite}
 @keyframes cxrb{to{background-position:200% 0}}
 .cx-glow{animation:cxglow 2.6s ease-in-out infinite}
-@keyframes cxglow{0%,100%{box-shadow:0 0 0 3px var(--bg),0 0 14px 4px color-mix(in srgb,var(--ac) 55%,transparent)}50%{box-shadow:0 0 0 3px var(--bg),0 0 26px 10px color-mix(in srgb,var(--ac) 80%,transparent)}}
-.cx-flame{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #ff7a1a,0 0 18px 6px #ff4d0066!important}
+@keyframes cxglow{0%,100%{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ac) 60%,transparent))}50%{filter:drop-shadow(0 0 16px var(--ac))}}
+.cx-flame{outline:4px solid #ff7a1a;outline-offset:3px}
+.cx-frame.cx-flame{outline-offset:11px}
 .cx-xp{height:8px;border-radius:99px;background:var(--ln);overflow:hidden}.cx-xp i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--gd))}
 .cx-tiers{display:flex;gap:6px;flex-wrap:wrap}.cx-tiers span{font-size:12px;padding:2px 10px;border-radius:99px;background:var(--ln)}
 .cx-ur{display:flex;gap:10px;align-items:center;padding:5px 0}.cx-ur>div{display:grid;min-width:0}.cx-ur small{color:var(--mu)}
@@ -2409,7 +2410,7 @@ const CXR=[
  {k:'name',id:'film.master-of-cinema',n:'Golden username',d:'A shimmering gold decoration on your name.'},
  {k:'show',id:'secret.achievement-hunter',n:'Showcase frame',d:'A golden frame around your featured badges.'},
  {k:'saga',id:'franchise.saga-completionist',n:'Saga background',d:'A starry, epic franchise-style background.'},
- {k:'ruby',id:'rating.critical-eye',n:'Ruby accent',d:'A deep ruby-red accent color.',acc:'#e0245e'},
+ {k:'ruby',id:'rating.critical-eye',n:'Ruby accent',d:'A deep ruby-red accent color.',acc:'#ff0000'},
  {k:'emerald',id:'genre.genre-collector',n:'Emerald accent',d:'A rich emerald-green accent color.',acc:'#00c46a'},
  {k:'ocean',id:'world.around-the-world',n:'Ocean accent',d:'A bright ocean-blue accent color.',acc:'#2bb3ff'},
  {k:'pink',id:'rating.perfect-ten',n:'Perfect-ten pink',d:'A hot-pink accent color.',acc:'#ff4fa3'},
