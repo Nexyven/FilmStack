@@ -305,6 +305,15 @@ a.ach-c{transition:transform .15s}a.ach-c:hover,a.ach-c:focus-visible{transform:
 .cx-tiers{display:flex;gap:6px;flex-wrap:wrap}.cx-tiers span{font-size:12px;padding:2px 10px;border-radius:99px;background:var(--ln)}
 .cx-ur{display:flex;gap:10px;align-items:center;padding:5px 0}.cx-ur>div{display:grid;min-width:0}.cx-ur small{color:var(--mu)}
 .cx-rec{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--ln);font-size:14px}.cx-rec span{color:var(--mu)}.cx-rec b{text-align:right;font-weight:650;min-width:0;overflow-wrap:anywhere}
+/* viewing calendar */
+.ca-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.ca-bar input{width:auto}
+.ca-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:16px}.ca-grid small{text-align:center;color:var(--mu)}
+.ca-grid button{position:relative;aspect-ratio:2/3;overflow:hidden;padding:0;border:1px solid var(--ln);border-radius:6px;background:var(--sf);color:var(--tx);cursor:pointer}
+.ca-grid img{width:100%;height:100%;object-fit:cover}.ca-grid span,.ca-grid b{position:absolute;top:2px;font-size:11px;padding:0 4px;border-radius:4px;background:var(--bg)}
+.ca-grid span{left:2px}.ca-grid b{right:2px;background:var(--ac);color:var(--ax)}.ca-grid .now{border-color:var(--gd)}.ca-grid .on{outline:2px solid var(--ac)}
+.ca-grid~.panel{margin-bottom:14px}
+.ca-row{display:grid;grid-template-columns:36px 1fr 36px;gap:8px;align-items:center;width:100%;background:none;border:0;color:var(--tx);padding:3px 0;cursor:pointer}
+.ca-row i{height:8px;background:var(--ln);border-radius:4px}.ca-row u{display:block;height:100%;background:var(--ac);border-radius:4px}
 </style></head><body>
 <header style="display:none"><a class="logo" href="#/">film<b>stack</b></a><nav><a href="#/diary">Diary</a><a href="#/library">Library</a><a href="#/favs">Favorites</a><a href="#/stats">Stats</a><a href="#/wrapped">Wrapped</a><a href="#/watchlist">Watchlist</a><a href="#/lists">Lists</a><a href="#/social">Social</a></nav><form onsubmit="return srch()"><input id="q" oninput="deb(srch)" placeholder="Search…"></form><button class="bell" onclick="ntM()" title="Notifications">🔔<b id="bc" style="display:none"></b></button><span id="gb"><button class="btn" onclick="authM('in')">Sign in</button><button class="btn p" onclick="authM('up')">Sign up</button></span><a class="av" href="#/profile" id="ub"></a><!-- WPREVIEW-BUTTON: delete this line to remove the preview button --><a class="btn" id="wpvb" href="#/wpreview" style="display:none">Preview Wrapped</a></header>
 <div id="app"></div><div id="md"></div><div id="zm"></div><div id="sy"></div>
@@ -356,10 +365,10 @@ function applyTheme(){const t=D?(D.theme=='Custom'?D.custom:TH[D.theme]||TH.Midn
 async function api(p,q=''){const K=D.key||TMDB_KEY;if(!K)throw Error(UID?'Add your TMDb API key in Settings to load movies and shows.':'This site isn’t connected to TMDb yet (no API key has been set).');const bear=K.length>40,r=await fetch('https://api.themoviedb.org/3'+p+'?'+(bear?'':'api_key='+K+'&')+q,bear?{headers:{Authorization:'Bearer '+K}}:{});if(!r.ok)throw Error(r.status==401?'TMDb rejected your API key. Check it in Settings.':'TMDb error '+r.status);return r.json()}
 /* auth */
 /* auth, guests & public profiles */
-const UNRE=/^[a-z0-9_]{2,20}$/,GATE=['diary','library','favs','stats','wrapped','watchlist','lists','list','settings','profile','social','movie-night','achievements'],
-GATEN={diary:'diary',library:'library',favs:'favorites',stats:'stats',wrapped:'wrapped',watchlist:'watchlist',lists:'lists',list:'lists',settings:'settings',profile:'profile',social:'social feed','movie-night':'Movie Night Picker'},
+const UNRE=/^[a-z0-9_]{2,20}$/,GATE=['diary','library','favs','stats','wrapped','watchlist','lists','list','settings','profile','social','movie-night','achievements','calendar'],
+GATEN={diary:'diary',library:'library',favs:'favorites',stats:'stats',calendar:'calendar',wrapped:'wrapped',watchlist:'watchlist',lists:'lists',list:'lists',settings:'settings',profile:'profile',social:'social feed','movie-night':'Movie Night Picker'},
 cleanName=s=>{const v=String(s||'').toLowerCase().replace(/[^a-z0-9_]+/g,'_').replace(/^_+|_+$/g,'').slice(0,20);return v.length>=2?v:(v+'user').slice(0,20)},
-isAdm=()=>U==='admin',NAVH=g=>g?'<a href="#/social">Social</a>':'<a href="#/diary">Diary</a><a href="#/library">Library</a><a href="#/favs">Favorites</a><a href="#/stats">Stats</a><a href="#/achievements">Achievements</a><a href="#/wrapped">Wrapped</a><a href="#/watchlist">Watchlist</a><a href="#/lists">Lists</a><a href="#/social">Social</a>'+(isAdm()?'<a href="#/members">Members</a>':''),
+isAdm=()=>U==='admin',NAVH=g=>g?'<a href="#/social">Social</a>':'<a href="#/diary">Diary</a><a href="#/library">Library</a><a href="#/favs">Favorites</a><a href="#/stats">Stats</a><a href="#/calendar">Calendar</a><a href="#/achievements">Achievements</a><a href="#/wrapped">Wrapped</a><a href="#/watchlist">Watchlist</a><a href="#/lists">Lists</a><a href="#/social">Social</a>'+(isAdm()?'<a href="#/members">Members</a>':''),
 GB=/\b(logM|favTitle|favLog|delLog|wl|tlM|tl|folP|favP|imgM|phM|topM|setTop|menu|tmenu|rtM|saveRt|rtAll|ntM|profM|avM|bnM|colM|colBM|listM|saveL|rmL|resCol|setImg|upl|csvPick|imp|delAcc)\(/,
 profUrl=u=>location.href.split('#')[0]+'#/u/'+encodeURIComponent(u);
 /* guests can look around, but anything that edits asks them to sign in */
@@ -1497,12 +1506,55 @@ async function route(){if(!READY)return;const seq=++routeSeq,{p,a,params}=hashRo
   if(p=='lists'){LK=params.get('kind')=='people'?'people':'content';LSS=['upd','name','big','small'].includes(params.get('sort'))?params.get('sort'):'upd';LPG=Math.max(0,(parseInt(params.get('page')||'1',10)||1)-1)}
   if(p=='list'){LVS=['manual','title','new','old','rating'].includes(params.get('sort'))?params.get('sort'):'manual';LVP=Math.max(0,(parseInt(params.get('page')||'1',10)||1)-1)}
   if(!UID&&GATE.includes(p)){gateView(p);routing=false;return}$('#app').innerHTML='<div class="ld">Loading…</div>';if(!savedY)scrollTo(0,0);
-  try{if(p=='movie'||p=='tv'){M=await detail(p,a);if(seq===routeSeq)dview()}else if(p=='search'){if(seq===routeSeq)await search(a||'')}else if(p=='person'){if(seq===routeSeq)await person(a)}else if(p=='profile'){history.replaceState(history.state,'','#/u/'+encodeURIComponent(U));profile()}else if(p=='u'){if(seq===routeSeq)await userView(a)}else if(p=='members'){if(!isAdm())throw Error('The member directory is available to admins only.');if(seq===routeSeq)await members()}else if(p=='lists')lists();else if(p=='list')listView(a);else if(p=='watchlist')watchlist();else if(p=='pair'){if(seq===routeSeq)await pair(a)}else if(p=='studio'){await studio(a)}else if(p=='collection'){await collection(a)}else if(p=='diary')diary();else if(p=='library')lib();else if(p=='favs')favs();else if(p=='stats')stats();else if(p=='wrapped')wrapped();else if(p=='social'){if(seq===routeSeq)await socialLoad()}else if(p=='movie-night'){if(seq===routeSeq)await movieNight(a||'')}else if(p=='wpreview'&&WPREVIEW&&isAdm())wPreview();else if(p=='achievements')achPage(a);else if(p=='settings')settings();else await home()}
+  try{if(p=='movie'||p=='tv'){M=await detail(p,a);if(seq===routeSeq)dview()}else if(p=='search'){if(seq===routeSeq)await search(a||'')}else if(p=='person'){if(seq===routeSeq)await person(a)}else if(p=='profile'){history.replaceState(history.state,'','#/u/'+encodeURIComponent(U));profile()}else if(p=='u'){if(seq===routeSeq)await userView(a)}else if(p=='members'){if(!isAdm())throw Error('The member directory is available to admins only.');if(seq===routeSeq)await members()}else if(p=='lists')lists();else if(p=='list')listView(a);else if(p=='watchlist')watchlist();else if(p=='pair'){if(seq===routeSeq)await pair(a)}else if(p=='studio'){await studio(a)}else if(p=='collection'){await collection(a)}else if(p=='diary')diary();else if(p=='library')lib();else if(p=='favs')favs();else if(p=='stats')stats();else if(p=='calendar')calendarPage();else if(p=='wrapped')wrapped();else if(p=='social'){if(seq===routeSeq)await socialLoad()}else if(p=='movie-night'){if(seq===routeSeq)await movieNight(a||'')}else if(p=='wpreview'&&WPREVIEW&&isAdm())wPreview();else if(p=='achievements')achPage(a);else if(p=='settings')settings();else await home()}
   catch(e){if(seq===routeSeq)$('#app').innerHTML=`<main><div class="err">${esc(e.message)}<br><br>${UID&&!D.key&&!TMDB_KEY?'<a class="btn p" href="#/settings">Open settings</a>':''}</div></main>`}
   finally{if(seq===routeSeq)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(seq===routeSeq){scrollTo(0,savedY);routing=false}}))}}
 addEventListener('hashchange',route);
 let scrollUrlT;addEventListener('scroll',()=>{if(!READY||routing)return;clearTimeout(scrollUrlT);scrollUrlT=setTimeout(()=>{if(routing)return;const{p,a,params}=hashRoute();if(!p)return;const y=Math.round(window.scrollY);if(y>0)params.set('y',String(y));else params.delete('y');const target=hashTarget(p,a,params);if(target!==location.hash)history.replaceState(history.state,'',target)},180)},{passive:true});
 let sT;const deb=f=>{clearTimeout(sT);sT=setTimeout(f,300)},srch=()=>{const v=$('#q').value.trim();if(v){const h='#/search/'+encodeURIComponent(v);location.hash.startsWith('#/search')?location.replace(h):location.hash=h}return false};
+/* ===== Viewing calendar ===== */
+let CAM='',CAD='',CAF='all',CAC='';
+const caShift=(m,n)=>{const d=new Date(m+'-15T12:00Z');d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,7)},
+caDay=d=>Math.round(Date.parse(d+'T12:00Z')/864e5),
+caName=(m,o={month:'long',year:'numeric'})=>new Date(m+'-15T12:00Z').toLocaleDateString('en',{...o,timeZone:'UTC'});
+/* every dated watch: film/show logs, episodes, episode and season rewatches */
+function caAll(){const a=[];for(const it of Object.values(D.items)){
+const add=(date,kind,info)=>{if(date&&(CAF=='all'||CAF==it.type))a.push({it,date,kind,info})};
+(it.logs||[]).forEach(l=>add(l.date,it.type=='movie'?'film':'show',l.rw?'Rewatch':''));
+if(it.type!='tv')continue;
+const ep=(k,date,x)=>{const[s,e]=k.split(':');add(date,'ep','S'+s+' E'+e+x)};
+Object.entries(it.ep||{}).forEach(([k,d])=>ep(k,d,''));
+(it.erw||[]).forEach(l=>ep(l.k,l.date,' ↻'));
+(it.swl||[]).forEach(l=>add(l.date,'show','Season '+l.n+' rewatch'))}return a}
+function caStreaks(a){const days=[...new Set(a.map(x=>x.date))].filter(d=>d<=today()).map(caDay).sort((x,y)=>x-y);let run=0,best=0,prev=null;
+for(const d of days){run=d-1===prev?run+1:1;prev=d;best=Math.max(best,run)}
+return{now:prev!==null&&caDay(today())-prev<=1?run:0,best}}
+const caSum=a=>{const f=a.filter(x=>x.kind=='film').length,e=a.filter(x=>x.kind=='ep').length,s=a.length-f-e;
+return[[f,'film'],[e,'episode'],[s,'show log']].filter(x=>x[0]).map(([n,w])=>n+' '+w+(n>1?'s':'')).join(', ')||'Nothing logged'};
+function caGo(m){CAM=m;CAD='';calendarPage()}
+function caPick(d){CAD=d;calendarPage()}
+function caGoal(){const n=Math.floor(+$('#cag').value);D.goals??={};if(n>0)D.goals[CAM]=n;else delete D.goals[CAM];save();calendarPage();toast(n>0?'Goal saved':'Goal removed')}
+function calendarPage(){
+const t=today();CAM||=t.slice(0,7);const y=CAM.slice(0,4),prev=caShift(CAM,-1);CAC||=prev;
+const all=caAll(),by={};all.forEach(x=>(by[x.date]??=[]).push(x));
+const inM=m=>all.filter(x=>x.date.startsWith(m)),mon=inM(CAM),yr=inM(y),st=caStreaks(all);
+if(!CAD.startsWith(CAM))CAD=CAM==t.slice(0,7)?t:mon.map(x=>x.date).sort().pop()||CAM+'-01';
+const first=new Date(CAM+'-01T12:00Z'),len=new Date(Date.UTC(+y,+CAM.slice(5),0)).getUTCDate();
+let cells='<i></i>'.repeat((first.getUTCDay()+6)%7);
+for(let i=1;i<=len;i++){const d=CAM+'-'+String(i).padStart(2,'0'),l=by[d]||[],p=l.find(x=>x.it.poster);
+cells+=`<button class="${d==CAD?'on':''} ${d==t?'now':''}" onclick="caPick('${d}')" aria-label="${d}, ${caSum(l)}">${p?`<img loading="lazy" src="${esc(p.it.poster[0]=='/'?IMG+'w185'+p.it.poster:p.it.poster)}" alt="">`:''}<span>${i}</span>${l.length>1?`<b>${l.length}</b>`:''}</button>`}
+const goal=D.goals?.[CAM]||0,films=mon.filter(x=>x.kind=='film').length;
+const months=[...Array(12)].map((_,i)=>y+'-'+String(i+1).padStart(2,'0')),counts=months.map(m=>inM(m).length),max=Math.max(1,...counts);
+const diff=mon.length-inM(CAC).length;
+$('#app').innerHTML=`<main class="nar"><h1>Calendar</h1>
+<div class="tabs" style="margin:12px 0">${[['all','All'],['movie','Films'],['tv','TV shows']].map(([k,n])=>`<button class="${CAF==k?'on':''}" onclick="CAF='${k}';calendarPage()">${n}</button>`).join('')}</div>
+<div class="ca-bar"><button class="btn" onclick="caGo('${prev}')" aria-label="Previous month">←</button><input type="month" value="${CAM}" onchange="if(this.value)caGo(this.value)" aria-label="Month"><button class="btn" onclick="caGo('${caShift(CAM,1)}')" aria-label="Next month">→</button><button class="btn" onclick="caGo('${t.slice(0,7)}')">Today</button></div>
+<div class="ca-grid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<small>${d}</small>`).join('')}${cells}</div>
+<div class="panel"><h3>${wd(CAD)}, ${Number(CAD.slice(8))} ${caName(CAM)}</h3>${(by[CAD]||[]).map(x=>`<a class="lg" href="#/${x.it.type}/${x.it.id}"><div><b>${esc(x.it.title)}</b><br><small>${x.info||(x.kind=='film'?'Film':'TV show')}</small></div></a>`).join('')||'<p class="mu">Nothing logged on this day.</p>'}</div>
+<div class="panel"><p><b>${caName(CAM)}:</b> ${caSum(mon)}</p><p><b>${y}:</b> ${caSum(yr)}</p><p><b>Current streak:</b> ${st.now} day${st.now==1?'':'s'}</p><p><b>Longest streak:</b> ${st.best} day${st.best==1?'':'s'}</p></div>
+<div class="panel"><h3>Film goal for ${caName(CAM)}</h3>${CAF=='tv'?'<p class="mu">Switch to All or Films to see progress.</p>':goal?`<p>${films} of ${goal} films${films>=goal?'. Goal reached!':''}</p><progress max="${goal}" value="${Math.min(films,goal)}"></progress>`:'<p class="mu">No goal set for this month.</p>'}<div class="ca-bar"><input id="cag" type="number" min="0" value="${goal||''}" placeholder="Films"><button class="btn p" onclick="caGoal()">Save goal</button></div></div>
+<div class="panel"><h3>Compare months</h3><div class="ca-bar"><span>${caName(CAM)} vs</span><input type="month" value="${CAC}" onchange="if(this.value){CAC=this.value;calendarPage()}" aria-label="Month to compare"></div><p>${diff?Math.abs(diff)+(diff>0?' more':' fewer')+' logged':'Same number logged'} (${mon.length} vs ${inM(CAC).length})</p>
+${months.map((m,i)=>`<button class="ca-row" onclick="caGo('${m}')"><span>${caName(m,{month:'short'})}</span><i><u style="width:${counts[i]/max*100}%"></u></i><span>${counts[i]}</span></button>`).join('')}</div></main>`}
 /* ===== Wrapped (2026) ===== */
 const WY=2026,WN=20,WU=Date.UTC(WY+1,0,1);let WTM=null,WSX=[];
 const wst=()=>{if(WPV)return WPV.st;D.wrapped??={};return D.wrapped[WY]??={order:[],ok:0}},
