@@ -1955,7 +1955,7 @@ const hdr=()=>{const g=!UID;const pb=$('#wpvb');if(pb)pb.style.display=WPREVIEW&
 menu=()=>modal(`<h2 style="margin-top:0">Profile</h2><div class="mn"><button class="btn" onclick="profM()">Edit profile</button><button class="btn" onclick="avM()">Change picture</button><button class="btn" onclick="bnM()">Change banner</button><button class="btn" onclick="modal();FE=1;profile()">Edit favorites</button><a class="btn" href="#/settings" onclick="modal()">Settings</a></div>`),
 lc=(x,i,r)=>`<div class="lc">${card(x)}${r?`<span class="rn">${i+1}</span>`:''}</div>`,
 
-wl=()=>{ens();const k=key(),s=D.items[k];s.wl=s.wl?0:1;if(s.wl){const un=M.date?M.date>today():!['Released','Ended','Canceled','Returning Series'].includes(M.status);if(un){D.tsubs[k]={type:M.type,id:M.id,title:M.title,year:M.year,date:M.date,poster:s.poster||M.poster};toast(M.date?`We'll notify you when it's out (${M.date})`:`We'll notify you once it has a release date and comes out`)}}else delete D.tsubs[k];save();dview()},newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5),LF=id=>D.lists.find(x=>x.id==id);
+wl=()=>{ens();const k=key(),s=D.items[k];s.wl=s.wl?0:1;if(s.wl)s.wlAt=Date.now();else delete s.wlAt;if(s.wl){const un=M.date?M.date>today():!['Released','Ended','Canceled','Returning Series'].includes(M.status);if(un){D.tsubs[k]={type:M.type,id:M.id,title:M.title,year:M.year,date:M.date,poster:s.poster||M.poster};toast(M.date?`We'll notify you when it's out (${M.date})`:`We'll notify you once it has a release date and comes out`)}}else delete D.tsubs[k];save();dview()},newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5),LF=id=>D.lists.find(x=>x.id==id);
 function goLib(o){LB={q:'',ty:'all',g:'',y0:'',y1:'',rm:'',fv:0,so:LB.so||'recent',pg:0,...XDEF,...o};location.hash=libHref(o)}
 function profile(){const VW=!!RO,UN=RO||U,vw=x=>VW?x.replace(/<a (?:class="btn" )?href="#\/stats">View stats<\/a>/,'').replace(/<a href="#\/(?:diary|watchlist|lists)" style="color:var\(--ac\)">[^<]*<\/a>/g,'').replace(/<a class="pl" href="#\/(?:stats|diary|watchlist|lists)">([^<]*)<\/a>/g,'$1'):x;if(!VW)hdr();const P=D.profile;if(!VW&&!P.since){P.since=today();save()}
 const A=allLogs(),UL=latestLogs(A),R=UL.filter(l=>l.rating),nm=UL.filter(l=>l.type=='movie').length,td=today(),rec=[...A].sort((a,b)=>b.date.localeCompare(a.date)),WL=Object.values(D.items).filter(i=>i.wl),
@@ -2094,7 +2094,75 @@ function addPick(j){const l=LF(AL),x=AR[j];if(l.items.some(i=>i.id==x.id&&i.type
 function tlM(k='content'){const P=k=='people',X=P?PP:M;modal(`<h2 style="margin-top:0">Add to list</h2>${D.lists.filter(l=>(l.kind||'content')==k).map(l=>{const h=l.items.some(i=>i.id==X.id&&i.type==X.type);return`<div class="lg"><div><b>${esc(l.name)}</b><br><small>${l.ranked?'Ranked · ':''}${lcount(l)}</small></div><button class="btn ${h?'p':''}" onclick="tl('${k}','${l.id}')">${h?'✓ Added':'Add'}</button></div>`}).join('')||`<p class="mu">No ${k} lists yet.</p>`}<label>New ${P?'people ':''}list</label><div class="acts2"><input id="nl" placeholder="List name…"><button class="btn" onclick="tl('${k}')">Create and add</button></div><div class="acts"><button class="btn" onclick="modal()">Close</button></div>`)}
 function tl(k,id){const P=k=='people',X=P?PP:M;let l;if(id)l=LF(id);else{const n=$('#nl').value.trim();if(!n)return toast('Name the list first');l={id:newId(),name:n,desc:'',ranked:0,pin:0,kind:k,items:[],upd:0};D.lists.push(l)}
 const j=l.items.findIndex(i=>i.id==X.id&&i.type==X.type);j>=0?l.items.splice(j,1):l.items.push(P?{id:X.id,type:'person',title:X.title,year:X.year,poster:X.poster}:{id:M.id,type:M.type,title:M.title,year:M.year,poster:D.items[key()]?.poster||M.poster});l.upd=Date.now();save();tlM(k)}
-function watchlist(){const a=Object.values(D.items).filter(i=>i.wl);$('#app').innerHTML=`<main><h1>Watchlist</h1><br><div class="grid">${a.map(card).join('')||'<p class="mu">Tap + Watchlist on any title to save it for later.</p>'}</div></main>`}
+const WFD={st:'on',q:'',ty:'',g:'',dc:'',rt:'',rl:'',sn:'',mr:'',lg:'',co:'',dr:'',ac:'',fv:0,so:'added'};
+let WF={...WFD},WFR=[];
+function watchlist(){
+  const all=Object.values(D.items).filter(i=>i.title),
+  opts=(a,v)=>a.map(([k,n])=>`<option value="${esc(k)}" ${String(v)==String(k)?'selected':''}>${esc(n)}</option>`).join(''),
+  sel=(k,label,a)=>`<label class="xl">${label}<select onchange="wfSet('${k}',this.value)">${opts(a,WF[k])}</select></label>`,
+  txt=(k,label,ph)=>`<label class="xl">${label}<input placeholder="${ph}" value="${esc(WF[k])}" oninput="wfSet('${k}',this.value)"></label>`,
+  uniq=f=>[...new Set(all.flatMap(f).filter(Boolean))].sort(),
+  list=(k,f)=>[['','Any'],...[...new Set([...uniq(f),WF[k]].filter(Boolean))].map(v=>[v,v])],
+  decs=[...new Set(all.filter(i=>+i.year).map(i=>Math.floor(i.year/10)*10))].sort((a,b)=>b-a);
+  $('#app').innerHTML=`<main><h1>Watchlist</h1>
+  <div class="flt">
+    ${sel('st','Show',[['on','In watchlist'],['off','Not in watchlist'],['all','Either']])}
+    ${sel('so','Sort by',[['added','Recently added'],['addedold','Added longest ago'],['az','Title A–Z'],['za','Title Z–A'],['new','Release: newest'],['old','Release: oldest'],['short','Runtime: shortest'],['long','Runtime: longest'],['hi','My rating: high to low'],['lo','My rating: low to high']])}
+    ${txt('q','Search','Title')}
+    ${sel('ty','Type',[['','Movies & shows'],['movie','Movies'],['tv','TV shows']])}
+    ${sel('g','Genre',list('g',i=>i.genres||[]))}
+    ${sel('dc','Decade',[['','Any'],...decs.map(d=>[d,d+'s'])])}
+    ${sel('rt','Runtime',[['','Any'],['a','Under 90 min'],['b','90–120 min'],['c','121–150 min'],['d','Over 150 min']])}
+    ${sel('rl','Release',[['','Any'],['out','Out now'],['soon','Not out yet']])}
+    ${sel('sn','Watched',[['','Any'],['no','Not watched'],['yes','Watched']])}
+    ${sel('mr','My rating',[['','Any'],['9','9+'],['8','8+'],['7','7+'],['6','6+'],['u','Unrated']])}
+    ${sel('lg','Language',list('lg',i=>i.langs||[]))}
+    ${sel('co','Country',list('co',i=>i.countries||[]))}
+    ${txt('dr','Director','Any director')}
+    ${txt('ac','Actor','Any actor')}
+    <label class="ck"><input type="checkbox" ${WF.fv?'checked':''} onchange="wfSet('fv',this.checked?1:0)"> Favorites</label>
+    <button class="btn" onclick="wfRandom()">Pick one for me</button>
+    <button class="btn" onclick="WF={...WFD};watchlist()">Clear filters</button>
+  </div><div id="wr"></div></main>`;
+  wfDraw();
+}
+function wfSet(k,v){WF[k]=v;wfDraw()}
+function wfDraw(){
+  const low=s=>String(s||'').toLowerCase(),
+  has=(a,v)=>!v.trim()||a.some(x=>low(x).includes(low(v).trim())),
+  seen=i=>!!(i.logs?.length||Object.keys(i.ep||{}).length),
+  out=i=>i.date?i.date<=today():!!+i.year&&+i.year<=+today().slice(0,4),
+  len={a:m=>m<90,b:m=>m>=90&&m<=120,c:m=>m>120&&m<=150,d:m=>m>150},
+  base=Object.values(D.items).filter(i=>i.title&&(WF.st=='all'||(WF.st=='on')==!!i.wl));
+  WFR=base.map(i=>({...i,r:latestR(i)||0})).filter(i=>
+    has([i.title],WF.q)&&
+    (!WF.ty||i.type==WF.ty)&&
+    (!WF.g||(i.genres||[]).includes(WF.g))&&
+    (!WF.dc||(+i.year&&Math.floor(i.year/10)*10==+WF.dc))&&
+    (!WF.rt||(i.rt>0&&len[WF.rt](+i.rt)))&&
+    (!WF.rl||(WF.rl=='out')==out(i))&&
+    (!WF.sn||(WF.sn=='yes')==seen(i))&&
+    (!WF.mr||(WF.mr=='u'?!i.r:i.r>=+WF.mr))&&
+    (!WF.lg||(i.langs||[]).includes(WF.lg))&&
+    (!WF.co||(i.countries||[]).includes(WF.co))&&
+    has(i.dir||[],WF.dr)&&
+    has((i.cast||[]).map(c=>c.n),WF.ac)&&
+    (!WF.fv||isFav(i)));
+  const az=(a,b)=>sortTitle(a.title).localeCompare(sortTitle(b.title)),
+  day=i=>i.date||String(i.year||''),
+  /* titles missing the value always go to the bottom */
+  by=(f,dir)=>(a,b)=>{const x=f(a),y=f(b);return !x||!y?(!x)-(!y)||az(a,b):(x>y?1:x<y?-1:0)*dir||az(a,b)},
+  S={added:by(i=>i.wlAt,-1),addedold:by(i=>i.wlAt,1),az,za:(a,b)=>az(b,a),new:by(day,-1),old:by(day,1),short:by(i=>+i.rt,1),long:by(i=>+i.rt,-1),hi:by(i=>i.r,-1),lo:by(i=>i.r,1)};
+  WFR.sort(S[WF.so]);
+  $('#wr').innerHTML=`<p class="mu">${WFR.length} of ${base.length} titles</p><div class="grid" style="margin-top:12px">${WFR.map(i=>{
+    const tag=[WF.st=='all'&&i.wl?'🔖':'',i.r?'★ '+i.r:''].filter(Boolean).join(' ');
+    return`<div class="lc">${card(i)}${tag?`<span class="rn">${tag}</span>`:''}</div>`}).join('')||`<p class="mu">${base.length?'Nothing matches those filters.':'Tap + Watchlist on any title to save it for later.'}</p>`}</div>`;
+}
+function wfRandom(){
+  if(!WFR.length)return toast('Nothing to pick from');
+  const i=WFR[Math.floor(Math.random()*WFR.length)];
+  location.hash='#/'+i.type+'/'+i.id;
+}
 async function studio(id){const d=await api('/company/'+id),sn=Object.values(D.items).filter(i=>i.studioIds?.includes(+id)),[mv,tv]=await Promise.all(['movie','tv'].map(t=>api('/discover/'+t,'with_companies='+id+'&sort_by=popularity.desc')));
 $('#app').innerHTML=`<main><div class="acts2" style="align-items:center;gap:20px">${d.logo_path?`<img src="${IMG}w300${d.logo_path}" style="height:70px;background:#fff;padding:8px;border-radius:10px">`:''}<div><h1>${esc(d.name)}</h1><p class="mu">${esc([d.headquarters,d.origin_country].filter(Boolean).join(' · '))}</p></div></div><div class="acts2" style="margin:14px 0">${d.homepage?`<a class="btn" target="_blank" rel="noopener" href="${esc(d.homepage)}">Website</a>`:''}<a class="btn" target="_blank" rel="noopener" href="https://www.themoviedb.org/company/${id}">TMDb</a></div>${d.description?`<p style="max-width:70ch">${esc(d.description)}</p>`:''}<h2>Seen (${sn.length})</h2><div class="grid">${sn.map(card).join('')||'<p class="mu">Nothing logged from this studio yet.</p>'}</div><h2>Popular movies</h2><div class="row">${mv.results.map(r=>card(norm(r,'movie'))).join('')}</div><h2>Popular TV shows</h2><div class="row">${tv.results.map(r=>card(norm(r,'tv'))).join('')}</div></main>`}
 /* library */
