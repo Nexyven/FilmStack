@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d0f14"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FilmStack"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><title>FilmStack</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d0f14"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FilmStack"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><title>FilmStack</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0d0f14;--sf:#171a22;--tx:#eef0f5;--mu:#8b93a7;--ac:#7c5cff;--ax:#fff;--gd:#f5c518;--ln:color-mix(in srgb,var(--tx) 12%,transparent)}
@@ -316,6 +316,26 @@ a.ach-c{transition:transform .15s}a.ach-c:hover,a.ach-c:focus-visible{transform:
 .ca-grid~.panel{margin-bottom:14px}
 .ca-row{display:grid;grid-template-columns:36px 1fr 36px;gap:8px;align-items:center;width:100%;background:none;border:0;color:var(--tx);padding:3px 0;cursor:pointer}
 .ca-row i{height:8px;background:var(--ln);border-radius:4px}.ca-row u{display:block;height:100%;background:var(--ac);border-radius:4px}
+/* phones and tablets */
+@media(max-width:900px){
+  header{gap:8px;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}
+  header nav{order:5;flex:0 0 100%;min-width:0;overflow-x:auto;scrollbar-width:none}
+  header nav::-webkit-scrollbar{display:none}
+  header nav a{white-space:nowrap;padding:8px 12px}
+  header form{flex:1;min-width:0}
+  header form input{width:100%}
+  body{padding-bottom:env(safe-area-inset-bottom)}
+  .toast{bottom:calc(20px + env(safe-area-inset-bottom));width:max-content;max-width:90vw}
+}
+@media(max-width:600px){
+  input,select,textarea,.wf-more :is(select,input){font-size:16px!important} /* stops iPhone zooming in */
+  h1{font-size:27px}
+  main{padding:14px}
+  .grid:not(.mini){grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .card .ct{font-size:13px}
+}
+/* phone held sideways: let the header scroll away */
+@media(max-height:500px) and (orientation:landscape){header{position:static}}
 </style></head><body>
 <header style="display:none"><a class="logo" href="#/">film<b>stack</b></a><nav><a href="#/diary">Diary</a><a href="#/library">Library</a><a href="#/favs">Favorites</a><a href="#/stats">Stats</a><a href="#/wrapped">Wrapped</a><a href="#/watchlist">Watchlist</a><a href="#/lists">Lists</a><a href="#/social">Social</a></nav><form onsubmit="return srch()"><input id="q" oninput="deb(srch)" placeholder="Search…"></form><button class="bell" onclick="ntM()" title="Notifications">🔔<b id="bc" style="display:none"></b></button><span id="gb"><button class="btn" onclick="authM('in')">Sign in</button><button class="btn p" onclick="authM('up')">Sign up</button></span><a class="av" href="#/profile" id="ub"></a><!-- WPREVIEW-BUTTON: delete this line to remove the preview button --><a class="btn" id="wpvb" href="#/wpreview" style="display:none">Preview Wrapped</a></header>
 <div id="app"></div><div id="md"></div><div id="zm"></div><div id="sy"></div>
