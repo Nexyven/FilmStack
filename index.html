@@ -336,6 +336,18 @@ a.ach-c{transition:transform .15s}a.ach-c:hover,a.ach-c:focus-visible{transform:
 }
 /* phone held sideways: let the header scroll away */
 @media(max-height:500px) and (orientation:landscape){header{position:static}}
+/* popups: never wider or taller than the screen */
+.ov{grid-template-columns:minmax(0,1fr);justify-items:center}
+.mb{min-width:0;overflow-wrap:anywhere;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px)}
+@media(max-width:900px){
+  .acts,.acts2{display:flex;flex-wrap:wrap;gap:8px}
+  .acts2 input{min-width:0;flex:1 1 160px}
+}
+@media(max-width:700px){
+  .dp{align-items:stretch}
+  .dp>.pst{align-self:center}
+  .dp>div{min-width:0;max-width:100%}
+}
 </style></head><body>
 <header style="display:none"><a class="logo" href="#/">film<b>stack</b></a><nav><a href="#/diary">Diary</a><a href="#/library">Library</a><a href="#/favs">Favorites</a><a href="#/stats">Stats</a><a href="#/wrapped">Wrapped</a><a href="#/watchlist">Watchlist</a><a href="#/lists">Lists</a><a href="#/social">Social</a></nav><form onsubmit="return srch()"><input id="q" oninput="deb(srch)" placeholder="Search…"></form><button class="bell" onclick="ntM()" title="Notifications">🔔<b id="bc" style="display:none"></b></button><span id="gb"><button class="btn" onclick="authM('in')">Sign in</button><button class="btn p" onclick="authM('up')">Sign up</button></span><a class="av" href="#/profile" id="ub"></a><!-- WPREVIEW-BUTTON: delete this line to remove the preview button --><a class="btn" id="wpvb" href="#/wpreview" style="display:none">Preview Wrapped</a></header>
 <div id="app"></div><div id="md"></div><div id="zm"></div><div id="sy"></div>
