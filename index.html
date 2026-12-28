@@ -3040,5 +3040,87 @@ ntM=function(){
   rcInbox();
 };
 setTimeout(rcCheck,4000);setInterval(rcCheck,120000);addEventListener('hashchange',rcCheck);
+/* ===== tabbed notifications (replaces the old bell popup) ===== */
+let NTT='inbox',NTR=[],NTN={},NTF=new Set(),NTE='';
+const ntIsActor=id=>(D.subs[id]?.dept||'')=='Acting';
+
+function ntRow(n,sub,unread){
+  return`<a class="nt ${unread?'un':''}" href="#/${n.type}/${+(n.mid||n.id)}" onclick="ntOpen('${n.nid||''}')">${n.poster?`<img src="${esc(rcImg(n.poster))}" alt="">`:''}<div><b>${esc(n.title)}</b> <small>${esc(n.year||'')}</small><br><small>${sub}</small></div></a>`;
+}
+const ntRel=n=>ntRow(n,(n.kind=='out'?'Now out':'New project')+' · '+esc(n.pn)+(n.date?' · '+n.date:''),!n.read);
+function ntRec(r){
+  const mine=r.from_uid==UID,who=esc(NTN[mine?r.to_uid:r.from_uid]||'friend');
+  return`<div class="lg">${r.poster?`<img src="${esc(rcImg(r.poster))}" alt="" style="width:44px;border-radius:6px">`:''}<div><a href="#/${r.type}/${+r.media_id}" onclick="modal()"><b>${esc(r.title)}</b></a> <small>${esc(r.year||'')}</small><br><small>${mine?'To':'From'} @${who}${NTF.has(r.id)?' · New':''}${r.note?' · “'+esc(r.note)+'”':''}</small></div><button class="btn" onclick="rcRemove('${r.id}')">${mine?'Unsend':'Dismiss'}</button></div>`;
+}
+const ntSec=(title,rows,empty)=>`<h3 style="margin-top:20px">${title}</h3>${rows.join('')||`<p class="mu">${empty}</p>`}`;
+
+/* Actors and Directors tabs */
+function ntPeople(actors){
+  const subs=Object.entries(D.subs).filter(([id])=>ntIsActor(id)==actors),
+  news=D.notifs.filter(n=>n.pid&&D.subs[n.pid]&&ntIsActor(n.pid)==actors),
+  up=subs.flatMap(([id,s])=>Object.values(s.up||{}).map(v=>({...v,pn:s.name}))).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,30),
+  word=actors?'actors':'directors';
+  return ntSec('New from your '+word,news.map(ntRel),'Nothing new yet.')
+    +ntSec('Coming up',up.map(v=>ntRow(v,esc(v.pn)+' · '+v.date)),'Nothing dated yet.')
+    +ntSec(`Following (${subs.length})`,subs.map(([id,s])=>`<div class="lg"><div><a href="#/person/${+id}" onclick="modal()"><b>${esc(s.name)}</b></a> <small>${esc(s.dept||'')}</small></div><button class="btn" onclick="unf('${id}')">Unfollow</button></div>`),`Follow ${word} from their page to see them here.`);
+}
+function ntFriends(){
+  if(!UID)return'<p class="mu" style="margin-top:16px">Sign in to share recommendations.</p>';
+  return'<button class="btn p" style="margin-top:16px" onclick="rcChoose()">+ Recommend something</button>'
+    +ntSec('For you',NTR.filter(r=>r.to_uid==UID).map(ntRec),NTE||'No recommendations yet.')
+    +ntSec('Sent by you',NTR.filter(r=>r.from_uid==UID).map(ntRec),'Nothing sent yet.');
+}
+/* released in the last 60 days, plus what is still on the way */
+function ntRecent(){
+  const t=today(),cut=new Date(Date.now()-60*864e5).toISOString().slice(0,10),seen=new Set(),list=[];
+  const add=(v,from,unread)=>{const k=v.type+':'+(v.mid||v.id);if(!v.date||v.date>t||v.date<cut||seen.has(k))return;seen.add(k);list.push({...v,from,unread})};
+  D.notifs.filter(n=>n.kind=='out').forEach(n=>add(n,n.pn,!n.read));
+  Object.values(D.items).filter(i=>i.wl).forEach(i=>add({...i,nid:''},'Your watchlist'));
+  list.sort((a,b)=>b.date.localeCompare(a.date));
+  const T=Object.entries(D.tsubs);
+  return ntSec('Out in the last 60 days',list.map(v=>ntRow(v,esc(v.from)+' · '+v.date,v.unread)),'Nothing from your watchlist or follows has come out lately.')
+    +ntSec(`Waiting on from your watchlist (${T.length})`,T.map(([k,v])=>`<div class="lg"><div><a href="#/${v.type}/${+v.id}" onclick="modal()"><b>${esc(v.title)}</b></a> <small>${v.date||'No date yet'}</small></div><button class="btn" onclick="unfT('${k}')">Unfollow</button></div>`),'Add an unreleased title to your watchlist to track it.');
+}
+/* Inbox: everything that has arrived, newest first */
+function ntInbox(){
+  const all=[...D.notifs.map(n=>({ts:n.ts,html:ntRel(n)})),...NTR.filter(r=>r.to_uid==UID).map(r=>({ts:Date.parse(r.created_at),html:ntRec(r)}))].sort((a,b)=>b.ts-a.ts).slice(0,60);
+  return`<div class="acts2" style="margin-top:14px"><button class="btn" onclick="ntChk()">Check now</button><button class="btn" onclick="ntRead()">Mark all read</button><button class="btn" onclick="ntClear()">Clear releases</button></div>
+  ${NTE?`<p class="mu">${NTE}</p>`:''}${all.map(x=>x.html).join('')||'<p class="mu" style="margin-top:14px">Nothing yet. Follow an actor or director and new projects will show up here.</p>'}
+  <label style="display:flex;gap:8px;align-items:center;margin-top:16px"><input type="checkbox" style="width:auto" ${D.nt.alert?'checked':''} onchange="ntAlert(this.checked)"> Also show browser alerts</label>`;
+}
+
+function ntDraw(){
+  const unread=f=>D.notifs.filter(n=>!n.read&&f(n)).length,
+  counts={inbox:unread(()=>true)+NTF.size,actors:unread(n=>n.pid&&D.subs[n.pid]&&ntIsActor(n.pid)),directors:unread(n=>n.pid&&D.subs[n.pid]&&!ntIsActor(n.pid)),friends:NTF.size,recent:unread(n=>n.kind=='out')},
+  tabs=[['inbox','Inbox'],['actors','Actors'],['directors','Directors'],['friends','Friends'],['recent','Recently released']],
+  body={inbox:ntInbox,actors:()=>ntPeople(true),directors:()=>ntPeople(false),friends:ntFriends,recent:ntRecent}[NTT]();
+  modal(`<div class="ntw"><h2 style="margin-top:0">Notifications</h2><div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px">${tabs.map(([k,n])=>`<button class="btn ${NTT==k?'p':''}" style="flex:none;padding:6px 12px" onclick="ntTab('${k}')">${n}${counts[k]?' ('+counts[k]+')':''}</button>`).join('')}</div>${body}<div class="acts"><button class="btn" onclick="modal()">Close</button></div></div>`);
+}
+function ntTab(k){NTT=k;ntDraw()}
+
+async function ntLoadRecs(){
+  if(!UID){NTR=[];NTF=new Set();return}
+  const r=await SB.from('fs_recs').select('*').or(`to_uid.eq.${UID},from_uid.eq.${UID}`).order('created_at',{ascending:false}).limit(60);
+  if(r.error){NTE='Couldn’t load friend recommendations: '+esc(r.error.message);return}
+  NTE='';NTR=r.data||[];
+  const ids=[...new Set(NTR.flatMap(x=>[x.from_uid,x.to_uid]))];
+  if(ids.length){const p=await SB.from('fs_public').select('uid,username').in('uid',ids);(p.data||[]).forEach(x=>NTN[x.uid]=x.username)}
+  const fresh=NTR.filter(x=>x.to_uid==UID&&!x.seen);
+  fresh.forEach(x=>NTF.add(x.id));
+  if(fresh.length){await SB.from('fs_recs').update({seen:true}).in('id',fresh.map(x=>x.id));rcCheck()}
+}
+
+/* clicking the bell opens the Inbox; refreshing while open keeps your tab */
+ntM=async function(){
+  if(!$('#md .ntw')){NTT='inbox';NTF=new Set();NTR=[]}
+  ntDraw();
+  await ntLoadRecs();
+  if($('#md .ntw'))ntDraw();
+};
+rcRemove=async function(id){
+  await SB.from('fs_recs').delete().eq('id',id);
+  NTF.delete(id);
+  await ntM();rcCheck();
+};
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
