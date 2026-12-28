@@ -1777,6 +1777,24 @@ ${top.length?`<h3>Top films</h3><div class="wovt">${top.map((f,i)=>`<div>${f.pos
 <div class="wovg"><div><h3>Highlights</h3><dl>${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div><div><h3>Watches by month</h3><div class="wovm">${M.map(m=>`<div><span>${m.c||''}</span><i style="height:${m.c/mx*80}%"></i>${m.n}</div>`).join('')}</div></div></div></section>
 <div class="wovb"><button class="wb" onclick="wPrint()">Save this page as PDF</button></div>`}
 function wPrint(){const pg=document.createElement('style');pg.textContent='@page{margin:0}';document.head.append(pg);document.body.classList.add('wone');addEventListener('afterprint',()=>{pg.remove();document.body.classList.remove('wone')},{once:true});print()}
+/* TV in Wrapped: episodes, plus watch time converted into movies */
+function wTV(movies,avg){
+const demo=(rt,counts)=>{const ep={};counts.forEach((c,s)=>{for(let e=1;e<=c;e++)ep[(s+1)+':'+e]=WY+'-06-15'});return{type:'tv',rt,ep}};
+const items=WPV?{d1:demo(55,[10,10]),d2:demo(30,[8,8,8]),d3:demo(45,[8])}:D.items;
+const Y=String(WY),inY=d=>String(d||'').startsWith(Y),shows=new Set,seasons=new Set;let eps=0,mins=0,miss=0;
+Object.entries(items).forEach(([id,it])=>{if(it.type!='tv')return;
+const rt=+it.rt||0,sl=it.sl||[];
+const add=(n,m)=>{shows.add(id);eps+=n;if(m>0)mins+=m;else miss+=n};
+const ep=(k,d)=>{if(inY(d)){seasons.add(id+':'+k.split(':')[0]);add(1,rt)}};
+Object.entries(it.ep||{}).forEach(([k,d])=>ep(k,d));
+(it.erw||[]).forEach(l=>ep(l.k,l.date));
+(it.swl||[]).forEach(l=>{if(!inY(l.date))return;seasons.add(id+':'+l.n);const c=+sl.find(x=>x.n==l.n)?.c||0;add(c,c*rt)});
+if(!Object.keys(it.ep||{}).length)(it.logs||[]).forEach(l=>{if(!inY(l.date))return;const c=+it.eps||1;sl.forEach(x=>{if(x.n>0)seasons.add(id+':'+x.n)});add(c,+l.min||c*rt)})});
+if(!shows.size)return'';
+const extra=avg?Math.floor(mins/avg):0,t=(v,l)=>`<div class="wtile"><b>${v.toLocaleString()}</b><span>${l}</span></div>`;
+return`<section class="wsec"><h2>Your TV</h2><div class="wtiles">${t(shows.size,'shows watched')}${t(seasons.size,'seasons watched')}${t(eps,'episodes watched')}${t(Math.round(mins/60),'hours of TV')}</div>
+${avg?`<h2>If TV were movies</h2><p class="wmu">One movie for every ${Math.round(avg)} minutes of TV, your average movie runtime in ${Y}.</p><div class="wtiles">${t(movies,'real movie watches')}${t(extra,'movies’ worth of TV')}${t(movies+extra,'combined total')}</div>`:''}
+${miss?`<p class="wmu wfn">${miss} episode${miss==1?' has':'s have'} no runtime saved, so the time totals leave ${miss==1?'it':'them'} out.</p>`:''}</section>`}
 function wReveal(){const F=wFilms(),W=F.watches,T=wTop(F),n=W.length;
 if(!n)return $('#app').innerHTML=wShell(`<div class="wlock"><h1>No movies in ${WY}</h1><p class="wmu">Log a movie with a ${WY} date and it will show up here.</p></div>`);
 const R=W.filter(w=>w.rating!=null),avg=R.length?wS(R,w=>w.rating)/R.length:0,re=W.filter(w=>w.re).length,uq=F.films.length,nf=F.films.filter(f=>f.elig&&f.best>=9).length,
@@ -1794,7 +1812,7 @@ $('#app').innerHTML=wShell(`<div class="wnp wbar"><a class="wb" href="${WPV?'#/w
 <section class="wsec"><h2>The big picture</h2><p class="wmu">Movies only, counting every ${WY} watch.</p><div class="wtiles">${tl(n.toLocaleString(),'watches')}${tl(uq.toLocaleString(),'unique films')}${tl(re.toLocaleString(),'rewatches',0,Math.round(re/n*100)+'% of watches')}${tl(hrs.toFixed(1),'hours watched')}${tl(avg.toFixed(2),'average rating (out of 10)','g')}${tl(nf,'new favorites','g','Eligibility rule: rated 9+ and a new personal high for that film. Rewatches that only match an old rating don’t count.')}</div>
 <h2>Time spent</h2><div class="wtiles">${tl(tot.toLocaleString(),'minutes watched',0,(hrs/24).toFixed(1)+' days')}${tl(srt.length?wH(tot/srt.length):'–','average runtime')}${tl(srt.length?wH(med):'–','median runtime')}${hi?fc(hi,'Longest film'):''}${lo&&lo!==hi?fc(lo,'Shortest film'):''}</div>
 <div class="wpn"><h3>Runtime brackets</h3><p class="wmu">Watches per bracket, with your average rating in gold (n = watches).</p><div class="whist">${BR.map(b=>`<div class="wcol"><em>${b.c}</em><i style="height:${Math.max(b.c/bm*100,b.c?3:0)}%"></i><span>${b.t}</span><u>${b.a==null?'–':'★ '+b.a.toFixed(2)}</u><small>n = ${b.c}</small></div>`).join('')}</div></div>
-<h3 class="wh3">Fun comparisons</h3><div class="wtiles">${cm.map(([v,l,s])=>tl(v,l,0,s)).join('')}</div>${miss?`<p class="wmu wfn">${miss} watch${miss==1?'':'es'} had no runtime saved and ${miss==1?'isn’t':'aren’t'} in the time stats.</p>`:''}</section>${wRate(F,W,T,avg)}${wTaste(F,W)}${wTime(F,W)}${wFinale(F,W,T,avg)}${wOver(F,W,T,avg)}<footer class="wfoot">Movies Wrapped · ${WY}</footer>`);wTm(F);wMap()}
+<h3 class="wh3">Fun comparisons</h3><div class="wtiles">${cm.map(([v,l,s])=>tl(v,l,0,s)).join('')}</div>${miss?`<p class="wmu wfn">${miss} watch${miss==1?'':'es'} had no runtime saved and ${miss==1?'isn’t':'aren’t'} in the time stats.</p>`:''}</section>${wTV(n,srt.length?tot/srt.length:0)}${wRate(F,W,T,avg)}${wTaste(F,W)}${wTime(F,W)}${wFinale(F,W,T,avg)}${wOver(F,W,T,avg)}<footer class="wfoot">Movies Wrapped · ${WY}</footer>`);wTm(F);wMap()}
 
 /* ===== Ceremony: record books + your own Academy Awards picks ===== */
 let WAQ={},WAF=null,WAX=null,WAT=null,WCR=0,WAC=[];const WCT=new Set;
