@@ -2001,10 +2001,10 @@ TG={'Films logged':"goLib({ty:'movie'})",'Shows logged':"goLib({ty:'tv'})",'Hour
 gl=`<div class="panel"><h3><a class="pl" href="#/stats">At a glance</a></h3><div class="tiles">${T.map(([k,v])=>`<div class="tile${!VW&&TG[k]?' tk':''}" ${!VW&&TG[k]?`onclick="${TG[k]}"`:''}>${String(v).startsWith('<ul')?`<div class="tl">${v}</div>`:`<b>${v}</b>`}<span>${k}</span></div>`).join('')}</div></div>`,
 rl=`<h2>Recently logged</h2><div class="grid" style="grid-template-columns:repeat(4,minmax(0,150px))">${(s=>rec.filter(l=>!s.has(l.type+l.id)&&s.add(l.type+l.id)))(new Set).slice(0,4).map(card).join('')||'<p class="mu" style="grid-column:1/-1">Nothing logged yet.</p>'}</div>`,
 side=`<a class="btn" href="#/stats">View stats</a><div class="panel"><h3><a class="pl" href="#/diary">Diary</a></h3><small>${rec.filter(l=>l.date.startsWith(td.slice(0,4))).length} this year · ${rec.filter(l=>l.date.startsWith(td.slice(0,7))).length} this month</small>${rec.slice(0,5).map(l=>ro(esc(l.title),l.date.slice(5)+(l.rating?' ★'+l.rating:''),'#/'+l.type+'/'+l.id)).join('')}<a href="#/diary" style="color:var(--ac)">Open diary</a></div><div class="panel"><h3><a class="pl" href="#/watchlist">Watchlist</a></h3><small>${WL.length} to watch</small>${WL.slice(0,4).map(i=>ro(esc(i.title),i.year,'#/'+i.type+'/'+i.id)).join('')}<a href="#/watchlist" style="color:var(--ac)">Open watchlist</a></div><div class="panel"><h3><a class="pl" href="#/stats">Ratings</a></h3><div class="hist" style="height:70px">${dist.map(v=>`<div class="col" title="${v}"><i style="height:${v/dm*100}%"></i></div>`).join('')}</div><small>${R.length} rated · average ${av}</small></div><div class="panel"><h3><a class="pl" href="#/lists">Pinned lists</a></h3>${pin.map(l=>ro(esc(l.name),l.items.length,VW?'':'#/list/'+l.id)).join('')||'<small>Pin a list from its page.</small>'}</div><div class="panel"><h3><a class="pl" href="#/lists">Recently updated lists</a></h3>${ru.map(l=>ro(esc(l.name),l.items.length,VW?'':'#/list/'+l.id)).join('')||'<small>No lists yet.</small>'}<a href="#/lists" style="color:var(--ac)">All lists</a></div>${gl}`;
-$('#app').innerHTML=`<div class="bd pb" style="background-image:url(${esc(P.banner||'')})"></div>${VW?'':'<button class="dots" onclick="menu()" title="Edit profile">⋯</button>'}<main style="padding-top:250px"><div class="acts2" style="align-items:flex-end">${P.avatar?`<img src="${esc(P.avatar)}" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid var(--bg)">`:`<div class="pst" style="width:110px;height:110px;border-radius:50%;display:grid;place-items:center;font-size:44px;font-weight:800;border:4px solid var(--bg)">${esc(UN[0].toUpperCase())}</div>`}<div style="flex:1;min-width:200px"><h1>${esc(P.name||UN)}</h1><p class="mu">@${esc(UN)}${P.loc?' · '+esc(P.loc):''}${P.fg?' · Loves '+esc(P.fg):''}</p></div>${VW&&UID?`<button id="sf-profile-follow" class="btn ${SFP.following?'p':''}" onclick="socialProfileFollow()">${SFP.following?'Following':'＋ Follow'}</button>`:''}<button class="btn" onclick="cpLink()">🔗 Copy link</button></div><div id="sf-conn" class="sf-conn"></div>${P.bio?`<p style="max-width:62ch;margin-top:16px;white-space:pre-line">${esc(P.bio)}</p>`:''}${P.link?`<p style="margin-top:6px"><a href="${esc(P.link)}" target="_blank" rel="noopener" style="color:var(--ac)">${esc(P.link)}</a></p>`:''}${P.quote?`<blockquote style="margin:16px 0;padding-left:14px;border-left:3px solid var(--ac);font-style:italic">${esc(P.quote)}</blockquote>`:''}
+$('#app').innerHTML=`<div class="bd pb" style="background-image:url(${esc(P.banner||'')})"></div>${VW?(UID?'<button class="dots" onclick="frMenu()" title="More">⋯</button>':''):'<button class="dots" onclick="menu()" title="Edit profile">⋯</button>'}<main style="padding-top:250px"><div class="acts2" style="align-items:flex-end">${P.avatar?`<img src="${esc(P.avatar)}" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid var(--bg)">`:`<div class="pst" style="width:110px;height:110px;border-radius:50%;display:grid;place-items:center;font-size:44px;font-weight:800;border:4px solid var(--bg)">${esc(UN[0].toUpperCase())}</div>`}<div style="flex:1;min-width:200px"><h1>${esc(P.name||UN)}</h1><p class="mu">@${esc(UN)}${P.loc?' · '+esc(P.loc):''}${P.fg?' · Loves '+esc(P.fg):''}</p></div>${VW&&UID?`<button id="sf-profile-follow" class="btn ${SFP.following?'p':''}" onclick="socialProfileFollow()">${SFP.following?'Following':'＋ Follow'}</button>`:''}<button class="btn" onclick="cpLink()">🔗 Copy link</button></div><div id="sf-conn" class="sf-conn"></div>${P.bio?`<p style="max-width:62ch;margin-top:16px;white-space:pre-line">${esc(P.bio)}</p>`:''}${P.link?`<p style="margin-top:6px"><a href="${esc(P.link)}" target="_blank" rel="noopener" style="color:var(--ac)">${esc(P.link)}</a></p>`:''}${P.quote?`<blockquote style="margin:16px 0;padding-left:14px;border-left:3px solid var(--ac);font-style:italic">${esc(P.quote)}</blockquote>`:''}
 <div class="pf"><div>${FE?`<div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>Editing favorites</span><button class="btn p" onclick="FE=0;profile()">Done</button></div>`:''}${sl('movie')}${sl('tv')}${sl('actor')}${sl('director')}${FE||VW||['movie','tv','actor','director'].some(t=>(P.top[t]||[]).length)?'':'<h2>Favorites</h2><p class="mu">Nothing here yet. <a onclick="FE=1;profile()" style="color:var(--ac);cursor:pointer">Edit favorites</a> to pick your top films, shows, actors and directors.</p>'}${rl}<div id="profile-reviews" style="margin-top:28px"></div></div><aside>${vw(side)}</aside></div></main>`;if(VW){SB.from('fs_public').select('uid').eq('username',UN).maybeSingle().then(x=>x.data&&reviewMount('#profile-reviews',null,null,x.data.uid))}else reviewMount('#profile-reviews',null,null,UID)}
 const fp=x=>x.type=='person'?D.people[x.id]?.photo||x.poster:D.items[x.type+':'+x.id]?.poster||x.poster,
-tmenu=()=>modal(`<h2 style="margin-top:0">${esc(M.title)}</h2><div class="mn"><button class="btn" onclick="imgM()">Change images</button>${M.type=='movie'?'<button class="btn" onclick="rtM()">Edit runtime</button>':''}<button class="btn" onclick="D.profile.banner=D.items[key()]?.backdrop||M.backdrop;save();modal();toast('Profile banner set')">Set as profile banner</button></div>`);
+tmenu=()=>modal(`<h2 style="margin-top:0">${esc(M.title)}</h2><div class="mn"><button class="btn" onclick="imgM()">Change images</button>${M.type=='movie'?'<button class="btn" onclick="rtM()">Edit runtime</button>':''}<button class="btn" onclick="D.profile.banner=D.items[key()]?.backdrop||M.backdrop;save();modal();toast('Profile banner set')">Set as profile banner</button><button class="btn" onclick="rcTitle()">Recommend to a friend</button></div>`);
 /* favorite people & collections */
 let FV='title',CID=0,CD=null,CX=null;
 const fvt=f=>f?'♥ Favorited':'♡ Favorite';
@@ -2246,7 +2246,7 @@ $('#lr').innerHTML=`<p class="mu">${rows.length} title${rows.length==1?'':'s'}${
 /* notifications */
 const credKeys=async id=>{const d=await api('/person/'+id+'/combined_credits'),m=new Map;[...d.cast,...d.crew].forEach(c=>{if(c.media_type=='tv'&&c.genre_ids?.some(g=>g==10767||g==10763))return;if(c.media_type!='movie'&&c.media_type!='tv')return;const k=c.media_type+':'+c.id;if(!m.has(k))m.set(k,{type:c.media_type,id:c.id,title:c.title||c.name,year:(c.release_date||c.first_air_date||'').slice(0,4),date:c.release_date||c.first_air_date||'',poster:c.poster_path?IMG+'w185'+c.poster_path:''})});return m};
 const mkN=(kind,pid,s,v)=>({nid:newId(),ts:Date.now(),read:0,kind,pid,pn:s.name,type:v.type,mid:v.id,title:v.title,year:v.year,date:v.date,poster:v.poster});
-const bellUpd=()=>{const n=(D?.notifs||[]).filter(x=>!x.read).length,b=$('#bc');if(b){b.textContent=n>99?'99+':n;b.style.display=n?'grid':'none'}};
+const bellUpd=()=>{const n=(D?.notifs||[]).filter(x=>!x.read).length+RECN,b=$('#bc');if(b){b.textContent=n>99?'99+':n;b.style.display=n?'grid':'none'}};
 const folU=()=>{const b=$('#flb');if(b){const f=!!D.subs[PID];b.textContent=f?'🔔 Following':'🔔 Follow';b.style.color=f?'var(--ac)':'inherit'}};
 async function folP(){if(D.subs[PID]){delete D.subs[PID];save();folU();return toast('Unfollowed')}
   const b=$('#flb');b.textContent='Following…';
@@ -2882,5 +2882,163 @@ CXTABS.rewards=()=>{const C=CXC(),off=C.rwOff||[],fx=cxFxList(C);
   return`<div class="cx-rwd${ok?'':' lk'}"><span class="cx-ri">${achBadge(r.id,40)}</span><div><b>${r.n}</b><small>${ok?r.d:'Unlock by earning “'+esc(ACHM[r.id]?.name||r.id)+'”'}</small></div>${ctl}</div>`}).join('')}`};
 /* hook into the profile page */
 {const _pcx=profile;profile=function(){const r=_pcx.apply(this,arguments);try{cxRender()}catch(e){console.warn('profile customization',e)}return r}}
+/* ===== friend recommendations ===== */
+var RECN=0;
+let RC={},RCF=[],rcSeq=0;
+const rcImg=p=>!p?'':p[0]=='/'?IMG+'w342'+p:p;
+const rcClose='<div class="acts"><button class="btn" onclick="modal()">Close</button></div>';
+
+async function rcFriends(){
+  const names=(await movieNightMutuals()).map(f=>f.username);
+  if(!names.length)return[];
+  const r=await SB.from('fs_public').select('uid,username').in('username',names);
+  if(r.error)throw r.error;
+  return r.data.sort((a,b)=>a.username.localeCompare(b.username));
+}
+/* choose a friend; then either send item, or go find something */
+async function rcChoose(item){
+  if(!UID)return toast('Sign in first');
+  modal('<h2 style="margin-top:0">Recommend</h2><p class="mu">Loading friends…</p>');
+  try{
+    RCF=await rcFriends();RC={item};
+    modal(`<h2 style="margin-top:0">Who is it for?</h2>${RCF.map((f,i)=>`<div class="lg"><div><b>@${esc(f.username)}</b></div><button class="btn" onclick="rcTo(${i})">Choose</button></div>`).join('')||'<p class="mu">You need a friend who follows you back first.</p>'}${rcClose}`);
+  }catch(e){modal(`<p class="mu">${esc(e.message)}</p>${rcClose}`)}
+}
+function rcTitle(){rcChoose({type:M.type,id:M.id,title:M.title,year:M.year,poster:D.items[key()]?.poster||M.poster})}
+function rcTo(i){const f=RCF[i];if(RC.item)rcConfirm(f,RC.item);else rcFind(f)}
+
+/* 3-dot menu on a friend's profile */
+function frMenu(){
+  modal(`<h2 style="margin-top:0">@${esc(SFP.username)}</h2><div class="mn"><button class="btn" onclick="rcProfile()">Recommend a movie or show</button></div>${rcClose}`);
+}
+async function rcProfile(){
+  const{uid,username}=SFP;
+  try{
+    const f=(await rcFriends()).find(x=>x.uid==uid);
+    if(!f)return toast('You can recommend once you both follow each other');
+    rcFind({uid,username});
+  }catch(e){toast(e.message)}
+}
+
+/* finder with filters */
+async function rcFind(f){
+  RC={f,src:'new',q:'',ty:'movie',g:'',dc:'',mr:'',rt:'',lg:'',so:'popularity.desc',hide:1,page:1,list:[],seen:new Set(),genres:{}};
+  rcDraw();
+  try{
+    const r=await SB.from('fs_public').select('data').eq('uid',f.uid).maybeSingle();
+    Object.entries(r.data?.data?.items||{}).forEach(([k,i])=>{if(i.logs?.length)RC.seen.add(k)});
+  }catch(e){}
+  rcLoad();
+}
+function rcDraw(){
+  const sel=(k,a)=>`<select onchange="rcSet('${k}',this.value)">${a.map(([v,n])=>`<option value="${esc(v)}" ${String(RC[k])==String(v)?'selected':''}>${esc(n)}</option>`).join('')}</select>`,
+  lib=RC.src=='lib',names=lib?[...new Set(Object.values(D.items).flatMap(i=>i.genres||[]))].sort().map(n=>[n,n]):(RC.genres[RC.ty]||[]).map(g=>[g.id,g.name]),
+  now=+today().slice(0,4),decs=[];
+  for(let d=Math.floor(now/10)*10;d>=1920;d-=10)decs.push([d,d+'s']);
+  modal(`<style>.mb:has(.rcg){width:720px}.rcf{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:10px 0}.rcf>*{min-width:0;width:100%}.rcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:10px}.rcg button{background:none;border:0;padding:0;cursor:pointer;text-align:left;font-size:12px}.rcg img,.rcg i{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;background:var(--sf)}</style>
+  <h2 style="margin-top:0">For @${esc(RC.f.username)}</h2>
+  <div class="rcf">
+    ${sel('src',[['new','Find something new'],['lib','From my library']])}
+    <input placeholder="Search title" value="${esc(RC.q)}" oninput="RC.q=this.value;clearTimeout(RC.tm);RC.tm=setTimeout(()=>rcLoad(),350)">
+    ${sel('ty',[['movie','Movies'],['tv','TV shows']])}
+    ${sel('g',[['','All genres'],...names])}
+    ${sel('dc',[['','Any decade'],...decs])}
+    ${sel('mr',[['',lib?'Any of my ratings':'Any score'],...(lib?[['3','I gave 3★+'],['4','I gave 4★+'],['4.5','I gave 4.5★+']]:[['6','Score 6+'],['7','Score 7+'],['8','Score 8+']])])}
+    ${sel('rt',[['','Any runtime'],['0-90','Under 90 min'],['90-120','90–120 min'],['120-999','Over 120 min']])}
+    ${lib?'':sel('lg',[['','Any language'],['en','English'],['es','Spanish'],['fr','French'],['ja','Japanese'],['ko','Korean'],['hi','Hindi'],['de','German'],['it','Italian'],['zh','Chinese']])}
+    ${lib?'':sel('so',[['popularity.desc','Most popular'],['vote_average.desc','Highest scored'],['new','Newest'],['old','Oldest']])}
+  </div>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto" ${RC.hide?'checked':''} onchange="rcSet('hide',this.checked?1:0)"> Hide what they’ve already watched</label>
+  <div id="rcr"></div>${rcClose}`);
+}
+function rcSet(k,v){
+  RC[k]=v;
+  if(k=='src'){RC.g='';RC.mr=''}
+  if(k=='ty')RC.g='';
+  rcDraw();rcLoad();
+}
+async function rcLoad(more){
+  if(!$('#rcr'))return;
+  const t=++rcSeq,C=RC;
+  C.page=more?C.page+1:1;
+  if(!more){C.list=[];$('#rcr').innerHTML='<p class="mu">Loading…</p>'}
+  const q=C.q.trim(),inRt=m=>{if(!C.rt)return true;const[a,b]=C.rt.split('-').map(Number);return m>=a&&m<=b},
+  inDc=y=>!C.dc||(+y>=+C.dc&&+y<+C.dc+10);
+  let more_=false;
+  try{
+    if(C.src=='lib'){
+      C.list=Object.values(D.items).filter(i=>(i.logs?.length||isTitleFav(i))&&i.type==C.ty&&(!q||i.title.toLowerCase().includes(q.toLowerCase()))&&(!C.g||(i.genres||[]).includes(C.g))&&inDc(i.year)&&(!C.mr||(latestR(i)||0)>=+C.mr)&&(!C.rt||(i.rt>0&&inRt(+i.rt))));
+    }else{
+      if(!C.genres[C.ty]){
+        C.genres[C.ty]=(await api('/genre/'+C.ty+'/list')).genres;
+        if(t!=rcSeq)return;
+        rcDraw();$('#rcr').innerHTML='<p class="mu">Loading…</p>';
+      }
+      const date=C.ty=='movie'?'primary_release_date':'first_air_date',p=new URLSearchParams({page:C.page,include_adult:false});
+      let r;
+      if(q){
+        p.set('query',q);
+        r=await api('/search/'+C.ty,p.toString());
+        r.results=r.results.filter(x=>(!C.g||x.genre_ids?.includes(+C.g))&&inDc((x.release_date||x.first_air_date||'').slice(0,4))&&(!C.mr||x.vote_average>=+C.mr)&&(!C.lg||x.original_language==C.lg));
+      }else{
+        const so=C.so=='new'?date+'.desc':C.so=='old'?date+'.asc':C.so;
+        p.set('sort_by',so);p.set('vote_count.gte',C.so=='vote_average.desc'?300:30);p.set(date+'.lte',today());
+        if(C.g)p.set('with_genres',C.g);
+        if(C.dc){p.set(date+'.gte',C.dc+'-01-01');const end=(+C.dc+9)+'-12-31';p.set(date+'.lte',end<today()?end:today())}
+        if(C.mr)p.set('vote_average.gte',C.mr);
+        if(C.lg)p.set('with_original_language',C.lg);
+        if(C.rt){const[a,b]=C.rt.split('-');p.set('with_runtime.gte',a);p.set('with_runtime.lte',b)}
+        r=await api('/discover/'+C.ty,p.toString());
+      }
+      if(t!=rcSeq)return;
+      more_=r.page<r.total_pages;
+      C.list.push(...r.results.map(x=>norm(x,C.ty)));
+    }
+  }catch(e){if($('#rcr'))$('#rcr').innerHTML=`<p class="mu">${esc(e.message)}</p>`;return}
+  if(t!=rcSeq||!$('#rcr'))return;
+  const shown=C.list.map((x,i)=>[x,i]).filter(([x])=>!C.hide||!C.seen.has(x.type+':'+x.id));
+  $('#rcr').innerHTML=(shown.length?`<div class="rcg">${shown.map(([x,i])=>`<button onclick="rcConfirm(RC.f,RC.list[${i}],1)">${x.poster?`<img loading="lazy" src="${esc(rcImg(x.poster))}" alt="">`:'<i></i>'}${esc(x.title)} <small>${esc(x.year||'')}</small></button>`).join('')}</div>`:'<p class="mu">Nothing on this page matches.</p>')+(more_?'<button class="btn" style="margin-top:10px" onclick="rcLoad(1)">Load more</button>':'');
+}
+
+/* send */
+function rcConfirm(f,x,back){
+  RC.send={f,x};
+  if(back)RC.keep=$('.mb').innerHTML;
+  modal(`<h2 style="margin-top:0">${esc(x.title)}</h2><p class="mu">To @${esc(f.username)}</p><textarea id="rcn" maxlength="500" placeholder="Add a note (optional)" style="width:100%;margin-top:10px" rows="3"></textarea><div class="acts">${back?'<button class="btn" onclick="rcDraw();rcLoad()">Back</button>':'<button class="btn" onclick="modal()">Cancel</button>'}<button class="btn p" onclick="rcSend()">Send</button></div>`);
+}
+async function rcSend(){
+  const{f,x}=RC.send;
+  const{error}=await SB.from('fs_recs').insert({from_uid:UID,to_uid:f.uid,type:x.type,media_id:x.id,title:x.title,year:String(x.year||''),poster:x.poster||'',note:$('#rcn').value.trim()||null});
+  if(error)return toast(error.code=='23505'?'You already recommended that to them':error.message);
+  modal();toast('Sent to @'+f.username);
+}
+
+/* notifications */
+async function rcCheck(){
+  if(!UID){RECN=0;return}
+  const r=await SB.from('fs_recs').select('id',{count:'exact',head:true}).eq('to_uid',UID).eq('seen',false);
+  if(!r.error){RECN=r.count||0;bellUpd()}
+}
+async function rcInbox(){
+  const box=$('#rcin');if(!box)return;
+  const r=await SB.from('fs_recs').select('*').or(`to_uid.eq.${UID},from_uid.eq.${UID}`).order('created_at',{ascending:false}).limit(60);
+  if(r.error){box.innerHTML=`<p class="mu">${esc(r.error.message)}</p>`;return}
+  const ids=[...new Set(r.data.flatMap(x=>[x.from_uid,x.to_uid]))],names={};
+  if(ids.length)(await SB.from('fs_public').select('uid,username').in('uid',ids)).data?.forEach(p=>names[p.uid]=p.username);
+  const row=x=>{const mine=x.from_uid==UID;return`<div class="lg">${x.poster?`<img src="${esc(rcImg(x.poster))}" alt="" style="width:44px;border-radius:6px">`:''}<div><a href="#/${x.type}/${+x.media_id}" onclick="modal()"><b>${esc(x.title)}</b></a> <small>${esc(x.year||'')}</small><br><small>${mine?'To':'From'} @${esc(names[mine?x.to_uid:x.from_uid]||'friend')}${!mine&&!x.seen?' · New':''}${x.note?' · “'+esc(x.note)+'”':''}</small></div><button class="btn" onclick="rcRemove('${x.id}')">${mine?'Unsend':'Dismiss'}</button></div>`};
+  const got=r.data.filter(x=>x.to_uid==UID),sent=r.data.filter(x=>x.from_uid==UID);
+  box.innerHTML=(got.map(row).join('')||'<p class="mu">No recommendations yet.</p>')+(sent.length?`<details style="margin-top:8px"><summary>Sent by you (${sent.length})</summary>${sent.map(row).join('')}</details>`:'');
+  if(got.some(x=>!x.seen)){await SB.from('fs_recs').update({seen:true}).eq('to_uid',UID).eq('seen',false);rcCheck()}
+}
+async function rcRemove(id){await SB.from('fs_recs').delete().eq('id',id);await rcInbox();rcCheck()}
+
+const rcNtM=ntM;
+ntM=function(){
+  rcNtM();
+  if(!UID)return;
+  $('.mb h2').insertAdjacentHTML('afterend','<h3>From friends</h3><button class="btn p" onclick="rcChoose()">+ Recommend something</button><div id="rcin"><p class="mu">Loading…</p></div><h3 style="margin-top:22px">Releases</h3>');
+  rcInbox();
+};
+setTimeout(rcCheck,4000);setInterval(rcCheck,120000);addEventListener('hashchange',rcCheck);
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
