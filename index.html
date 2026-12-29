@@ -1394,7 +1394,7 @@ const socialActor=uid=>SF.actorMap[uid]||{username:'member',name:'FilmStack memb
 const socialAvatar=(u)=>u?.avatar?`<img class="sf-avatar" src="${esc(u.avatar)}" alt="">`:`<span class="sf-avatar">${esc((u?.name||u?.username||'?').slice(0,1).toUpperCase())}</span>`;
 function socialTaste(data){const mine=new Set(Object.values(D.items||{}).flatMap(i=>i.genres||[]).map(String));const theirs=new Set(Object.values(data?.items||{}).flatMap(i=>i.genres||[]).map(String));if(!mine.size||!theirs.size)return 0;const both=[...mine].filter(g=>theirs.has(g)).length;return Math.round(100*both/new Set([...mine,...theirs]).size)}
 function socialActivities(rows){const out=[];for(const u of rows||[]){const data=u.data||{};if(data.social?.shareActivity===false)continue;for(const it of Object.values(data.items||{})){if(!['movie','tv'].includes(it.type)||!Number.isFinite(Number(it.id))||!Array.isArray(it.logs))continue;it.logs.forEach((l,i)=>{if(!l.date)return;const lid=l.lid||`${l.date}-${i}`;out.push({key:socialKey(it.type,Number(it.id),lid),targetUid:u.uid,username:u.username,name:u.name||data.profile?.name||u.username,avatar:data.profile?.avatar||'',type:it.type,id:Number(it.id),title:it.title||'Untitled',year:it.year||'',poster:it.poster||'',date:l.date,rating:Number(l.rating)||0,fav:!!l.fav,rw:!!l.rw})})}}return out.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,120)}
-async function socialLoad(){if(!UID)return gateView('social');const socialParams=hashRoute().params;SF.section=(socialParams.get('section')==='movie-night'||socialParams.has('room'))?'movie-night':'activity';MN.tab=(socialParams.has('room')||socialParams.get('view')==='rooms')?'group':'list';$('#app').innerHTML='<div class="ld">Loading your Social feed…</div>';SF.weekStart=socialWeekStart();try{
+async function socialLoad(){if(!UID)return gateView('social');const socialParams=hashRoute().params;SF.section=(socialParams.get('section')==='movie-night'||socialParams.has('room'))?'movie-night':socialParams.get('section')==='members'?'members':'activity';MN.tab=(socialParams.has('room')||socialParams.get('view')==='rooms')?'group':'list';$('#app').innerHTML='<div class="ld">Loading your Social feed…</div>';SF.weekStart=socialWeekStart();try{
   const fr=await SB.from('fs_social').select('target_uid').eq('actor_uid',UID).eq('kind','follow').limit(100);if(fr.error)throw fr.error;
   const ids=[...new Set((fr.data||[]).map(x=>x.target_uid).filter(Boolean))];SF.following=new Set(ids);
   let friends=[];if(ids.length){const f=await SB.from('fs_public').select('uid,username,name,films,shows,pub,data,updated_at').eq('pub',true).in('uid',ids);if(f.error)throw f.error;friends=f.data||[]}
@@ -1424,8 +1424,22 @@ function socialMovieNightRender(){
  if(MN.tab==='group')movieNightGroupLanding();else movieNightRender();
 }
 function mnMount(html){const target=hashRoute().p==='social'?$('#sf-movie-night-content'):$('#app');if(target)target.innerHTML=html}
-function socialSectionTabs(which){return `<div class="mn-tabs" style="margin:8px 0 16px"><a class="btn ${which==='activity'?'p':''}" href="#/social">Activity feed</a><a class="btn ${which==='movie-night'?'p':''}" href="#/social?section=movie-night">Movie Night</a></div>`}
-function socialRender(){if(SF.section==='movie-night'){socialMovieNightRender();return}const week=SF.activities.filter(a=>a.date>=SF.weekStart),rated=week.filter(a=>a.rating),avg=rated.length?(rated.reduce((s,a)=>s+a.rating,0)/rated.length).toFixed(1):'–';let list=SF.activities.filter(a=>SF.kind=='all'||a.type==SF.kind);if(SF.range=='week')list=list.filter(a=>a.date>=SF.weekStart);else if(SF.range=='30'){const d=new Date(today()+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-29);list=list.filter(a=>a.date>=d.toISOString().slice(0,10))}const cards=list.slice(0,45);
+async function socialMembersRender(){
+ $('#app').innerHTML=`<main><div class="social-hero"><div><h1>Social</h1><p class="mu" style="margin-top:5px">Find everyone on FilmStack.</p></div></div>${socialSectionTabs('members')}<div id="sf-members" class="panel">Loading members…</div></main>`;
+ const box=$('#sf-members');
+ try{
+  let all=[];
+  for(let from=0;;from+=1000){
+   const x=await SB.from('fs_public').select('uid,username,name,films,shows,avatar:data->profile->>avatar').eq('pub',true).neq('uid',UID).order('username').range(from,from+999);
+   if(x.error)throw x.error;
+   all=all.concat(x.data||[]);
+   if((x.data||[]).length<1000)break;
+  }
+  const rows=all.map(x=>`<div class="sf-person" data-q="${esc((x.username+' '+(x.name||'')).toLowerCase())}"><a class="sf-user" href="#/u/${encodeURIComponent(x.username)}">${socialAvatar(x)}<div><b>${esc(x.name||x.username)}</b><small>@${esc(x.username)} · ${x.films||0} films · ${x.shows||0} shows</small></div></a>${SF.following.has(x.uid)?`<button class="btn" onclick="socialUnfollow('${socialArg(x.uid)}')">Following</button>`:`<button class="btn p" onclick="socialFollow('${socialArg(x.uid)}','${socialArg(x.username)}')">Follow</button>`}</div>`).join('');
+  box.innerHTML=`<h3>All members (${all.length})</h3><input type="search" placeholder="Search members…" aria-label="Search members" style="width:100%;margin:10px 0" oninput="const q=this.value.trim().toLowerCase();document.querySelectorAll('#sf-members .sf-person').forEach(r=>r.style.display=r.dataset.q.includes(q)?'':'none')">${rows||'<p class="mu">No other members yet.</p>'}`;
+ }catch(e){console.warn('members list',e);box.textContent='Couldn’t load members. Please try again.'}
+}
+function socialSectionTabs(which){return `<div class="mn-tabs" style="margin:8px 0 16px"><a class="btn ${which==='activity'?'p':''}" href="#/social">Activity feed</a><a class="btn ${which==='movie-night'?'p':''}" href="#/social?section=movie-night">Movie Night</a><a class="btn ${which==='members'?'p':''}" href="#/social?section=members">Members</a></div>`}function socialRender(){if(SF.section==='movie-night'){socialMovieNightRender();return}if(SF.section==='members'){socialMembersRender();return}const week=SF.activities.filter(a=>a.date>=SF.weekStart),rated=week.filter(a=>a.rating),avg=rated.length?(rated.reduce((s,a)=>s+a.rating,0)/rated.length).toFixed(1):'–';let list=SF.activities.filter(a=>SF.kind=='all'||a.type==SF.kind);if(SF.range=='week')list=list.filter(a=>a.date>=SF.weekStart);else if(SF.range=='30'){const d=new Date(today()+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-29);list=list.filter(a=>a.date>=d.toISOString().slice(0,10))}const cards=list.slice(0,45);
  const sugg=SF.suggestions.map(x=>`<div class="sf-person"><a class="sf-user" href="#/u/${encodeURIComponent(x.username)}">${socialAvatar({username:x.username,name:x.name})}<div><b>${esc(x.name||x.username)}</b><small>@${esc(x.username)} · ${x.films||0} films · ${x.shows||0} shows</small></div></a><div style="text-align:right">${x.match?`<small class="sf-match">${x.match}% taste match</small>`:''}<button class="btn" onclick="socialFollow('${socialArg(x.uid)}','${socialArg(x.username)}')">Follow</button></div></div>`).join('');
  const following=SF.friends.map(x=>`<div class="sf-person"><a class="sf-user" href="#/u/${encodeURIComponent(x.username)}">${socialAvatar({username:x.username,name:x.name})}<div><b>${esc(x.name||x.username)}</b><small>@${esc(x.username)}</small></div></a><button class="btn" onclick="socialUnfollow('${socialArg(x.uid)}')">Following</button></div>`).join('');
  $('#app').innerHTML=`<main><div class="social-hero"><div><h1>Social</h1><p class="mu" style="margin-top:5px">See what your film friends are watching, share ratings and talk about the things you love.</p></div></div>${socialSectionTabs('activity')}<div class="sf-stats"><div class="sf-stat"><b>${SF.friends.length}</b><span>People you follow</span></div><div class="sf-stat"><b>${week.length}</b><span>Watches this week</span></div><div class="sf-stat"><b>${new Set(week.map(a=>a.targetUid)).size}</b><span>Friends active this week</span></div><div class="sf-stat"><b>${avg}</b><span>Friends’ average rating</span></div></div><div class="sf-layout"><section><div class="sf-filters"><div class="tabs">${[['all','All'],['movie','Films'],['tv','TV shows']].map(([k,n])=>`<button class="${SF.kind==k?'on':''}" onclick="SF.kind='${k}';socialRender()">${n}</button>`).join('')}</div><select aria-label="Activity date range" onchange="SF.range=this.value;socialRender()"><option value="week" ${SF.range=='week'?'selected':''}>This week</option><option value="30" ${SF.range=='30'?'selected':''}>Last 30 days</option><option value="all" ${SF.range=='all'?'selected':''}>All activity</option></select></div><h2 style="margin-top:10px">Friends’ activity</h2>${cards.map(socialCard).join('')||`<div class="panel sf-empty"><h3>${SF.friends.length?'No watches in this filter yet':'Your Social feed is ready'}</h3><p class="mu" style="margin:0 auto 14px;max-width:48ch">${SF.friends.length?'Try a wider date range or switch between films and TV shows.':'Discover people through the accounts you follow and their followers. Public reviews are another way to find people with similar taste.'}</p><a class="btn p" href="#/social">Explore your network</a></div>`}${list.length>45?'<p class="mu" style="text-align:center;margin:12px">Showing the 45 most recent activities.</p>':''}</section><aside class="sf-side"><div class="panel"><div class="acts2" style="align-items:center;justify-content:space-between"><h3 style="margin:0">People to follow</h3></div>${sugg||'<p class="mu" style="margin-top:10px">No new people in your nearby network yet. Follow someone to unlock their followers and the people they follow. You can also discover writers through film reviews.</p>'}</div><div class="panel"><h3>Recent reviews</h3>${SF.reviews.map(r=>`<div class="sf-review"><b><a href="#/u/${encodeURIComponent(r.author.username)}">@${esc(r.author.username)}</a></b><small> reviewed <a href="#/${r.media_type}/${r.media_id}">${esc(r.media_title)}</a></small><small>${r.log_id?(r.watched_on?'Watch log · '+new Date(r.watched_on+'T12:00:00Z').toLocaleDateString():'Watch log'):'Earlier review · not linked to a log'}${r.watch_rating?' · ★ '+r.watch_rating+'/10':''}${r.watch_rewatch?' · Rewatch':''}</small><p>${r.spoiler?'Spoiler review · ':''}${esc(r.body.slice(0,150))}${r.body.length>150?'…':''}</p></div>`).join('')||'<p class="mu">No public reviews yet.</p>'}</div><div class="panel"><h3>Following (${SF.friends.length})</h3>${following||'<p class="mu">You have not followed anyone yet.</p>'}</div><div class="panel"><h3>This week</h3><p class="mu" style="font-size:13px">${week.length?`${week.length} watch${week.length==1?'':'es'} logged by ${new Set(week.map(a=>a.targetUid)).size} friend${new Set(week.map(a=>a.targetUid)).size==1?'':'s'} since Monday.`:'No friend activity yet this week.'}</p><p class="sf-note" style="margin-top:8px">Ratings and reactions appear beside each watch. Your own activity appears only when your profile is public and activity sharing is enabled in Settings.</p></div></aside></div></main>`}
@@ -2268,7 +2282,7 @@ $('#lr').innerHTML=`<p class="mu">${rows.length} title${rows.length==1?'':'s'}${
 /* notifications */
 const credKeys=async id=>{const d=await api('/person/'+id+'/combined_credits'),m=new Map;[...d.cast,...d.crew].forEach(c=>{if(c.media_type=='tv'&&c.genre_ids?.some(g=>g==10767||g==10763))return;if(c.media_type!='movie'&&c.media_type!='tv')return;const k=c.media_type+':'+c.id;if(!m.has(k))m.set(k,{type:c.media_type,id:c.id,title:c.title||c.name,year:(c.release_date||c.first_air_date||'').slice(0,4),date:c.release_date||c.first_air_date||'',poster:c.poster_path?IMG+'w185'+c.poster_path:''})});return m};
 const mkN=(kind,pid,s,v)=>({nid:newId(),ts:Date.now(),read:0,kind,pid,pn:s.name,type:v.type,mid:v.id,title:v.title,year:v.year,date:v.date,poster:v.poster});
-const bellUpd=()=>{const n=(D?.notifs||[]).filter(x=>!x.read).length+RECN,b=$('#bc');if(b){b.textContent=n>99?'99+':n;b.style.display=n?'grid':'none'}};
+const bellUpd=()=>{const n=(D?.notifs||[]).filter(x=>!x.read).length+RECN+(FOLN||0),b=$('#bc');if(b){b.textContent=n>99?'99+':n;b.style.display=n?'grid':'none'}};
 const folU=()=>{const b=$('#flb');if(b){const f=!!D.subs[PID];b.textContent=f?'🔔 Following':'🔔 Follow';b.style.color=f?'var(--ac)':'inherit'}};
 async function folP(){if(D.subs[PID]){delete D.subs[PID];save();folU();return toast('Unfollowed')}
   const b=$('#flb');b.textContent='Following…';
@@ -3089,6 +3103,7 @@ function ntPeople(actors){
 function ntFriends(){
   if(!UID)return'<p class="mu" style="margin-top:16px">Sign in to share recommendations.</p>';
   return'<button class="btn p" style="margin-top:16px" onclick="rcChoose()">+ Recommend something</button>'
+      +ntSec('Followers',NTFO.map(ntFol),'No followers yet.')
     +ntSec('For you',NTR.filter(r=>r.to_uid==UID).map(ntRec),NTE||'No recommendations yet.')
     +ntSec('Sent by you',NTR.filter(r=>r.from_uid==UID).map(ntRec),'Nothing sent yet.');
 }
@@ -3105,7 +3120,7 @@ function ntRecent(){
 }
 /* Inbox: everything that has arrived, newest first */
 function ntInbox(){
-  const all=[...D.notifs.map(n=>({ts:n.ts,html:ntRel(n)})),...NTR.filter(r=>r.to_uid==UID).map(r=>({ts:Date.parse(r.created_at),html:ntRec(r)}))].sort((a,b)=>b.ts-a.ts).slice(0,60);
+  const all=[...D.notifs.map(n=>({ts:n.ts,html:ntRel(n)})),...NTR.filter(r=>r.to_uid==UID).map(r=>({ts:Date.parse(r.created_at),html:ntRec(r)})),...NTFO.map(f=>({ts:Date.parse(f.created_at),html:ntFol(f)}))].sort((a,b)=>b.ts-a.ts).slice(0,60);
   return`<div class="acts2" style="margin-top:14px"><button class="btn" onclick="ntChk()">Check now</button><button class="btn" onclick="ntRead()">Mark all read</button><button class="btn" onclick="ntClear()">Clear releases</button></div>
   ${NTE?`<p class="mu">${NTE}</p>`:''}${all.map(x=>x.html).join('')||'<p class="mu" style="margin-top:14px">Nothing yet. Follow an actor or director and new projects will show up here.</p>'}
   <label style="display:flex;gap:8px;align-items:center;margin-top:16px"><input type="checkbox" style="width:auto" ${D.nt.alert?'checked':''} onchange="ntAlert(this.checked)"> Also show browser alerts</label>`;
@@ -3113,7 +3128,7 @@ function ntInbox(){
 
 function ntDraw(){
   const unread=f=>D.notifs.filter(n=>!n.read&&f(n)).length,
-  counts={inbox:unread(()=>true)+NTF.size,actors:unread(n=>n.pid&&D.subs[n.pid]&&ntIsActor(n.pid)),directors:unread(n=>n.pid&&D.subs[n.pid]&&!ntIsActor(n.pid)),friends:NTF.size,recent:unread(n=>n.kind=='out')},
+  counts={inbox:unread(()=>true)+NTF.size+FOLNEW.size,actors:unread(n=>n.pid&&D.subs[n.pid]&&ntIsActor(n.pid)),directors:unread(n=>n.pid&&D.subs[n.pid]&&!ntIsActor(n.pid)),friends:NTF.size+FOLNEW.size,recent:unread(n=>n.kind=='out')},
   tabs=[['inbox','Inbox'],['actors','Actors'],['directors','Directors'],['friends','Friends'],['recent','Recently released']],
   body={inbox:ntInbox,actors:()=>ntPeople(true),directors:()=>ntPeople(false),friends:ntFriends,recent:ntRecent}[NTT]();
   modal(`<div class="ntw"><h2 style="margin-top:0">Notifications</h2><div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px">${tabs.map(([k,n])=>`<button class="btn ${NTT==k?'p':''}" style="flex:none;padding:6px 12px" onclick="ntTab('${k}')">${n}${counts[k]?' ('+counts[k]+')':''}</button>`).join('')}</div>${body}<div class="acts"><button class="btn" onclick="modal()">Close</button></div></div>`);
@@ -3134,9 +3149,9 @@ async function ntLoadRecs(){
 
 /* clicking the bell opens the Inbox; refreshing while open keeps your tab */
 ntM=async function(){
-  if(!$('#md .ntw')){NTT='inbox';NTF=new Set();NTR=[]}
+  if(!$('#md .ntw')){NTT='inbox';NTF=new Set();NTR=[];FOLNEW=new Set();NTFO=[]}
   ntDraw();
-  await ntLoadRecs();
+  await Promise.all([ntLoadRecs(),ntLoadFollows()]);
   if($('#md .ntw'))ntDraw();
 };
 rcRemove=async function(id){
@@ -3144,5 +3159,31 @@ rcRemove=async function(id){
   NTF.delete(id);
   await ntM();rcCheck();
 };
+/* follower notifications */
+var NTFO=[],FOLN=0,FOLNEW=new Set();
+const folIsNew=f=>Date.parse(f.created_at)>(D.nt.fseen||0);
+const folQuery=()=>SB.from('fs_social').select('actor_uid,created_at').eq('target_uid',UID).eq('kind','follow').order('created_at',{ascending:false}).limit(60);
+function ntFol(f){
+  return`<div class="lg"><div><a href="#/u/${encodeURIComponent(f.username)}" onclick="modal()"><b>${esc(f.name||f.username)}</b></a> started following you<br><small>@${esc(f.username)} · ${new Date(f.created_at).toLocaleDateString()}${FOLNEW.has(f.actor_uid)?' · New':''}</small></div></div>`;
+}
+async function folCheck(){
+  if(!UID){FOLN=0;return}
+  if(!D||RO)return;
+  const r=await folQuery();
+  if(!r.error){FOLN=(r.data||[]).filter(folIsNew).length;bellUpd()}
+}
+async function ntLoadFollows(){
+  if(!UID||RO){NTFO=[];return}
+  const r=await folQuery();
+  if(r.error){console.warn('followers',r.error);return}
+  const ids=(r.data||[]).map(x=>x.actor_uid),who={};
+  if(ids.length){const p=await SB.from('fs_public').select('uid,username,name').in('uid',ids);(p.data||[]).forEach(x=>who[x.uid]=x)}
+  NTFO=(r.data||[]).filter(x=>who[x.actor_uid]).map(x=>({...x,...who[x.actor_uid]}));
+  const fresh=NTFO.filter(folIsNew);
+  fresh.forEach(f=>FOLNEW.add(f.actor_uid));
+  if(fresh.length){D.nt.fseen=Date.parse(fresh[0].created_at);save()}
+  FOLN=0;bellUpd();
+}
+setTimeout(folCheck,4000);setInterval(folCheck,120000);addEventListener('hashchange',folCheck);
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
