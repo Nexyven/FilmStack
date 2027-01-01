@@ -459,12 +459,12 @@ async function members(){const x=await SB.from('fs_public').select('username,nam
   $('#app').innerHTML=`<main><h1>Members</h1><p class="mu" style="margin-top:4px">Public FilmStack profiles. Use the search bar to find someone by username.</p><div class="mem" style="margin-top:18px">${x.data.map(memChip).join('')||'<p class="mu">No public profiles yet.</p>'}</div></main>`}
 /* most-watched pairings: actors billed together in the same title (top 10 billed), 2+ titles */
 let PRI={},CSY=0,CSN=0,CDN=0;
+let PRM={};
 function prs(L,size=2){
-  if(size==2)PRI={};
-  const m=new Map,names={},ids={};
+  if(size==2){PRI={};PRM={}}
+  const m=new Map,names={};
   L.forEach(l=>{
-    // every movie in the same collection shares one key
-    const group=l.type=='movie'&&l.cid?'col'+l.cid:l.type+l.id;
+    const title=l.type+':'+l.id,group=l.type=='movie'&&l.cid?'col'+l.cid:title;
     const seen=new Set,cast=(l.cast||[]).slice(0,10)
       .filter(x=>x.id&&!seen.has(x.id)&&seen.add(x.id))
       .sort((a,b)=>a.id-b.id);
@@ -472,7 +472,7 @@ function prs(L,size=2){
       if(chosen.length==size){
         const key=chosen.map(x=>x.id).join('-');
         names[key]=chosen.map(x=>x.n).join(' & ');
-        (m.get(key)||m.set(key,new Set).get(key)).add(group);
+        (m.get(key)||m.set(key,new Map).get(key)).set(title,group);
         return;
       }
       for(let i=start;i<cast.length;i++)pick(i+1,[...chosen,cast[i]]);
@@ -480,12 +480,34 @@ function prs(L,size=2){
     pick(0,[]);
   });
   const out=new Map;
-  m.forEach((groups,key)=>{
-    if(groups.size<2)return;
-    out.set(names[key],groups.size);
+  m.forEach((titles,key)=>{
+    PRM[key]=titles;
+    const n=npCount(titles);
+    if(n<2)return;
+    out.set(names[key],n);
     PRI[names[key]]=key;
   });
   return out;
+}
+const npCount=titles=>new Set([...titles].filter(([t])=>!D.noPair?.[t]).map(x=>x[1])).size;
+const npBtn=(k,text)=>RO?'':`<button class="btn" style="padding:2px 10px;font-size:12px" onclick="npToggle('${k}')">${text}</button>`;
+function npTag(a,i){
+  const k=i.type+':'+i.id;
+  if(!D.items[k]?.logs?.length)return'';
+  if(D.noPair?.[k])return`<small>Blacklisted</small> ${npBtn(k,'Count again')}`;
+  if(PRM[a]&&!PRM[a].has(k))return'<small>Not counted: Stats filter or not top 10 billed</small>';
+  return npBtn(k,'Don’t count this');
+}
+function npList(){
+  const keys=Object.keys(D.noPair||{});
+  return keys.length?`<p class="mu" style="margin-top:12px">Blacklisted:</p>${keys.map(k=>`<div class="lg"><div>${esc(D.items[k]?.title||k)}</div>${npBtn(k,'Undo')}</div>`).join('')}`:'';
+}
+function npToggle(k){
+  D.noPair??={};
+  if(D.noPair[k])delete D.noPair[k];else D.noPair[k]=1;
+  save();
+  const p=location.hash.split('/');
+  p[1]=='pair'?pair(p[2]):stats();
 }
 
 /* pairing page */
@@ -510,9 +532,9 @@ async function pair(a){
   const all=[...sh.values()].sort((a,b)=>b.date.localeCompare(a.date)),
   seen=all.filter(i=>D.items[i.type+':'+i.id]?.logs?.length),
   rest=all.filter(i=>!seen.includes(i)),
-  count=new Set(seen.map(i=>{const cid=D.items[i.type+':'+i.id].cid;return i.type=='movie'&&cid?'col'+cid:i.type+i.id})).size;
+  count=PRM[a]?npCount(PRM[a]):new Set(seen.filter(i=>!D.noPair?.[i.type+':'+i.id]).map(i=>{const cid=D.items[i.type+':'+i.id].cid;return i.type=='movie'&&cid?'col'+cid:i.type+i.id})).size;
   const cap=i=>i.ch?.some(Boolean)?`<small>${P.map((p,n)=>esc(p.n.split(' ')[0])+': '+esc(i.ch[n]||'–')).join(' · ')}</small>`:'',
-  fx=i=>`<div>${card(i)}${cap(i)}</div>`,
+  fx=i=>`<div>${card(i)}${cap(i)}<div>${npTag(a,i)}</div></div>`,
   pp=p=>`<a class="cm" style="flex:0 0 150px" href="#/person/${p.id}">${p.ph?`<img src="${esc(p.ph)}" style="width:140px;height:140px">`:'<div class="ph" style="width:140px;height:140px;border-radius:50%"></div>'}<div>${esc(p.n)}</div></a>`;
   $('#app').innerHTML=`<main><a class="mu" href="#/stats">← Back to stats</a><h1 style="margin:10px 0 4px">${P.map(p=>esc(p.n)).join(' &amp; ')}</h1><div class="cast" style="align-items:center;margin:16px 0;gap:18px">${P.map(pp).join('<span class="mu" style="font-size:28px">&amp;</span>')}</div><p><b>${count}</b> <span class="mu">seen together (a collection counts once)</span> · <b>${rest.length}</b> <span class="mu">more together</span></p><h2>Seen together</h2><div class="grid">${seen.map(fx).join('')||'<p class="mu">Nothing logged yet.</p>'}</div>${rest.length?`<h2>Also together (${rest.length})</h2><div class="grid">${rest.map(fx).join('')}</div>`:''}</main>`;
 }
@@ -2047,7 +2069,7 @@ $('#app').innerHTML=`<main><h1>Stats</h1><div style="margin-top:14px"><div class
 ${pn('Ratings',hist([...Array(20)].map((_,i)=>R.filter(l=>l.rating==(i+1)/2).length),[...Array(20)].map((_,i)=>i%2?(i+1)/2:'')))}
 ${pn(Y?'By month':'By year',Y?hist([...Array(12)].map((_,i)=>L.filter(l=>+l.date.slice(5,7)==i+1).length),[...'JFMAMJJASOND']):hist(yl.map(y=>ys.filter(v=>v==y).length),yl,yl.map(y=>LH({wy:y}))))}
 ${pn('By weekday',hist(wdc,['Mon','Tue','Wed','Thu','Fri','Sat','Sun']))}
-${pn('Top genres',rank(cnt(l=>l.genres),8,k=>LH({g:k})))}${pn('Top directors',rank(cnt(l=>l.dir),8,k=>LH({dr:k})))}${pn('Top studios',rank(cnt(l=>l.studios||[]),8,k=>LH({st:k})))}${pn('Top countries',rank(cnt(l=>l.countries||[]),8,k=>LH({co:k})))}${pn('Top languages',rank(cnt(l=>l.langs||[]),8,k=>LH({lg:k})))}${pn('Top actors',rank(cnt(l=>l.cast.slice(0,10).map(c=>c.n)),8,k=>AM.has(k)?'#/person/'+AM.get(k):LH({ac:k})))}${pn('Most-watched pairings','<p class="mu" style="margin:-4px 0 10px;font-size:13px">Actors who share a title most often in your diary (top-billed, 2+ titles)</p>'+rank(prs(L),8,k=>'#/pair/'+PRI[k],1))}${pn('Most-watched trios','<p class="mu" style="margin:-4px 0 10px;font-size:13px">Three actors who share 2+ titles (a collection counts once)</p>'+rank(prs(L,3),8,k=>'#/pair/'+PRI[k],1))}
+${pn('Top genres',rank(cnt(l=>l.genres),8,k=>LH({g:k})))}${pn('Top directors',rank(cnt(l=>l.dir),8,k=>LH({dr:k})))}${pn('Top studios',rank(cnt(l=>l.studios||[]),8,k=>LH({st:k})))}${pn('Top countries',rank(cnt(l=>l.countries||[]),8,k=>LH({co:k})))}${pn('Top languages',rank(cnt(l=>l.langs||[]),8,k=>LH({lg:k})))}${pn('Top actors',rank(cnt(l=>l.cast.slice(0,10).map(c=>c.n)),8,k=>AM.has(k)?'#/person/'+AM.get(k):LH({ac:k})))}${pn('Most-watched pairings','<p class="mu" style="margin:-4px 0 10px;font-size:13px">Actors who share a title most often in your diary (top-billed, 2+ titles)</p>'+rank(prs(L),8,k=>'#/pair/'+PRI[k],1))}${pn('Most-watched trios','<p class="mu" style="margin:-4px 0 10px;font-size:13px">Three actors who share 2+ titles (a collection counts once)</p>'+rank(prs(L,3),8,k=>'#/pair/'+PRI[k],1)+npList())}
 ${pn('By decade released',rank(cnt(l=>[l.year&&Math.floor(l.year/10)*10+'s']),8,k=>LH({dc:parseInt(k)})))}${pn('Content ratings',rank(cnt(l=>[l.cert]),8,k=>LH({ce:k})))}${pn('Busiest weeks',rank(cnt(l=>l.date?[l.date.slice(0,4)+' · Week '+wk(l.date)]:[]),10))}
 ${pn(rkh('Highest rated','hi'),mini(top))}${pn(rkh('Lowest rated','lo'),mini(low))}</div>`}</main>`}
 /* people & profile */
