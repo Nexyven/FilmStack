@@ -3186,4 +3186,140 @@ async function ntLoadFollows(){
 }
 setTimeout(folCheck,4000);setInterval(folCheck,120000);addEventListener('hashchange',folCheck);
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* ===== WRAPPED STORY MODE ===== */
+(()=>{
+document.head.insertAdjacentHTML('beforeend',`<style>
+#wst{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 18px calc(14px + env(safe-area-inset-bottom));color:#fff;background:radial-gradient(circle at 20% 10%,hsl(var(--h) 75% 38%),hsl(calc(var(--h) + 60) 60% 10%) 75%);cursor:pointer;user-select:none;transition:background .4s}
+.wsp{display:flex;gap:3px;width:100%;max-width:520px}.wsp i{flex:1;height:4px;border-radius:9px;background:#fff3}.wsp i.on{background:#fff}
+.wsx{align-self:flex-end;background:none;border:0;color:#fff;font-size:22px;padding:8px;cursor:pointer}
+.wsc{flex:1;width:100%;max-width:520px;overflow:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;animation:wsin .5s both}
+.wsc>:first-child{margin-top:auto}.wsc>:last-child{margin-bottom:auto}.wsc>*{flex-shrink:0}
+.wsc h2{font-size:30px;line-height:1.15;margin:0}.wsc small{color:#fffc;font-weight:700}
+.wsc img{width:min(190px,50vw);border-radius:14px;box-shadow:0 20px 50px #0008}
+.wsb{font-size:clamp(44px,12vw,80px);font-weight:800;line-height:1.05;letter-spacing:-2px}
+.wsr{font-size:21px;font-weight:600;opacity:0;transform:translateY(20px);transition:.5s}.wsr.on{opacity:1;transform:none}
+.wsc button{width:100%;display:flex;gap:12px;align-items:center;justify-content:center;padding:13px;border-radius:14px;border:2px solid #fff5;background:#fff2;color:#fff;font-weight:700;cursor:pointer}
+.wsc button img{width:36px;border-radius:5px;box-shadow:none}.wsc input{width:100%;accent-color:#ffd75e}
+.wsh{font-size:12px;color:#fff9;margin-top:8px}@keyframes wsin{from{opacity:0;transform:scale(.9)}}
+</style>`);
+
+let S=[],i=0,el=null;
+const r=t=>`<div class="wsr">${t}</div>`,
+big=t=>`<div class="wsb">${t}</div>`,
+pic=f=>f&&f.poster?`<img src="${esc(wImg(f.poster,'w342'))}" alt="">`:'';
+
+function build(){
+  const F=wFilms(),W=F.watches,fl=F.films,top=wTop(F).list,
+  mins=wS(W,w=>w.mins||0),hrs=mins/60,
+  rated=W.filter(w=>w.rating!=null),avg=rated.length?wS(rated,w=>w.rating)/rated.length:0,
+  re=W.filter(w=>w.re).length,
+  qs=wQbuild(F,W,hrs),get=s=>qs.find(q=>q.t.includes(s)),
+  rank=key=>wGrp(fl,key).sort((a,b)=>b.n-a.n),
+  genres=rank(f=>f.g),dir=rank(f=>f.dr)[0],
+  long=fl.filter(f=>f.mins>0).sort((a,b)=>b.mins-a.mins)[0],
+  s=[],add=h=>s.push({h}),
+  ask=(q,extra='')=>{if(q){const c={...q};delete c.g;delete c.v;s.push({q:c},{a:c,extra})}};
+
+  add(`<small>${WY} WRAPPED</small>${big('Your year in movies')}${r('You watched. You rated.')}${r('But how well do you remember it?')}`);
+  ask(get('hours'),r(`That’s ${(hrs/12).toFixed(1)} twelve-hour marathons.`));
+  ask(get('different films'),r(re?`Plus ${re} rewatch${re==1?'':'es'}. Comfort is key.`:'No rewatches. Always something new.'));
+  ask(get('genre'),genres[1]?r(`Runner-up: ${esc(genres[1].k)}`):'');
+  ask(get('actor'),r('At this point, you’re basically friends.'));
+  if(dir)add(`<small>YOUR GO-TO DIRECTOR</small><h2>One name kept calling you back…</h2>${r(big(esc(dir.k)))}${r(`${dir.n} film${dir.n>1?'s':''} this year`)}`);
+  ask(get('month'));
+  if(long)add(`<h2>Your biggest commitment</h2>${r(pic(long))}${r(esc(long.title))}${r(wH(long.mins)+'. No regrets?')}`);
+  if(rated.length)add(`<h2>So, how harsh a critic were you?</h2>${r('Your average rating was…')}${r(big('★ '+avg.toFixed(2)))}${r(avg>=7.5?'Generous. You love the movies.':avg>=6?'Fair but firm.':'Tough crowd.')}`);
+  if(top.length){
+    add(`<h2>Now, the main event</h2>${r('Your top films of the year')}${r('Counting down…')}`);
+    top.slice(1,5).map((f,n)=>[f,n+2]).reverse().forEach(([f,n])=>
+      add(`${big('#'+n)}${r(pic(f))}${r(esc(f.title))}${r('★ '+f.best)}`));
+    const q=get('highest');
+    if(q)ask({...q,t:'Before we show you… what’s your #1?'},r(pic(top[0])));
+    else add(`${big('#1')}${r(pic(top[0]))}${r(esc(top[0].title))}`);
+  }
+  s.push({end:1,h:`<small>MY ${WY} IN MOVIES</small>${pic(top[0])}${big(Math.round(hrs)+'h')}<h2>${fl.length} films${genres[0]?' · '+esc(genres[0].k):''}</h2>${top[0]?`<div>#1: ${esc(top[0].title)}</div>`:''}<button data-x>See all my stats</button><button data-again>Replay</button>`});
+  return s;
+}
+
+function draw(back){
+  const x=S[i],q=x.q,a=x.a;
+  let h=x.h;
+  if(q){
+    const v=q.g??Math.round(q.max/2);
+    h=`<small>TAKE A GUESS</small><h2>${esc(q.t)}</h2>`+(q.k=='sl'
+      ?`${big(v+'h')}<input type="range" min="0" max="${q.max}" value="${v}"><button data-lock>Lock it in</button>`
+      :q.o.map((o,j)=>`<button data-j="${j}">${o.i?`<img src="${esc(o.i)}" alt="">`:''}${esc(o.l)}</button>`).join(''));
+  }
+  if(a)h=`<h2>${a.ok?'Nailed it! 🎉':'Not quite…'}</h2>${r('The answer is…')}${r(big(a.k=='sl'?a.ans+'h':esc(a.o[a.a].l)))}${r(a.rv(a.g))}${x.extra}`;
+  el.style.setProperty('--h',(260+i*47)%360);
+  el.innerHTML=`<div class="wsp">${S.map((_,n)=>`<i class="${n<=i?'on':''}"></i>`).join('')}</div><button class="wsx" data-x aria-label="Close">✕</button><div class="wsc">${h}</div><div class="wsh">${q&&q.g==null?'Pick your answer':x.end?'':'Tap to continue · tap left to go back'}</div>`;
+  if(back)el.querySelectorAll('.wsr').forEach(e=>e.classList.add('on'));
+  const sl=el.querySelector('input');
+  if(sl)sl.oninput=()=>el.querySelector('.wsb').textContent=sl.value+'h';
+}
+
+function go(n,back){if(n<0||n>=S.length)return;i=n;draw(back)}
+
+function next(){
+  const hidden=el.querySelector('.wsr:not(.on)');
+  if(hidden){
+    hidden.classList.add('on');
+    if(S[i].a?.ok&&hidden.querySelector('.wsb'))wConf(innerWidth/2,innerHeight/2,60);
+    return;
+  }
+  if(S[i].q&&S[i].q.g==null)return;
+  go(i+1);
+}
+
+function tap(e){
+  const b=e.target.closest('button'),q=S[i].q;
+  if(b){
+    if('x'in b.dataset)return stop();
+    if('again'in b.dataset)return start();
+    if(q){
+      if('lock'in b.dataset){q.g=+el.querySelector('input').value;q.ok=Math.abs(q.g-q.ans)<=Math.max(q.ans*.15,3)}
+      else{q.g=+b.dataset.j;q.ok=q.g==q.a}
+      go(i+1);
+    }
+    return;
+  }
+  if(e.target.tagName=='INPUT')return;
+  e.clientX<innerWidth*.3?go(i-1,true):next();
+}
+
+function keys(e){
+  if(e.key=='ArrowRight')next();
+  if(e.key=='ArrowLeft')go(i-1,true);
+  if(e.key=='Escape')stop();
+}
+
+function stop(){
+  el?.remove();el=null;
+  document.body.style.overflow='';
+  removeEventListener('keydown',keys);
+}
+
+function start(){
+  stop();S=build();i=0;
+  el=document.createElement('div');el.id='wst';el.className='wnp';el.onclick=tap;
+  document.body.append(el);
+  document.body.style.overflow='hidden';
+  addEventListener('keydown',keys);
+  draw();
+}
+
+addEventListener('hashchange',stop);
+const before=wReveal;
+wReveal=function(){
+  const mode=WPV?'p':'r',old=document.querySelector('.wcov'),fresh=!old||old.dataset.m!=mode;
+  before.apply(this,arguments);
+  const cov=document.querySelector('.wcov');
+  if(!cov)return;
+  cov.dataset.m=mode;
+  document.querySelector('.wqs')?.remove();
+  document.querySelector('.wbar')?.insertAdjacentHTML('beforeend','<button class="wb wp1" id="wsgo">▶ Play story</button>');
+  document.getElementById('wsgo').onclick=start;
+  if(fresh)start();
+};
+})();
 </script></body></html>
