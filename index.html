@@ -3207,7 +3207,28 @@ let S=[],i=0,el=null;
 const r=t=>`<div class="wsr">${t}</div>`,
 big=t=>`<div class="wsb">${t}</div>`,
 pic=f=>f&&f.poster?`<img src="${esc(wImg(f.poster,'w342'))}" alt="">`:'';
-
+function showSlides(add){
+  const inY=d=>String(d||'').startsWith(String(WY));
+  const list=WPV
+    ?[{title:'Sample Show',eps:20,mins:1100},{title:'Another Show',eps:8,mins:360}]
+    :Object.values(D.items).filter(it=>it.type=='tv').map(it=>{
+      let eps=Object.values(it.ep||{}).filter(inY).length
+        +(it.erw||[]).filter(l=>inY(l.date)).length;
+      (it.swl||[]).filter(l=>inY(l.date)).forEach(l=>eps+=+(it.sl||[]).find(x=>x.n==l.n)?.c||0);
+      let mins=eps*(+it.rt||0);
+      if(!Object.keys(it.ep||{}).length)(it.logs||[]).filter(l=>inY(l.date)).forEach(l=>{
+        const c=+it.eps||1;
+        eps+=c;
+        mins+=+l.min||c*(+it.rt||0);
+      });
+      const p=it.poster;
+      return{title:it.title,poster:p&&p[0]=='/'?IMG+'w342'+p:p,eps,mins};
+    }).filter(x=>x.eps).sort((a,b)=>b.eps-a.eps);
+  if(!list.length)return;
+  const eps=wS(list,x=>x.eps),hrs=Math.round(wS(list,x=>x.mins)/60),top=list[0];
+  add(`<small>INTERMISSION</small><h2>You watched some TV too</h2>${r(big(eps))}${r(`episode${eps==1?'':'s'} across ${list.length} show${list.length==1?'':'s'}${hrs?`, about ${hrs}h`:''}`)}`);
+  add(`<h2>The show that had you hooked</h2>${r(pic(top))}${r(esc(top.title))}${r(`${top.eps} episode${top.eps==1?'':'s'}`)}`);
+}
 function build(){
   const F=wFilms(),W=F.watches,fl=F.films,top=wTop(F).list,
   mins=wS(W,w=>w.mins||0),hrs=mins/60,
@@ -3237,6 +3258,7 @@ function build(){
     if(q)ask({...q,t:'Before we show you… what’s your #1?'},r(pic(top[0])));
     else add(`${big('#1')}${r(pic(top[0]))}${r(esc(top[0].title))}`);
   }
+    showSlides(add);
   s.push({end:1,h:`<small>MY ${WY} IN MOVIES</small>${pic(top[0])}${big(Math.round(hrs)+'h')}<h2>${fl.length} films${genres[0]?' · '+esc(genres[0].k):''}</h2>${top[0]?`<div>#1: ${esc(top[0].title)}</div>`:''}<button data-x>See all my stats</button><button data-again>Replay</button>`});
   return s;
 }
