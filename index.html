@@ -408,9 +408,9 @@ async function api(p,q=''){const K=D.key||TMDB_KEY;if(!K)throw Error(UID?'Add yo
 /* auth */
 /* auth, guests & public profiles */
 const UNRE=/^[a-z0-9_]{2,20}$/,GATE=['diary','library','favs','stats','wrapped','watchlist','lists','list','settings','profile','social','movie-night','achievements','calendar'],
-GATEN={diary:'diary',library:'library',favs:'favorites',stats:'stats',calendar:'calendar',wrapped:'wrapped',watchlist:'watchlist',lists:'lists',list:'lists',settings:'settings',profile:'profile',social:'social feed','movie-night':'Movie Night Picker'},
+GATEN={diary:'diary',library:'library',favs:'favorites',stats:'stats',calendar:'calendar',wrapped:'wrapped',watchlist:'watchlist',lists:'lists',list:'lists',settings:'settings',profile:'profile',achievements:'achievements',social:'social feed','movie-night':'Movie Night Picker'},
 cleanName=s=>{const v=String(s||'').toLowerCase().replace(/[^a-z0-9_]+/g,'_').replace(/^_+|_+$/g,'').slice(0,20);return v.length>=2?v:(v+'user').slice(0,20)},
-isAdm=()=>U==='admin',NAVH=g=>g?'<a href="#/social">Social</a>':'<a href="#/diary">Diary</a><a href="#/library">Library</a><a href="#/favs">Favorites</a><a href="#/stats">Stats</a><a href="#/calendar">Calendar</a><a href="#/achievements">Achievements</a><a href="#/wrapped">Wrapped</a><a href="#/watchlist">Watchlist</a><a href="#/lists">Lists</a><a href="#/social">Social</a>'+(isAdm()?'<a href="#/members">Members</a>':''),
+isAdm=()=>U==='admin',NAVH=g=>'<a href="#/diary">Diary</a><a href="#/library">Library</a><a href="#/favs">Favorites</a><a href="#/stats">Stats</a><a href="#/calendar">Calendar</a><a href="#/achievements">Achievements</a><a href="#/wrapped">Wrapped</a><a href="#/watchlist">Watchlist</a><a href="#/lists">Lists</a><a href="#/social">Social</a>'+(isAdm()?'<a href="#/members">Members</a>':''),
 GB=/\b(logM|favTitle|favLog|delLog|wl|tlM|tl|folP|favP|imgM|phM|topM|setTop|menu|tmenu|rtM|saveRt|rtAll|ntM|profM|avM|bnM|colM|colBM|listM|saveL|rmL|resCol|setImg|upl|csvPick|imp|delAcc)\(/,
 profUrl=u=>location.href.split('#')[0]+'#/u/'+encodeURIComponent(u);
 /* guests can look around, but anything that edits asks them to sign in */
@@ -459,9 +459,34 @@ async function members(){const x=await SB.from('fs_public').select('username,nam
   $('#app').innerHTML=`<main><h1>Members</h1><p class="mu" style="margin-top:4px">Public FilmStack profiles. Use the search bar to find someone by username.</p><div class="mem" style="margin-top:18px">${x.data.map(memChip).join('')||'<p class="mu">No public profiles yet.</p>'}</div></main>`}
 /* most-watched pairings: actors billed together in the same title (top 10 billed), 2+ titles */
 let PRI={},CSY=0,CSN=0,CDN=0;
-function prs(L){PRI={};const seen=new Set,m=new Map,nm={};L.forEach(l=>{const k=l.type+l.id;if(seen.has(k))return;seen.add(k);const ids=new Set,c=[];(l.cast||[]).slice(0,10).forEach(x=>{if(x.id&&!ids.has(x.id)){ids.add(x.id);c.push(x)}});
-  for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++){const[a,b]=c[i].id<c[j].id?[c[i],c[j]]:[c[j],c[i]],kk=a.id+'-'+b.id;nm[kk]=a.n+' & '+b.n;m.set(kk,(m.get(kk)||0)+1)}});
-  const o=new Map;m.forEach((v,k)=>{if(v>=2){o.set(nm[k],v);PRI[nm[k]]=k}});return o}
+function prs(L,size=2){
+  if(size==2)PRI={};
+  const m=new Map,names={},ids={};
+  L.forEach(l=>{
+    // every movie in the same collection shares one key
+    const group=l.type=='movie'&&l.cid?'col'+l.cid:l.type+l.id;
+    const seen=new Set,cast=(l.cast||[]).slice(0,10)
+      .filter(x=>x.id&&!seen.has(x.id)&&seen.add(x.id))
+      .sort((a,b)=>a.id-b.id);
+    const pick=(start,chosen)=>{
+      if(chosen.length==size){
+        const key=chosen.map(x=>x.id).join('-');
+        names[key]=chosen.map(x=>x.n).join(' & ');
+        (m.get(key)||m.set(key,new Set).get(key)).add(group);
+        return;
+      }
+      for(let i=start;i<cast.length;i++)pick(i+1,[...chosen,cast[i]]);
+    };
+    pick(0,[]);
+  });
+  const out=new Map;
+  m.forEach((groups,key)=>{
+    if(groups.size<2)return;
+    out.set(names[key],groups.size);
+    if(size==2)PRI[names[key]]=key;
+  });
+  return out;
+}
 
 /* pairing page */
 async function pair(a){const[x,y]=String(a).split('-').map(Number);if(!x||!y)throw Error('Pairing not found');
@@ -2008,7 +2033,7 @@ $('#app').innerHTML=`<main><h1>Stats</h1><div style="margin-top:14px"><div class
 ${pn('Ratings',hist([...Array(20)].map((_,i)=>R.filter(l=>l.rating==(i+1)/2).length),[...Array(20)].map((_,i)=>i%2?(i+1)/2:'')))}
 ${pn(Y?'By month':'By year',Y?hist([...Array(12)].map((_,i)=>L.filter(l=>+l.date.slice(5,7)==i+1).length),[...'JFMAMJJASOND']):hist(yl.map(y=>ys.filter(v=>v==y).length),yl,yl.map(y=>LH({wy:y}))))}
 ${pn('By weekday',hist(wdc,['Mon','Tue','Wed','Thu','Fri','Sat','Sun']))}
-${pn('Top genres',rank(cnt(l=>l.genres),8,k=>LH({g:k})))}${pn('Top directors',rank(cnt(l=>l.dir),8,k=>LH({dr:k})))}${pn('Top studios',rank(cnt(l=>l.studios||[]),8,k=>LH({st:k})))}${pn('Top countries',rank(cnt(l=>l.countries||[]),8,k=>LH({co:k})))}${pn('Top languages',rank(cnt(l=>l.langs||[]),8,k=>LH({lg:k})))}${pn('Top actors',rank(cnt(l=>l.cast.slice(0,10).map(c=>c.n)),8,k=>AM.has(k)?'#/person/'+AM.get(k):LH({ac:k})))}${pn('Most-watched pairings','<p class="mu" style="margin:-4px 0 10px;font-size:13px">Actors who share a title most often in your diary (top-billed, 2+ titles)</p>'+rank(prs(L),8,k=>'#/pair/'+PRI[k],1))}
+${pn('Top genres',rank(cnt(l=>l.genres),8,k=>LH({g:k})))}${pn('Top directors',rank(cnt(l=>l.dir),8,k=>LH({dr:k})))}${pn('Top studios',rank(cnt(l=>l.studios||[]),8,k=>LH({st:k})))}${pn('Top countries',rank(cnt(l=>l.countries||[]),8,k=>LH({co:k})))}${pn('Top languages',rank(cnt(l=>l.langs||[]),8,k=>LH({lg:k})))}${pn('Top actors',rank(cnt(l=>l.cast.slice(0,10).map(c=>c.n)),8,k=>AM.has(k)?'#/person/'+AM.get(k):LH({ac:k})))}${pn('Most-watched pairings','<p class="mu" style="margin:-4px 0 10px;font-size:13px">Actors who share a title most often in your diary (top-billed, 2+ titles)</p>'+rank(prs(L),8,k=>'#/pair/'+PRI[k],1))}${pn('Most-watched trios','<p class="mu" style="margin:-4px 0 10px;font-size:13px">Three actors who share 2+ titles (a collection counts once)</p>'+rank(prs(L,3),8,null,1))}
 ${pn('By decade released',rank(cnt(l=>[l.year&&Math.floor(l.year/10)*10+'s']),8,k=>LH({dc:parseInt(k)})))}${pn('Content ratings',rank(cnt(l=>[l.cert]),8,k=>LH({ce:k})))}${pn('Busiest weeks',rank(cnt(l=>l.date?[l.date.slice(0,4)+' · Week '+wk(l.date)]:[]),10))}
 ${pn(rkh('Highest rated','hi'),mini(top))}${pn(rkh('Lowest rated','lo'),mini(low))}</div>`}</main>`}
 /* people & profile */
@@ -2180,14 +2205,13 @@ if(F.g&&!(it.genres||[]).includes(F.g))continue;if(F.co&&!(it.countries||[]).inc
 if(!has((it.cast||[]).map(c=>c.n),F.act)||!has(it.dir,F.dir)||!has(it.studios,F.stu))continue;
 if(q&&![it.title,...(it.dir||[]),...(it.cast||[]).map(c=>c.n)].some(s=>lc(s).includes(q)))continue;
 const rt=+it.rt||0;if((F.rt0&&rt<+F.rt0)||(F.rt1&&(!rt||rt>+F.rt1)))continue;
-const ls=it.logs.map(l=>({...l,date:l.date||''})).filter(l=>{const d=l.date,r=+l.rating||0;
+const ls=it.logs.map(l=>({...l,date:l.date||''})).filter(l=>{const d=l.date,r=+latestR(it)||0;
 if(F.ly=='unk'){if(d)return false}else if(F.ly&&d.slice(0,4)!=F.ly)return false;
 if((F.ld0||F.ld1)&&!d)return false;if(F.ld0&&d<F.ld0)return false;if(F.ld1&&d>F.ld1)return false;
 if(F.ru=='r'&&!r)return false;if(F.ru=='u'&&r)return false;if(F.r0&&r<+F.r0)return false;if(F.r1&&(!r||r>+F.r1))return false;
 if(F.fv&&!l.fav)return false;if(F.rw=='only'&&!l.rw)return false;if(F.rw=='no'&&l.rw)return false;return true}).sort(cmpLog);
 if(!ls.length)continue;
-if(F.tab=='diary')ls.forEach(l=>rows.push({it,k,l,r:+l.rating||0}));else rows.push({it,k,l:ls[0],r:+(ls.find(l=>l.rating)||{}).rating||0})}
-const S={recent:(a,b)=>b.l.date.localeCompare(a.l.date),oldest:(a,b)=>(a.l.date||'9').localeCompare(b.l.date||'9'),az:(a,b)=>a.it.title.localeCompare(b.it.title),ynew:(a,b)=>String(b.it.year||'').localeCompare(String(a.it.year||'')),yold:(a,b)=>String(a.it.year||'9').localeCompare(String(b.it.year||'9')),hi:(a,b)=>b.r-a.r,lo:(a,b)=>(a.r||99)-(b.r||99)};
+if(F.tab=='diary')ls.forEach(l=>rows.push({it,k,l,r:+latestR(it)||0}));else rows.push({it,k,l:ls[0],r:+latestR(it)||0})}const S={recent:(a,b)=>b.l.date.localeCompare(a.l.date),oldest:(a,b)=>(a.l.date||'9').localeCompare(b.l.date||'9'),az:(a,b)=>a.it.title.localeCompare(b.it.title),ynew:(a,b)=>String(b.it.year||'').localeCompare(String(a.it.year||'')),yold:(a,b)=>String(a.it.year||'9').localeCompare(String(b.it.year||'9')),hi:(a,b)=>b.r-a.r,lo:(a,b)=>(a.r||99)-(b.r||99)};
 return rows.sort(S[F.so]||S.recent)}
 function afR(){const e=$('#afr');if(!e)return;const F=AF,PS=60;F.rows=afM();const pg=F.rows.slice(F.pg*PS,F.pg*PS+PS);
 e.innerHTML=`<div class="acts2" id="afbar" style="align-items:center;margin:12px 0"></div><div class="ig afg">${pg.map((r,j)=>`<div class="lc aft ${F.sel.has(r.k)?'on':''}" data-k="${r.k}" onclick="afT(${F.pg*PS+j},this)">${r.it.poster?`<img loading="lazy" src="${esc(r.it.poster.replace('w500','w185'))}">`:'<div class="ph"></div>'}<span class="afk">✓</span><div class="ct">${esc(r.it.title)}</div><small>${r.it.year||''}${r.r?' · ★ '+r.r:''}${r.l.date?' · '+r.l.date:''}</small></div>`).join('')||'<p class="mu">Nothing matches those filters.</p>'}</div>${pager(F.rows.length,F.pg,PS,'afp')}`;afB()}
