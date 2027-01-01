@@ -483,25 +483,39 @@ function prs(L,size=2){
   m.forEach((groups,key)=>{
     if(groups.size<2)return;
     out.set(names[key],groups.size);
-    if(size==2)PRI[names[key]]=key;
+    PRI[names[key]]=key;
   });
   return out;
 }
 
 /* pairing page */
-async function pair(a){const[x,y]=String(a).split('-').map(Number);if(!x||!y)throw Error('Pairing not found');
-const get=async id=>{try{return await api('/person/'+id,'append_to_response=combined_credits')}catch(e){return null}},[A,B]=await Promise.all([get(x),get(y)]);
-const inD=id=>{for(const it of Object.values(D.items)){const c=(it.cast||[]).find(c=>c.id==id);if(c)return c}return{}},
-P=[[x,A],[y,B]].map(([id,d])=>{const c=inD(id);return{id,n:d?.name||c.n||'Unknown',ph:pf(id,d?.profile_path||c.p,'h632')}}),
-tk=c=>!(c.media_type=='tv'&&c.genre_ids?.some(g=>g==10767||g==10763)),
-cm=d=>new Map((d?.combined_credits?.cast||[]).filter(tk).map(c=>[c.media_type+':'+c.id,c])),ra=cm(A),rb=cm(B),sh=new Map;
-ra.forEach((c,k)=>{const o=rb.get(k);if(o)sh.set(k,{...norm(c),date:c.release_date||c.first_air_date||'',ch:[c.character,o.character]})});
-Object.values(D.items).forEach(it=>{const c=it.cast||[],p=c.find(q=>q.id==x),q=c.find(q=>q.id==y);if(p&&q){const k=it.type+':'+it.id;if(!sh.has(k))sh.set(k,{id:it.id,type:it.type,title:it.title,year:it.year,poster:it.poster,date:it.date||'',ch:[p.ch,q.ch]})}});
-const all=[...sh.values()].sort((a,b)=>b.date.localeCompare(a.date)),seen=all.filter(i=>D.items[i.type+':'+i.id]?.logs?.length),rest=all.filter(i=>!seen.includes(i)),
-cap=i=>{const[c1,c2]=i.ch||[];return c1||c2?`<small>${esc(P[0].n.split(' ')[0])}: ${esc(c1||'–')} · ${esc(P[1].n.split(' ')[0])}: ${esc(c2||'–')}</small>`:''},
-fx=i=>`<div>${card(i)}${cap(i)}</div>`,
-pp=p=>`<a class="cm" style="flex:0 0 150px" href="#/person/${p.id}">${p.ph?`<img src="${esc(p.ph)}" style="width:140px;height:140px">`:'<div class="ph" style="width:140px;height:140px;border-radius:50%"></div>'}<div>${esc(p.n)}</div></a>`;
-$('#app').innerHTML=`<main><a class="mu" href="#/stats">← Back to stats</a><h1 style="margin:10px 0 4px">${esc(P[0].n)} &amp; ${esc(P[1].n)}</h1><div class="cast" style="align-items:center;margin:16px 0;gap:18px">${pp(P[0])}<span class="mu" style="font-size:28px">&amp;</span>${pp(P[1])}</div><p><b>${seen.length}</b> <span class="mu">seen together</span> · <b>${rest.length}</b> <span class="mu">more together</span></p><h2>Seen together (${seen.length})</h2><div class="grid">${seen.map(fx).join('')||'<p class="mu">Nothing logged yet.</p>'}</div>${rest.length?`<h2>Also in a film together (${rest.length})</h2><div class="grid">${rest.map(fx).join('')}</div>`:''}</main>`}
+async function pair(a){
+  const ids=String(a).split('-').map(Number);
+  if(ids.length<2||ids.some(x=>!x))throw Error('Pairing not found');
+  const get=async id=>{try{return await api('/person/'+id,'append_to_response=combined_credits')}catch(e){return null}},
+  data=await Promise.all(ids.map(get));
+  const inD=id=>{for(const it of Object.values(D.items)){const c=(it.cast||[]).find(c=>c.id==id);if(c)return c}return{}};
+  const P=ids.map((id,n)=>{const c=inD(id),d=data[n];return{id,n:d?.name||c.n||'Unknown',ph:pf(id,d?.profile_path||c.p,'h632')}});
+  const ok=c=>!(c.media_type=='tv'&&c.genre_ids?.some(g=>g==10767||g==10763)),
+  maps=data.map(d=>new Map((d?.combined_credits?.cast||[]).filter(ok).map(c=>[c.media_type+':'+c.id,c]))),
+  sh=new Map;
+  maps[0].forEach((c,k)=>{
+    const all=maps.map(m=>m.get(k));
+    if(all.every(Boolean))sh.set(k,{...norm(c),date:c.release_date||c.first_air_date||'',ch:all.map(x=>x.character)});
+  });
+  Object.values(D.items).forEach(it=>{
+    const found=ids.map(id=>(it.cast||[]).find(c=>c.id==id)),k=it.type+':'+it.id;
+    if(found.every(Boolean)&&!sh.has(k))sh.set(k,{id:it.id,type:it.type,title:it.title,year:it.year,poster:it.poster,date:it.date||'',ch:found.map(c=>c.ch)});
+  });
+  const all=[...sh.values()].sort((a,b)=>b.date.localeCompare(a.date)),
+  seen=all.filter(i=>D.items[i.type+':'+i.id]?.logs?.length),
+  rest=all.filter(i=>!seen.includes(i)),
+  count=new Set(seen.map(i=>{const cid=D.items[i.type+':'+i.id].cid;return i.type=='movie'&&cid?'col'+cid:i.type+i.id})).size;
+  const cap=i=>i.ch?.some(Boolean)?`<small>${P.map((p,n)=>esc(p.n.split(' ')[0])+': '+esc(i.ch[n]||'–')).join(' · ')}</small>`:'',
+  fx=i=>`<div>${card(i)}${cap(i)}</div>`,
+  pp=p=>`<a class="cm" style="flex:0 0 150px" href="#/person/${p.id}">${p.ph?`<img src="${esc(p.ph)}" style="width:140px;height:140px">`:'<div class="ph" style="width:140px;height:140px;border-radius:50%"></div>'}<div>${esc(p.n)}</div></a>`;
+  $('#app').innerHTML=`<main><a class="mu" href="#/stats">← Back to stats</a><h1 style="margin:10px 0 4px">${P.map(p=>esc(p.n)).join(' &amp; ')}</h1><div class="cast" style="align-items:center;margin:16px 0;gap:18px">${P.map(pp).join('<span class="mu" style="font-size:28px">&amp;</span>')}</div><p><b>${count}</b> <span class="mu">seen together (a collection counts once)</span> · <b>${rest.length}</b> <span class="mu">more together</span></p><h2>Seen together</h2><div class="grid">${seen.map(fx).join('')||'<p class="mu">Nothing logged yet.</p>'}</div>${rest.length?`<h2>Also together (${rest.length})</h2><div class="grid">${rest.map(fx).join('')}</div>`:''}</main>`;
+}
 
 /* collections */
 function libHref(o){const q=new URLSearchParams(),m={ty:'type',g:'genre',rm:'rating',y0:'from',y1:'to'};for(const[k,v]of Object.entries(o||{})){if(!v||(k=='ty'&&v=='all'))continue;if(m[k])q.set(m[k],v);else if(k=='fv')q.set('fav','1');else q.set('x_'+k,XB.includes(k)?'1':v)}const t=q.toString();return'#/library'+(t?'?'+t:'')}
@@ -2033,7 +2047,7 @@ $('#app').innerHTML=`<main><h1>Stats</h1><div style="margin-top:14px"><div class
 ${pn('Ratings',hist([...Array(20)].map((_,i)=>R.filter(l=>l.rating==(i+1)/2).length),[...Array(20)].map((_,i)=>i%2?(i+1)/2:'')))}
 ${pn(Y?'By month':'By year',Y?hist([...Array(12)].map((_,i)=>L.filter(l=>+l.date.slice(5,7)==i+1).length),[...'JFMAMJJASOND']):hist(yl.map(y=>ys.filter(v=>v==y).length),yl,yl.map(y=>LH({wy:y}))))}
 ${pn('By weekday',hist(wdc,['Mon','Tue','Wed','Thu','Fri','Sat','Sun']))}
-${pn('Top genres',rank(cnt(l=>l.genres),8,k=>LH({g:k})))}${pn('Top directors',rank(cnt(l=>l.dir),8,k=>LH({dr:k})))}${pn('Top studios',rank(cnt(l=>l.studios||[]),8,k=>LH({st:k})))}${pn('Top countries',rank(cnt(l=>l.countries||[]),8,k=>LH({co:k})))}${pn('Top languages',rank(cnt(l=>l.langs||[]),8,k=>LH({lg:k})))}${pn('Top actors',rank(cnt(l=>l.cast.slice(0,10).map(c=>c.n)),8,k=>AM.has(k)?'#/person/'+AM.get(k):LH({ac:k})))}${pn('Most-watched pairings','<p class="mu" style="margin:-4px 0 10px;font-size:13px">Actors who share a title most often in your diary (top-billed, 2+ titles)</p>'+rank(prs(L),8,k=>'#/pair/'+PRI[k],1))}${pn('Most-watched trios','<p class="mu" style="margin:-4px 0 10px;font-size:13px">Three actors who share 2+ titles (a collection counts once)</p>'+rank(prs(L,3),8,null,1))}
+${pn('Top genres',rank(cnt(l=>l.genres),8,k=>LH({g:k})))}${pn('Top directors',rank(cnt(l=>l.dir),8,k=>LH({dr:k})))}${pn('Top studios',rank(cnt(l=>l.studios||[]),8,k=>LH({st:k})))}${pn('Top countries',rank(cnt(l=>l.countries||[]),8,k=>LH({co:k})))}${pn('Top languages',rank(cnt(l=>l.langs||[]),8,k=>LH({lg:k})))}${pn('Top actors',rank(cnt(l=>l.cast.slice(0,10).map(c=>c.n)),8,k=>AM.has(k)?'#/person/'+AM.get(k):LH({ac:k})))}${pn('Most-watched pairings','<p class="mu" style="margin:-4px 0 10px;font-size:13px">Actors who share a title most often in your diary (top-billed, 2+ titles)</p>'+rank(prs(L),8,k=>'#/pair/'+PRI[k],1))}${pn('Most-watched trios','<p class="mu" style="margin:-4px 0 10px;font-size:13px">Three actors who share 2+ titles (a collection counts once)</p>'+rank(prs(L,3),8,k=>'#/pair/'+PRI[k],1))}
 ${pn('By decade released',rank(cnt(l=>[l.year&&Math.floor(l.year/10)*10+'s']),8,k=>LH({dc:parseInt(k)})))}${pn('Content ratings',rank(cnt(l=>[l.cert]),8,k=>LH({ce:k})))}${pn('Busiest weeks',rank(cnt(l=>l.date?[l.date.slice(0,4)+' · Week '+wk(l.date)]:[]),10))}
 ${pn(rkh('Highest rated','hi'),mini(top))}${pn(rkh('Lowest rated','lo'),mini(low))}</div>`}</main>`}
 /* people & profile */
