@@ -1983,6 +1983,24 @@ top=rkSort('hi').slice(0,6),low=rkSort('lo').slice(0,6),
 ys=L.filter(l=>l.date).map(l=>+l.date.slice(0,4)),y0=Math.min(...ys),y1=Math.max(...ys),yl=y1>=y0?[...Array(y1-y0+1)].map((_,i)=>y0+i):[],
 T=[['Entries',n],['Titles',uq],['Hours watched',(sum(L,l=>l.min)/60).toFixed(1)],['Average rating',R.length?(sum(R,l=>l.rating)/R.length).toFixed(2):'–'],['Favorites',new Set(L.filter(l=>l.fav).map(l=>l.type+l.id)).size],['Days active',ds.length],['Longest streak',st+' day'+(st==1?'':'s')],['Avg length',n?Math.round(sum(L,l=>l.min)/n)+' min':'–'],['Rewatches',L0.length-new Set(L0.map(l=>l.type+l.id)).size],['Busiest weekday',n?topd:'–'],['5★+ ratings',R.filter(l=>l.rating>=9).length],['Under 5',R.filter(l=>l.rating<5).length]];
 if(SS.ty=='all')T.splice(2,0,['Movies',L.filter(l=>l.type=='movie').length],['TV shows',L.filter(l=>l.type=='tv').length]);
+if(SS.ty!='movie'){
+  const eps=new Set,seasons=new Set,
+  ok=d=>!Y||String(d||'').startsWith(SS.yr),
+  add=(id,s,e)=>{eps.add(id+':'+s+':'+e);seasons.add(id+':'+s)};
+  Object.entries(D.items).forEach(([id,it])=>{
+    if(it.type!='tv')return;
+    const count=n=>+(it.sl||[]).find(x=>x.n==n)?.c||0;
+    const season=n=>{for(let e=1;e<=count(n);e++)add(id,n,e)};
+    const one=(k,d)=>{if(ok(d))add(id,...k.split(':'))};
+    Object.entries(it.ep||{}).forEach(([k,d])=>one(k,d));
+    (it.erw||[]).forEach(l=>one(l.k,l.date));
+    (it.swl||[]).forEach(l=>{if(ok(l.date))season(l.n)});
+    // whole-show logs, for shows with no individual episodes ticked
+    if(!Object.keys(it.ep||{}).length&&(it.logs||[]).some(l=>ok(l.date)))
+      (it.sl||[]).forEach(x=>{if(x.n>0)season(x.n)});
+  });
+  T.splice(SS.ty=='all'?4:2,0,['Seasons',seasons.size],['Episodes',eps.size]);
+}
 const cx={...(SS.ty!='all'?{ty:SS.ty}:{}),...(Y?{wy:SS.yr}:{})},LH=o=>libHref({...cx,...o}),AM=new Map;L.forEach(l=>(l.cast||[]).slice(0,10).forEach(c=>c.id&&!AM.has(c.n)&&AM.set(c.n,c.id)));
 const TKH={'Entries':'#/diary','Titles':LH({}),'Movies':LH({ty:'movie'}),'TV shows':LH({ty:'tv'}),'Hours watched':'#/diary','Favorites':LH({fv:1}),'Days active':'#/diary','Rewatches':LH({rw:1}),'5★+ ratings':LH({rm:'9'}),'Under 5':LH({rm:'lt5'})};
 const bt=(k,v,t)=>`<button class="${SS[k]==v?'on':''}" onclick="SS.${k}='${v}';stats()">${t}</button>`;
