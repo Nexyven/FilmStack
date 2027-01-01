@@ -3444,4 +3444,31 @@ wReveal=function(){
   if(fresh)start();
 };
 })();
+/* ===== Discreet "edit award picks" menu on Wrapped ===== */
+(()=>{
+document.head.insertAdjacentHTML('beforeend',`<style>
+#wed{position:absolute;top:-24px;right:0;background:none;border:0;color:#fff;opacity:.15;font-size:20px;padding:2px 8px;cursor:pointer;z-index:5}
+#wed:hover,#wed:focus-visible{opacity:.7}
+.mb:has(.wep){width:min(1040px,100%);background:#0a0b0e;color:#eceef2;--wg:#f5c518;--wl:rgba(255,255,255,.09);--wc:#15181d;--wm:#8d94a3;--sc:hsl(45 95% 62%)}
+.wep .g{color:var(--wg)}.wep .wmu{color:var(--wm)}.wep .wawx{display:none}
+.wawc .wsr{opacity:1;transform:none;font-size:14px}
+@media print{#wed{display:none}}
+</style>`);
+const show=wReveal;
+let redraw;
+const done=()=>{const y=scrollY;modal();redraw();scrollTo(0,y)};
+const edit=()=>{
+  const F=wFilms();WAF=F;WAQ={};wAwLoad(F);
+  modal(`<div class="wep"><h2 style="margin-top:0">Edit your award picks</h2><div id="waw">${wAwBody()}</div><div class="acts"><button class="btn p" id="wedone">Done</button></div></div>`);
+  document.getElementById('wedone').onclick=done;
+  document.querySelector('#md .ov').onclick=e=>{if(e.target===e.currentTarget)done()};
+};
+wReveal=redraw=function(){
+  show.apply(this,arguments);
+  const box=document.querySelector('.wp .wi');
+  if(WPV||!box||!document.querySelector('.wcov'))return;
+  box.insertAdjacentHTML('afterbegin','<button id="wed" aria-label="Edit award picks" title="Edit picks">⋯</button>');
+  document.getElementById('wed').onclick=edit;
+};
+})();
 </script></body></html>
