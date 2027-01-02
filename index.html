@@ -674,7 +674,7 @@ function selMove(d){const c=cardsEl();if(!c.length)return;let i=SEL;
 async function quickLog(el){const m=(el.getAttribute('href')||'').match(/#\/(movie|tv)\/(\d+)/);if(!m)return toast('Open this one to log it — quick-log works on movies and shows');
   try{const d=await detail(m[1],m[2]);M=d;ens();const s=D.items[key()],day=today(),dl=allLogs().filter(x=>x.date==day).sort(cmpLog);dl.forEach((x,j)=>{D.items[x.type+':'+x.id].logs.find(y=>y.lid==x.lid).ord=dl.length-1-j});
     const o={lid:Date.now().toString(36),date:day,rating:0,min:d.type=='tv'?(d.rt*d.eps||d.rt):d.rt,note:'',fav:0,rw:s.logs.length?1:0,ord:dl.length,hm:achTime()};s.logs.push(o);save();
-    QL={k:key(),lid:o.lid,t:Date.now()};const sm=el.querySelector('small');if(sm&&!/logged/.test(sm.textContent))sm.textContent+=' · ✓ logged';
+    QL={k:key(),lid:o.lid,t:Date.now()};const sm=el.querySelector('small');if(sm&&!/✓/.test(sm.textContent))sm.textContent+=' · ✓ logged';
     toast(`Logged ${d.title} · press 1–9 or 0 to rate · Z to undo`)}catch(e){toast(e.message)}}
 function rateQL(k){const l=D.items[QL.k]?.logs.find(x=>x.lid==QL.lid);if(!l){QL=null;return}const n=k=='0'?10:+k;l.rating=l.rating==n?n-.5:n;QL.t=Date.now();save();toast(`★ ${l.rating} · ${D.items[QL.k].title}`)}
 function undoQL(){const it=D.items[QL.k];if(it)it.logs=it.logs.filter(x=>x.lid!=QL.lid);QL=null;save();toast('Quick-log undone')}
@@ -3573,7 +3573,105 @@ Recent reviews|Reseñas recientes|最新影评
 Post comment|Publicar comentario|发表评论
 Nothing logged yet. Search for a title to start.|Aún no hay nada. Busca un título para empezar.|还没有记录。搜索片名开始吧。
 No lists yet.|Aún no hay listas.|还没有片单。
-Loading…|Cargando…|加载中…`;
+Loading…|Cargando…|加载中…
+Trending today|Tendencias de hoy|今日热门
+Trending this week|Tendencias de la semana|本周热门
+Trending movies|Películas en tendencia|热门电影
+Trending TV shows|Series en tendencia|热门剧集
+New picks every Monday|Nuevas sugerencias cada lunes|每周一更新推荐
+↻ Refresh|↻ Actualizar|↻ 刷新
+Because you rated|Porque puntuaste alto|因为你给
+highly · more with|· más con|打了高分 · 更多参演作品：
+highly · more from|· más de|打了高分 · 更多相关作品：
+Because you rate|Porque puntúas alto|因为你常给
+highly · like|· como|打高分 · 类似于
+Top-rated|Lo mejor de|高分
+picks you haven't logged|que aún no has registrado|佳作（你还没记录）
+Action|Acción|动作
+Adventure|Aventura|冒险
+Animation|Animación|动画
+Comedy|Comedia|喜剧
+Crime|Crimen|犯罪
+Documentary|Documental|纪录
+Drama|Drama|剧情
+Family|Familia|家庭
+Fantasy|Fantasía|奇幻
+History|Historia|历史
+Horror|Terror|恐怖
+Music|Música|音乐
+Mystery|Misterio|悬疑
+Romance|Romance|爱情
+Science Fiction|Ciencia ficción|科幻
+Thriller|Suspense|惊悚
+War|Bélica|战争
+Western|Wéstern|西部
+All months|Todos los meses|所有月份
+Jump through your diary|Recorre tu diario|浏览日记
+Title favorites|Títulos favoritos|最爱作品
+Favorite watches|Visionados favoritos|最爱的观看
+Favorites|Favoritos|收藏
+Everything you've logged, one entry per title.|Todo lo que has registrado, una entrada por título.|你记录过的所有内容，每部一条。
+Search titles, directors, actors…|Buscar títulos, directores, actores…|搜索片名、导演、演员…
+Movies & shows|Películas y series|电影和剧集
+All genres|Todos los géneros|所有类型
+Any rating|Cualquier puntuación|任意评分
+Below 5|Menos de 5|5分以下
+Unrated|Sin puntuar|未评分
+Year from|Año desde|起始年份
+Year to|Año hasta|结束年份
+Recently watched|Vistas recientemente|最近观看
+Oldest watched|Vistas hace más tiempo|最早观看
+Title A–Z|Título A–Z|片名 A–Z
+Title Z–A|Título Z–A|片名 Z–A
+Rating: high to low|Puntuación: de mayor a menor|评分从高到低
+Rating: low to high|Puntuación: de menor a mayor|评分从低到高
+My rating: high to low|Mi nota: de mayor a menor|我的评分从高到低
+My rating: low to high|Mi nota: de menor a mayor|我的评分从低到高
+Release: newest|Estreno: más reciente|上映时间：最新
+Release: oldest|Estreno: más antiguo|上映时间：最早
+Most rewatched|Más repetidas|重看最多
+Runtime: longest|Duración: más larga|片长最长
+Runtime: shortest|Duración: más corta|片长最短
+Recently added|Añadidas recientemente|最近添加
+Added longest ago|Añadidas hace más tiempo|最早添加
+Sort by|Ordenar por|排序
+Type|Tipo|类别
+Genre|Género|类型
+Decade|Década|年代
+Runtime|Duración|片长
+Any|Cualquiera|不限
+Watched|Vistas|已看
+Unwatched|Sin ver|未看
+Under 90 min|Menos de 90 min|90分钟以内
+Over 150 min|Más de 150 min|150分钟以上
+Nothing logged on this day.|Nada registrado este día.|这天没有记录。
+Current streak:|Racha actual:|当前连续：
+Longest streak:|Racha más larga:|最长连续：
+No goal set for this month.|No hay meta para este mes.|本月未设目标。
+Save goal|Guardar meta|保存目标
+Compare months|Comparar meses|月份对比
+Same number logged|La misma cantidad|记录数量相同
+Every category|Todas las categorías|所有类别
+Unlocked|Desbloqueados|已解锁
+Locked|Bloqueados|未解锁
+Set up your wrapped|Prepara tu resumen|设置年度总结
+Save and lock|Guardar y bloquear|保存并锁定
+Your Academy Awards|Tus premios de la Academia|你的奥斯卡
+Catch up with friends and plan what to watch together.|Ponte al día con tus amigos y planeen qué ver.|看看好友动态，一起计划看什么。
+Group rooms|Salas de grupo|群组房间
+Solo picker|Elegir en solitario|单人选片
+Friends’ activity|Actividad de amigos|好友动态
+Friends active this week|Amigos activos esta semana|本周活跃好友
+Friends’ average rating|Nota media de amigos|好友平均评分
+Watches this week|Visionados esta semana|本周观看
+People you follow|Personas que sigues|你关注的人
+People to follow|A quién seguir|推荐关注
+Explore your network|Explora tu red|探索你的圈子
+No friend activity yet this week.|Aún no hay actividad esta semana.|本周还没有好友动态。
+No public reviews yet.|Aún no hay reseñas públicas.|还没有公开影评。
+You have not followed anyone yet.|Aún no sigues a nadie.|你还没有关注任何人。
+Not rated|Sin puntuar|未评分
+`;
 
 const svg=body=>`<svg viewBox="0 0 30 20" width="24" height="16" style="display:block;border-radius:2px">${body}</svg>`;
 const L=[
@@ -3600,7 +3698,30 @@ if(!i)return;
 document.documentElement.lang=L[i][0];
 
 const D=Object.fromEntries(T.split('\n').map(r=>{const c=r.split('|');return[c[0],c[i]]}));
-const tr=s=>{const k=s.trim();return Object.hasOwn(D,k)?s.replace(k,()=>D[k]):s};
+const fmt=Date.prototype.toLocaleDateString,lang=L[i][0];
+Date.prototype.toLocaleDateString=function(l,o){return fmt.call(this,lang,o)};
+for(let m=0;m<12;m++){const d=new Date(2026,m,15);D[fmt.call(d,'en',{month:'long'})]=fmt.call(d,lang,{month:'long'})}
+setTimeout(()=>typeof route==='function'&&route());
+const es=i===1,W=(a,b)=>es?a:b;
+const U={film:['película','部电影'],day:['día','天'],month:['mes','个月'],episode:['episodio','集'],show:['serie','部剧']};
+const R=[
+ [/^Welcome back, (.+)\. Find something to log\.$/,m=>W(`Hola de nuevo, ${m[1]}. Busca algo para registrar.`,`欢迎回来，${m[1]}。找点什么记录一下吧。`)],
+ [/^Drag to browse months · (\d+) months$/,m=>W(`Arrastra para ver los meses · ${m[1]} meses`,`拖动浏览月份 · 共${m[1]}个月`)],
+ [/^Film goal for (.+)$/,m=>W(`Meta de películas: ${m[1]}`,`${m[1]}观影目标`)],
+ [/^(.+) vs$/,m=>W(`${m[1]} vs.`,`${m[1]} 对比`)],
+ [/^(\d+) (more|fewer) logged \((\d+) vs (\d+)\)$/,m=>W(`${m[1]} ${m[2]==='more'?'más':'menos'} (${m[3]} vs. ${m[4]})`,`${m[2]==='more'?'多':'少'}${m[1]}条（${m[3]} 对 ${m[4]}）`)],
+ [/^(\d+) of (\d+) unlocked$/,m=>W(`${m[1]} de ${m[2]} desbloqueados`,`已解锁 ${m[1]}/${m[2]}`)],
+ [/^(.+) \((\d+)\)$/,m=>D[m[1]]&&`${D[m[1]]} (${m[2]})`]
+];
+const tr=s=>{
+  const k=s.trim(),put=v=>s.replace(k,()=>v);
+  if(Object.hasOwn(D,k))return put(D[k]);
+  for(const[re,fn]of R){const m=k.match(re),v=m&&fn(m);if(v)return put(v)}
+  const g=k.split(' + ');
+  if(g.length>1&&g.every(x=>Object.hasOwn(D,x)))return put(g.map(x=>D[x]).join(' + '));
+  if(/^(\d+ (film|day|month|episode|show)s?( · |, )?)+$/.test(k))return put(k.replace(/(\d+) (film|day|month|episode|show)s?/g,(_,n,u)=>es?`${n} ${U[u][0]}${n==='1'?'':u==='month'?'es':'s'}`:n+U[u][1]));
+  return s.replace('✓ logged',W('✓ registrada','✓ 已记录'));
+};
 function run(){
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   let n;
