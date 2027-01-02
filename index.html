@@ -436,7 +436,7 @@ function pubSnap(){const items={};
   for(const[k,i]of Object.entries(D.items)){if(!i.logs?.length&&!i.wl&&!i.titleFav)continue;
     items[k]={id:i.id,type:i.type,title:i.title,year:i.year,date:i.date,poster:i.poster,backdrop:i.backdrop,genres:i.genres,dir:i.dir,dirIds:i.dirIds,cast:(i.cast||[]).slice(0,10).map(c=>({n:c.n,id:c.id})),rt:i.rt,eps:i.eps,wl:i.wl?1:0,titleFav:i.titleFav?1:0,logs:(i.logs||[]).map(({note,hm,...l})=>l)}}
   return{profile:D.profile,ach:{v:1,u:D.ach?.u||{},hw:{}},theme:D.theme,custom:D.custom,tz:D.tz,social:{shareActivity:D.social?.shareActivity!==false},items,
-    lists:D.lists.map(l=>({id:l.id,name:l.name,pin:l.pin,upd:l.upd,kind:l.kind,items:new Array((l.items||[]).length).fill(0)})),
+    lists:D.lists.filter(l=>!l.priv).map(l=>({id:l.id,name:l.name,pin:l.pin,upd:l.upd,kind:l.kind,items:new Array((l.items||[]).length).fill(0)})),
     people:Object.fromEntries(Object.entries(D.people).filter(([,v])=>v.fav).map(([k,v])=>[k,{name:v.name,fav:1,photo:String(v.photo||'').startsWith('data:')?'':v.photo}]))}}
 async function pubSync(){if(!UID||!D||!U)return;const its=Object.values(D.items).filter(i=>i.logs?.length),priv=!!D.priv;
   const row={uid:UID,username:U,name:priv?'':(D.profile.name||''),films:priv?0:its.filter(i=>i.type=='movie').length,shows:priv?0:its.filter(i=>i.type=='tv').length,pub:!priv,data:priv?{}:pubSnap(),updated_at:new Date().toISOString()};
@@ -672,7 +672,7 @@ function selMove(d){const c=cardsEl();if(!c.length)return;let i=SEL;
   else{const r=c[i].getBoundingClientRect();let best=-1,bs=1e12;c.forEach((x,j)=>{const q=x.getBoundingClientRect(),dy=d=='d'?q.top-r.top:r.top-q.top;if(dy>10){const z=dy*1000+Math.abs(q.left-r.left);if(z<bs){bs=z;best=j}}});if(best>=0)i=best}
   SEL=i;c.forEach((x,j)=>x.classList.toggle('ksel',j==i));c[i].scrollIntoView({block:'nearest',behavior:'smooth'})}
 async function quickLog(el){const m=(el.getAttribute('href')||'').match(/#\/(movie|tv)\/(\d+)/);if(!m)return toast('Open this one to log it — quick-log works on movies and shows');
-  try{const d=await detail(m[1],m[2]);M=d;ens();const s=D.items[key()],day=today(),dl=allLogs().filter(x=>x.date==day).sort(cmpLog);dl.forEach((x,j)=>{D.items[x.type+':'+x.id].logs.find(y=>y.lid==x.lid).ord=j});
+  try{const d=await detail(m[1],m[2]);M=d;ens();const s=D.items[key()],day=today(),dl=allLogs().filter(x=>x.date==day).sort(cmpLog);dl.forEach((x,j)=>{D.items[x.type+':'+x.id].logs.find(y=>y.lid==x.lid).ord=dl.length-1-j});
     const o={lid:Date.now().toString(36),date:day,rating:0,min:d.type=='tv'?(d.rt*d.eps||d.rt):d.rt,note:'',fav:0,rw:s.logs.length?1:0,ord:dl.length,hm:achTime()};s.logs.push(o);save();
     QL={k:key(),lid:o.lid,t:Date.now()};const sm=el.querySelector('small');if(sm&&!/logged/.test(sm.textContent))sm.textContent+=' · ✓ logged';
     toast(`Logged ${d.title} · press 1–9 or 0 to rate · Z to undo`)}catch(e){toast(e.message)}}
@@ -1283,7 +1283,7 @@ const stars=(r,i)=>[...Array(10)].map((_,j)=>`<i ${i?`onclick="sc(event,${j+1})"
 const norm=(r,t)=>({id:r.id,type:t||r.media_type,title:r.title||r.name,year:(r.release_date||r.first_air_date||'').slice(0,4),poster:r.poster_path||r.profile_path});
 const card=it=>{const s=D.items[it.type+':'+it.id],P=it.type=='person'?D.people[it.id]:0,u=(it.type=='collection'?D.cols[it.id]?.poster:P?.photo||s?.poster)||(it.poster?(it.poster[0]=='/'?IMG+'w342'+it.poster:it.poster):'');return`<a class="card" href="#/${it.type}/${it.id}">${u?`<img loading="lazy" src="${esc(u)}">`:'<div class="ph"></div>'}${(P?P.fav:isTitleFav(s))?'<span class="hb">♥</span>':''}<div class="ct">${esc(it.title)}</div><small>${it.year||''}${s?.logs?.length?' · ✓ logged':''}</small></a>`};
 const allLogs=()=>{const a=[];for(const it of Object.values(D.items))for(const l of it.logs||[])a.push({...it,...l});return a};
-const isWatchFav=i=>!!(i&&i.logs?.some(l=>l.fav)),isTitleFav=i=>!!(i&&(i.titleFav||(!i.logs?.length&&i.fav))),isFav=i=>isTitleFav(i)||isWatchFav(i),ldt=l=>l.date?wd(l.date)+', '+l.date:'Unknown date',cmpLog=(a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(Number(a.ord??-1)-Number(b.ord??-1))||String(a.lid||'').localeCompare(String(b.lid||'')),
+const isWatchFav=i=>!!(i&&i.logs?.some(l=>l.fav)),isTitleFav=i=>!!(i&&(i.titleFav||(!i.logs?.length&&i.fav))),isFav=i=>isTitleFav(i)||isWatchFav(i),ldt=l=>l.date?wd(l.date)+', '+l.date:'Unknown date',cmpLog=(a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(Number(b.ord??-1)-Number(a.ord??-1))||String(b.lid||'').localeCompare(String(a.lid||'')),
 pager=(n,p,per,fn)=>{const t=Math.ceil(n/per);if(t<2)return'';return`<div class="pager"><button class="btn" ${p<1?'disabled':''} onclick="${fn}(${p-1})">← Prev</button><span class="mu">Page ${p+1} of ${t}</span><button class="btn" ${p>=t-1?'disabled':''} onclick="${fn}(${p+1})">Next →</button></div>`},
 lpg=i=>{LPG=i;syncListsUrl(true,true)},lvp=i=>{LVP=i;syncListUrl(LCUR,true,true)},
 zoom=s=>{if(!s)return;$('#zm').innerHTML=`<div class="ov" onclick="this.parentNode.innerHTML=''"><img src="${esc(s.replace(/\/w\d+\//,'/w780/'))}"></div>`};
@@ -2007,7 +2007,7 @@ function rkCands(d){if(!d||!M||M.type!='movie')return[];const ly=+d.slice(0,4),r
 function rk(){const e=$('#lrk');if(!e)return;const d=UNK?'':$('#ld').value;e.innerHTML=rkCands(d).map(l=>{const has=l.items.some(i=>i.id==M.id&&i.type==M.type),v=RKM[l.id]??RKC;return has?`<small style="display:block;margin:6px 0">✓ Already in ${esc(l.name)}</small>`:`<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" class="lrk_c" data-l="${l.id}" style="width:auto" ${v?'checked':''} onchange="RKM[this.dataset.l]=this.checked?1:0"> Add to ${esc(l.name)}</label>`}).join('')}
 const rs=()=>$('#st').innerHTML=`<div class="stars big">${stars(ST,1)}</div> <b>${ST?ST+' / 10':'Unrated'}</b> <small>tap a star again for a half · keys 1–9, 0 (=10) · <a onclick="ST=0;rs()" style="cursor:pointer;text-decoration:underline">clear</a></small>`;
 function sc(e,n){ST=ST==n?n-.5:n;rs()}
-function saveLog(){if(SRM)return srSave();if(SW)return swSave();if(EW)return ewSave();const d=UNK?'':$('#ld').value;if(!UNK&&!d)return toast('Pick a date');ens();const s=D.items[key()],old=LG?s.logs.find(x=>x.lid==LG):null,o={lid:LG||Date.now().toString(36),date:d,rating:ST,min:M.type=='tv'?(M.rt*M.eps||M.rt):old&&s.crt&&old.min==s.crt?s.crt:M.rt,note:$('#ln').value.trim(),fav:FVL?1:0,rw:RWL?1:0};if(UNK)o.unk=1;const hm=old?old.hm:achTime();if(hm)o.hm=hm;if(old&&old.ord!=null&&d&&old.date==d)o.ord=old.ord;if(d&&!(o.ord!=null)){const same=(x,y)=>x.lid==y.lid&&x.type==y.type&&x.id==y.id,me={lid:o.lid,type:M.type,id:M.id},day=allLogs().filter(x=>x.date==d&&!same(x,me)).sort(cmpLog);day.forEach((x,j)=>{D.items[x.type+':'+x.id].logs.find(y=>y.lid==x.lid).ord=j});o.ord=day.length}
+function saveLog(){if(SRM)return srSave();if(SW)return swSave();if(EW)return ewSave();const d=UNK?'':$('#ld').value;if(!UNK&&!d)return toast('Pick a date');ens();const s=D.items[key()],old=LG?s.logs.find(x=>x.lid==LG):null,o={lid:LG||Date.now().toString(36),date:d,rating:ST,min:M.type=='tv'?(M.rt*M.eps||M.rt):old&&s.crt&&old.min==s.crt?s.crt:M.rt,note:$('#ln').value.trim(),fav:FVL?1:0,rw:RWL?1:0};if(UNK)o.unk=1;const hm=old?old.hm:achTime();if(hm)o.hm=hm;if(old&&old.ord!=null&&d&&old.date==d)o.ord=old.ord;if(d&&!(o.ord!=null)){const same=(x,y)=>x.lid==y.lid&&x.type==y.type&&x.id==y.id,me={lid:o.lid,type:M.type,id:M.id},day=allLogs().filter(x=>x.date==d&&!same(x,me)).sort(cmpLog);day.forEach((x,j)=>{D.items[x.type+':'+x.id].logs.find(y=>y.lid==x.lid).ord=day.length-1-j});o.ord=day.length}
 s.logs=LG?s.logs.map(x=>x.lid==LG?o:x):[...s.logs,o];let rkn=[];document.querySelectorAll('.lrk_c:checked').forEach(c=>{const rl=LF(c.dataset.l);if(rl&&!rl.items.some(i=>i.id==M.id&&i.type==M.type)){rl.items.push({id:M.id,type:M.type,title:M.title,year:M.year,poster:s.poster||M.poster});rl.upd=Date.now();rkn.push(rl.name)}});rkn=rkn.join(', ');save();modal();dview();toast(rkn?'Saved · added to '+rkn:'Saved')}
 async function imgM(k){IT=k||IT;modal('<div class="ld">Loading images…</div>');if(!IM||IM.k!=key())try{IM={k:key(),...await api(`/${M.type}/${M.id}/images`,'include_image_language=en,null')};IPG=0}catch(e){IM={k:key(),posters:[],backdrops:[]};IPG=0}
 const p=IT=='poster',AL=(p?IM.posters:IM.backdrops),IPS=48,IT_=Math.max(1,Math.ceil(AL.length/IPS));if(IPG>=IT_)IPG=IT_-1;const L=AL.slice(IPG*IPS,IPG*IPS+IPS),ipg=IT_>1?`<div class="ipg"><button class="btn" ${IPG<1?'disabled':''} onclick="IPG--;imgM()">←</button><b>${IPG+1}/${IT_}</b><button class="btn" ${IPG>=IT_-1?'disabled':''} onclick="IPG++;imgM()">→</button></div>`:'';
@@ -2027,7 +2027,7 @@ const timeline=scale.length?`<div class="diary-timeline"><div class="dt-head"><b
 $('#app').innerHTML=`<main class="nar"><div class="acts2" style="align-items:center"><h1 style="flex:1">Diary</h1>${a.length?`<button class="btn ${DR?'p':''}" onclick="${DR?'finishDiaryOrder()':'DR=1;diary()'}">${DR?'Done':'Edit order'}</button>`:''}</div><div class="tabs" style="margin-top:12px">${[['all','All'],['movie','Movies'],['tv','TV shows']].map(([k,n])=>`<button class="${DF==k?'on':''}" onclick="setDiaryFilter('${k}')">${n}</button>`).join('')}</div>${timeline}${DR?'<p class="mu" style="margin:6px 0">Use the arrows to change the order of things you watched on the same day. To change a date, open the title and edit its log.</p>':''}${Object.entries(g).map(([mo,ls])=>`<div class="mh">${mo?new Date(mo+'-15T12:00Z').toLocaleDateString('en',{month:'long',year:'numeric'}):'Unknown date'}</div><div class="panel">${ls.map(({l,k})=>{const t=DR?'div':'a',up=DR&&l.date&&a[k-1]?.date==l.date,dn=DR&&l.date&&a[k+1]?.date==l.date;return`<${t} class="lg" ${DR?'':`href="#/${l.type}/${l.id}"`}><img src="${esc(l.poster)}" width="40" height="60" style="border-radius:6px;object-fit:cover"><div><b>${esc(l.title)}</b> <small>${l.year}</small><br><small>${l.date?`${wd(l.date).slice(0,3)} ${l.date.slice(5)} · Week ${wk(l.date)}`:'Date unknown'}</small></div><span class="stars">${stars(l.rating,0)}</span>${l.rw?'<span title="Rewatch" style="color:var(--mu)">↻</span>':''}${l.fav?'<span style="color:#ff4d6d">♥</span>':''}${DR?`<span class="acts2" style="flex-wrap:nowrap;flex:0 0 auto"><button class="btn" ${up?'':'disabled'} onclick="mvLog('${l.type}',${l.id},'${l.lid}',-1)">↑</button><button class="btn" ${dn?'':'disabled'} onclick="mvLog('${l.type}',${l.id},'${l.lid}',1)">↓</button></span>`:''}</${t}>`}).join('')}</div>`).join('')||'<p class="mu" style="margin-top:20px">Nothing logged yet. Search for a title to start.</p>'}${pages.length>1?`<div class="pager"><button class="btn" ${DPG<1?'disabled':''} onclick="dpg(${DPG-1})">← Prev</button><span class="mu">Page ${DPG+1} of ${pages.length} · ${pg.rows.length} entries</span><button class="btn" ${DPG>=pages.length-1?'disabled':''} onclick="dpg(${DPG+1})">Next →</button></div>`:''}</main>`}
 function mvLog(t,i,lid,d){const same=(x,y)=>x.lid==y.lid&&x.type==y.type&&x.id==y.id,A=allLogs().filter(x=>DF=='all'||x.type==DF).sort(cmpLog),k=A.findIndex(x=>same(x,{lid,type:t,id:i})),n=A[k+d];if(k<0||!n||!A[k].date||n.date!=A[k].date)return;
   const day=allLogs().filter(x=>x.date==A[k].date).sort(cmpLog),a=day.findIndex(x=>same(x,A[k])),b=day.findIndex(x=>same(x,n));if(a<0||b<0)return;[day[a],day[b]]=[day[b],day[a]];
-  day.forEach((x,j)=>{const log=D.items[x.type+':'+x.id]?.logs?.find(y=>y.lid==x.lid);if(log)log.ord=j});save();diary()}
+  day.forEach((x,j)=>{const log=D.items[x.type+':'+x.id]?.logs?.find(y=>y.lid==x.lid);if(log)log.ord=day.length-1-j});save();diary()}
 function favs(){const items=Object.values(D.items),a=items.filter(isTitleFav),w=items.filter(isWatchFav),p=Object.entries(D.people).filter(([,v])=>v.fav).map(([id,v])=>({id:+id,type:'person',title:v.name,year:v.dept||'',poster:v.photo||v.img||''}));
 $('#app').innerHTML=`<main><h1>Favorites</h1><div class="tabs" style="margin:12px 0 20px">${[['title','Title favorites',a.length],['watch','Favorite watches',w.length],['people','People',p.length]].map(([k,n,c])=>`<button class="${FV==k?'on':''}" onclick="FV='${k}';favs()">${n} (${c})</button>`).join('')}</div><div class="grid">${FV=='title'?a.map(card).join('')||'<p class="mu">Tap “♡ Favorite title” on a movie or show to save it here.</p>':FV=='watch'?w.map(card).join('')||'<p class="mu">Heart an individual watch in a title’s log history to save it here.</p>':p.map(card).join('')||'<p class="mu">Tap ♡ Favorite on an actor or director page to add them here.</p>'}</div></main>`}
 /* stats */
@@ -2163,13 +2163,13 @@ LPG=Math.min(LPG,Math.max(0,Math.ceil(a.length/PS)-1));
 const q=s=>esc(JSON.stringify(s));
 $('#app').innerHTML=`<main><div class="acts2" style="align-items:center"><h1 style="flex:1">${cur?esc(cur.emoji||'📁')+' '+esc(cur.name):'Lists'}</h1>${cur?'<button class="btn" onclick="folderM()">Edit folder</button>':'<button class="btn" onclick="folderM()">+ New folder</button>'}<button class="btn p" onclick="listM()">+ New list</button></div><div class="acts2" style="margin-top:12px;align-items:center">${cur?`<button class="btn" onclick="openFolder('')">← All lists</button>`:`<div class="tabs" style="margin:0">${[['content','Content'],['people','People']].map(([k,n])=>`<button class="${LK==k?'on':''}" onclick="setListsFilter('kind','${k}')">${n}</button>`).join('')}</div>`}<span style="flex:1"></span><select onchange="setListsFilter('sort',this.value)">${[['upd','Recently updated'],['name','Name A–Z'],['big','Most items'],['small','Fewest items']].map(([k,n])=>`<option value="${k}" ${LSS==k?'selected':''}>${n}</option>`).join('')}</select></div>
 ${!cur&&folders.length?`<div class="acts2" style="margin-top:12px">${folders.map(f=>`<button class="btn" onclick="openFolder(${q(f.name)})">${esc(f.emoji||'📁')} ${esc(f.name)} (${D.lists.filter(l=>l.folder==f.name).length})</button>`).join('')}</div>`:''}
-<div class="g2" style="margin-top:12px">${a.slice(LPG*PS,LPG*PS+PS).map(l=>`<a class="panel" href="#/list/${l.id}"><div class="strip">${l.items.slice(0,5).map(i=>`<img src="${esc(fp(i))}">`).join('')||'<div class="ph" style="height:90px;width:100%"></div>'}</div><h3 style="margin:12px 0 0">${esc(l.emoji||'')} ${esc(l.name)}</h3><small>${l.ranked?'Ranked · ':''}${lcount(l)}${l.pin?' · Pinned':''}</small></a>`).join('')||`<p class="mu">${cur?'This folder is empty. Open a list, then choose this folder under Edit details.':'No lists outside folders here.'}</p>`}</div>${pager(a.length,LPG,PS,'lpg')}</main>`}function listM(id){const l=id?LF(id):{name:'',desc:'',ranked:0,kind:LK},k=l.kind||'content';LI=id||null;modal(`<h2 style="margin-top:0">${id?'Edit list':'New list'}</h2><label>Type</label>${id?`<p class="mu">${k=='people'?'People list (actors, directors…)':'Content list (movies & TV shows)'}</p>`:`<select id="lk_" style="width:100%"><option value="content" ${k=='content'?'selected':''}>Content (movies & TV shows)</option><option value="people" ${k=='people'?'selected':''}>People (actors, directors…)</option></select>`}<label>Name</label><input id="ln_" value="${esc(l.name)}"><label>Description</label><textarea id="ld_" rows="3">${esc(l.desc)}</textarea><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lr_" ${l.ranked?'checked':''} style="width:auto"> Ranked list (numbered)</label>${listExtra(l)}<div class="acts"><button class="btn" onclick="modal()">Cancel</button><button class="btn p" onclick="saveL()">Save</button></div>`)}
-function saveL(){const n=$('#ln_').value.trim();if(!n)return toast('Give the list a name');const f={name:n,desc:$('#ld_').value.trim(),ranked:$('#lr_').checked?1:0,emoji:$('#le_').value.trim(),folder:$('#lf_').value,upd:Date.now()};if(LI)Object.assign(LF(LI),f);else{const k=$('#lk_').value;LK=k;LI=newId();D.lists.push({id:LI,pin:0,items:[],kind:k,...f})}save();modal();const h='#/list/'+LI;location.hash==h?listView(LI):location.hash=h}
+<div class="g2" style="margin-top:12px">${a.slice(LPG*PS,LPG*PS+PS).map(l=>`<a class="panel" href="#/list/${l.id}"><div class="strip">${l.items.slice(0,5).map(i=>`<img src="${esc(fp(i))}">`).join('')||'<div class="ph" style="height:90px;width:100%"></div>'}</div><h3 style="margin:12px 0 0">${esc(l.emoji||'')} ${esc(l.name)}</h3><small>${l.ranked?'Ranked · ':''}${lcount(l)}${l.pin?' · Pinned':''}${l.priv?' · 🔒 Private':''}</small></a>`).join('')||`<p class="mu">${cur?'This folder is empty. Open a list, then choose this folder under Edit details.':'No lists outside folders here.'}</p>`}</div>${pager(a.length,LPG,PS,'lpg')}</main>`}function listM(id){const l=id?LF(id):{name:'',desc:'',ranked:0,kind:LK},k=l.kind||'content';LI=id||null;modal(`<h2 style="margin-top:0">${id?'Edit list':'New list'}</h2><label>Type</label>${id?`<p class="mu">${k=='people'?'People list (actors, directors…)':'Content list (movies & TV shows)'}</p>`:`<select id="lk_" style="width:100%"><option value="content" ${k=='content'?'selected':''}>Content (movies & TV shows)</option><option value="people" ${k=='people'?'selected':''}>People (actors, directors…)</option></select>`}<label>Name</label><input id="ln_" value="${esc(l.name)}"><label>Description</label><textarea id="ld_" rows="3">${esc(l.desc)}</textarea><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lr_" ${l.ranked?'checked':''} style="width:auto"> Ranked list (numbered)</label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lp_" ${l.priv?'checked':''} style="width:auto"> Private (hidden from your public profile)</label>${listExtra(l)}<div class="acts"><button class="btn" onclick="modal()">Cancel</button><button class="btn p" onclick="saveL()">Save</button></div>`)}
+function saveL(){const n=$('#ln_').value.trim();if(!n)return toast('Give the list a name');const f={name:n,desc:$('#ld_').value.trim(),ranked:$('#lr_').checked?1:0,priv:$('#lp_').checked?1:0,emoji:$('#le_').value.trim(),folder:$('#lf_').value,upd:Date.now()};if(LI)Object.assign(LF(LI),f);else{const k=$('#lk_').value;LK=k;LI=newId();D.lists.push({id:LI,pin:0,items:[],kind:k,...f})}save();modal();const h='#/list/'+LI;location.hash==h?listView(LI):location.hash=h}
 function listView(id){const l=LF(id);if(!l)throw Error('List not found');LCUR=id;const P=l.kind=='people',PS=48;LK=P?'people':'content';const b=(f,t,c='')=>`<button class="btn ${c}" onclick="${f}">${t}</button>`,sm='style="padding:2px 10px"',
 rt=x=>{const r=(D.items[x.type+':'+x.id]?.logs||[]).filter(g=>g.rating).sort(cmpLog)[0];return r?r.rating:0},rtl=x=>{const it=D.items[x.type+':'+x.id];if(!it?.logs?.length)return'<small>Not logged</small>';const r=rt(x);return r?`<b style="color:var(--ac)">★ ${r}</b> <small>your rating</small>`:'<small>Logged · unrated</small>'},sv=LE||(P&&LVS!='title')?'manual':LVS;
 let arr=l.items.map((x,i)=>({x,i}));const F={title:(a,b)=>a.x.title.localeCompare(b.x.title),new:(a,b)=>String(b.x.year||'').localeCompare(String(a.x.year||'')),old:(a,b)=>String(a.x.year||'9').localeCompare(String(b.x.year||'9')),rating:(a,b)=>rt(b.x)-rt(a.x)}[sv];if(F)arr.sort(F);
 if(LVP>0&&LVP*PS>=arr.length)LVP=Math.max(0,Math.ceil(arr.length/PS)-1);const pg=LE?arr:arr.slice(LVP*PS,LVP*PS+PS),opts=P?[['manual','Your order'],['title','Name A–Z']]:[['manual','Your order'],['title','Title A–Z'],['new','Year (newest)'],['old','Year (oldest)'],['rating','Your rating']];
-$('#app').innerHTML=`<main><div class="acts2" style="align-items:center"><div style="flex:1;min-width:200px"><h1>${esc(l.emoji||'')} ${esc(l.name)}</h1><p class="mu">${P?'People list · ':'Content list · '}${l.ranked?'Ranked · ':''}${lcount(l)}</p></div>${LE?b(`addLM('${id}')`,P?'+ Add people':'+ Add titles','p')+(l.ranked&&!P?b(`autoRank('${id}')`,'Auto-sort by rating'):'')+b(`listM('${id}')`,'Edit details')+b(`delL('${id}')`,'Delete')+b(`LE=0;syncListUrl('${id}',false,true);listView('${id}')`,'Done'):b(`LF('${id}').pin^=1;save();listView('${id}')`,l.pin?'Unpin from profile':'Pin to profile')+b(`LE=1;syncListUrl('${id}',false,true);listView('${id}')`,'Edit entries')}</div>${l.desc?`<p style="max-width:70ch;margin-top:10px;white-space:pre-line">${esc(l.desc)}</p>`:''}${LE&&l.items.length>1?'<p class="mu" style="margin-top:10px">Drag the ⠿ handle to reorder (the page scrolls as you drag), or use “Move to…” to jump to a position.</p>':''}${!LE&&l.items.length>1?`<div class="flt"><select onchange="setListSort('${id}',this.value)">${opts.map(([k,n])=>`<option value="${k}" ${sv==k?'selected':''}>${n}</option>`).join('')}</select></div>`:''}<div class="grid" style="margin-top:20px">${pg.map(({x,i})=>`<div data-i="${i}"${LE?' class="ed"':''}>${lc(P?{...x,poster:fp(x)}:x,i,l.ranked)}${LE&&l.items.length>1?'<span class="dh" data-i="'+i+'" title="Drag to reorder">⠿</span>':''}${LE?`${P?'':`<div style="margin-top:6px;font-size:14px">${rtl(x)}</div>`}<div class="acts2" style="margin-top:4px">${l.ranked?`<button class="btn" ${sm} onclick="mvL('${id}',${i},-1)">←</button><button class="btn" ${sm} onclick="mvL('${id}',${i},1)">→</button>`:''}${l.items.length>1?`<button class="btn" ${sm} onclick="mvTo('${id}',${i})">Move to…</button>`:''}<button class="btn" ${sm} onclick="rmL('${id}',${i})">Remove</button></div>`:''}</div>`).join('')||'<p class="mu">Empty so far.'+(LE?'':' Tap Edit entries to add '+(P?'people':'titles')+'.')+'</p>'}</div>${LE?'':pager(arr.length,LVP,PS,'lvp')}</main>`}
+$('#app').innerHTML=`<main><div class="acts2" style="align-items:center"><div style="flex:1;min-width:200px"><h1>${esc(l.emoji||'')} ${esc(l.name)}</h1><p class="mu">${P?'People list · ':'Content list · '}${l.ranked?'Ranked · ':''}${lcount(l)}${l.priv?' · 🔒 Private':''}</p></div>${LE?b(`addLM('${id}')`,P?'+ Add people':'+ Add titles','p')+(l.ranked&&!P?b(`autoRank('${id}')`,'Auto-sort by rating'):'')+b(`listM('${id}')`,'Edit details')+b(`delL('${id}')`,'Delete')+b(`LE=0;syncListUrl('${id}',false,true);listView('${id}')`,'Done'):b(`LF('${id}').pin^=1;save();listView('${id}')`,l.pin?'Unpin from profile':'Pin to profile')+b(`LE=1;syncListUrl('${id}',false,true);listView('${id}')`,'Edit entries')}</div>${l.desc?`<p style="max-width:70ch;margin-top:10px;white-space:pre-line">${esc(l.desc)}</p>`:''}${LE&&l.items.length>1?'<p class="mu" style="margin-top:10px">Drag the ⠿ handle to reorder (the page scrolls as you drag), or use “Move to…” to jump to a position.</p>':''}${!LE&&l.items.length>1?`<div class="flt"><select onchange="setListSort('${id}',this.value)">${opts.map(([k,n])=>`<option value="${k}" ${sv==k?'selected':''}>${n}</option>`).join('')}</select></div>`:''}<div class="grid" style="margin-top:20px">${pg.map(({x,i})=>`<div data-i="${i}"${LE?' class="ed"':''}>${lc(P?{...x,poster:fp(x)}:x,i,l.ranked)}${LE&&l.items.length>1?'<span class="dh" data-i="'+i+'" title="Drag to reorder">⠿</span>':''}${LE?`${P?'':`<div style="margin-top:6px;font-size:14px">${rtl(x)}</div>`}<div class="acts2" style="margin-top:4px">${l.ranked?`<button class="btn" ${sm} onclick="mvL('${id}',${i},-1)">←</button><button class="btn" ${sm} onclick="mvL('${id}',${i},1)">→</button>`:''}${l.items.length>1?`<button class="btn" ${sm} onclick="mvTo('${id}',${i})">Move to…</button>`:''}<button class="btn" ${sm} onclick="rmL('${id}',${i})">Remove</button></div>`:''}</div>`).join('')||'<p class="mu">Empty so far.'+(LE?'':' Tap Edit entries to add '+(P?'people':'titles')+'.')+'</p>'}</div>${LE?'':pager(arr.length,LVP,PS,'lvp')}</main>`}
 function mvIdx(id,f,d){const l=LF(id),a=l.items;if(f===d||d<0||d>=a.length)return;const[x]=a.splice(f,1);a.splice(d,0,x);l.upd=Date.now();save();listView(id)}
 function mvTo(id,i){const n=LF(id).items.length,v=prompt('Move to position (1–'+n+'):',i+1);if(v===null)return;const d=parseInt(v,10);if(!(d>=1&&d<=n))return toast('Enter a number from 1 to '+n);mvIdx(id,i,d-1)}
 (()=>{let st=null;const clr=()=>document.querySelectorAll('.dropb,.dropa').forEach(e=>e.classList.remove('dropb','dropa'));
@@ -3471,4 +3471,154 @@ wReveal=redraw=function(){
   document.getElementById('wed').onclick=edit;
 };
 })();
-</script></body></html>
+</script>
+<script>
+(()=>{
+// English|Spanish|Chinese, one per line
+const T=`Home|Inicio|首页
+Diary|Diario|日记
+Library|Biblioteca|片库
+Favorites|Favoritos|收藏
+Stats|Estadísticas|统计
+Calendar|Calendario|日历
+Achievements|Logros|成就
+Watchlist|Por ver|想看
+Lists|Listas|片单
+Social|Social|社交
+Members|Miembros|成员
+Profile|Perfil|个人主页
+Settings|Ajustes|设置
+Notifications|Notificaciones|通知
+Search…|Buscar…|搜索…
+Sign in|Iniciar sesión|登录
+Sign up|Registrarse|注册
+Sign out|Cerrar sesión|退出登录
+Create account|Crear cuenta|创建账号
+Welcome back|Hola de nuevo|欢迎回来
+Create your account|Crea tu cuenta|创建你的账号
+Keep browsing|Seguir explorando|继续浏览
+Email|Correo|邮箱
+Password (6+ characters)|Contraseña (6+ caracteres)|密码（至少6位）
+Save|Guardar|保存
+Cancel|Cancelar|取消
+Close|Cerrar|关闭
+Done|Listo|完成
+Edit|Editar|编辑
+Delete|Eliminar|删除
+Remove|Quitar|移除
+Back|Atrás|返回
+Clear|Borrar|清除
+Add|Añadir|添加
+✓ Added|✓ Añadido|✓ 已添加
+Select|Seleccionar|选择
+Today|Hoy|今天
+This week|Esta semana|本周
+Last 30 days|Últimos 30 días|最近30天
+All activity|Toda la actividad|全部动态
+All|Todo|全部
+Movies|Películas|电影
+Films|Películas|电影
+TV shows|Series|剧集
+← Prev|← Anterior|← 上一页
+Next →|Siguiente →|下一页 →
++ Log|+ Registrar|+ 记录
+Date watched|Fecha en que la viste|观看日期
+Date unknown|Fecha desconocida|日期未知
+Unknown date|Fecha desconocida|日期未知
+Rating|Puntuación|评分
+Notes|Notas|笔记
+Rewatch|Repetición|重看
+Edit order|Editar orden|调整顺序
+Episodes|Episodios|分集
+Bulk log|Registro múltiple|批量记录
+Rate|Puntuar|打分
+Crew|Equipo|制作人员
+Film facts|Datos de la película|影片信息
+Collections|Colecciones|系列
++ New list|+ Nueva lista|+ 新建片单
++ New folder|+ Nueva carpeta|+ 新建文件夹
+New list|Nueva lista|新建片单
+Edit list|Editar lista|编辑片单
+Name|Nombre|名称
+Description|Descripción|简介
+Content|Contenido|影视
+People|Personas|人物
+Recently updated|Actualizadas recientemente|最近更新
+Name A–Z|Nombre A–Z|名称 A–Z
+Most items|Más elementos|条目最多
+Fewest items|Menos elementos|条目最少
+Edit details|Editar detalles|编辑详情
+Edit entries|Editar elementos|编辑条目
+Pin to profile|Fijar en el perfil|置顶到主页
+Unpin from profile|Quitar del perfil|取消置顶
+Ranked list (numbered)|Lista clasificada (numerada)|排名片单（带编号）
+Private (hidden from your public profile)|Privada (oculta en tu perfil público)|私密（不在公开主页显示）
+Your order|Tu orden|自定义顺序
+Pinned lists|Listas fijadas|置顶片单
+Recently updated lists|Listas recientes|最近更新的片单
+Recently logged|Registrado recientemente|最近记录
+At a glance|Resumen|概览
+View stats|Ver estadísticas|查看统计
+Currently watching|Viendo ahora|在看
+Recommended for you|Recomendado para ti|为你推荐
+Edit profile|Editar perfil|编辑资料
+Activity feed|Actividad|动态
+Movie Night|Noche de cine|电影之夜
+Follow|Seguir|关注
+Following|Siguiendo|已关注
+Unfollow|Dejar de seguir|取消关注
+Reviews|Reseñas|影评
+Recent reviews|Reseñas recientes|最新影评
+＋ Write a review|＋ Escribir reseña|＋ 写影评
+Post comment|Publicar comentario|发表评论
+Nothing logged yet. Search for a title to start.|Aún no hay nada. Busca un título para empezar.|还没有记录。搜索片名开始吧。
+No lists yet.|Aún no hay listas.|还没有片单。
+Loading…|Cargando…|加载中…`;
+
+const svg=body=>`<svg viewBox="0 0 30 20" width="24" height="16" style="display:block;border-radius:2px">${body}</svg>`;
+const L=[
+ ['en','English',svg('<path fill="#fff" d="M0 0h30v20H0z"/><path stroke="#b22234" stroke-width="2.86" d="M0 1.4h30M0 7.1h30M0 12.9h30M0 18.6h30"/><path fill="#3c3b6e" d="M0 0h14v10H0z"/>')],
+ ['es','Español',svg('<path fill="#aa151b" d="M0 0h30v20H0z"/><path fill="#f1bf00" d="M0 5h30v10H0z"/>')],
+ ['zh-CN','简体中文',svg('<path fill="#de2910" d="M0 0h30v20H0z"/><path fill="#ffde00" d="M6 2l1.2 3.4h3.6L7.9 7.6 9 11 6 8.9 3 11l1.1-3.4-2.9-2.2h3.6z"/><circle fill="#ffde00" cx="12" cy="3" r="1"/><circle fill="#ffde00" cx="14" cy="5.5" r="1"/><circle fill="#ffde00" cx="14" cy="8.5" r="1"/><circle fill="#ffde00" cx="12" cy="11" r="1"/>')]
+];
+let i=L.findIndex(l=>l[0]===localStorage.getItem('fs_lang'));
+if(i<0)i=0;
+
+const box=document.createElement('div');
+box.id='lang';
+box.style.cssText='position:relative';
+const btn=(l,f)=>{const b=document.createElement('button');b.type='button';b.className='bell';b.innerHTML=l[2];b.title=l[1];b.setAttribute('aria-label',l[1]);b.onclick=f;return b};
+const menu=document.createElement('div');
+menu.hidden=true;
+menu.style.cssText='position:absolute;right:0;top:100%;z-index:9999;background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:4px';
+L.forEach(l=>menu.appendChild(btn(l,()=>{localStorage.setItem('fs_lang',l[0]);location.reload()})));
+box.append(btn(L[i],e=>{e.stopPropagation();menu.hidden=!menu.hidden}),menu);
+document.addEventListener('click',()=>menu.hidden=true);
+const bell=document.querySelector('header .bell');
+bell.parentNode.insertBefore(box,bell);
+if(!i)return;
+document.documentElement.lang=L[i][0];
+
+const D=Object.fromEntries(T.split('\n').map(r=>{const c=r.split('|');return[c[0],c[i]]}));
+const tr=s=>{const k=s.trim();return Object.hasOwn(D,k)?s.replace(k,()=>D[k]):s};
+function run(){
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let n;
+  while(n=w.nextNode()){
+    const p=n.parentElement;
+    if(!p||p.closest('script,style,textarea,#lang,.lg b,.mc b'))continue;
+    const t=tr(n.nodeValue);
+    if(t===n.nodeValue)continue;
+    if(p.tagName==='OPTION'&&!p.hasAttribute('value'))p.value=p.value;
+    n.nodeValue=t;
+  }
+  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{
+    if(box.contains(el))return;
+    ['placeholder','title','aria-label'].forEach(a=>{const v=el.getAttribute(a);if(v&&tr(v)!==v)el.setAttribute(a,tr(v))});
+  });
+}
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true,characterData:true});
+run();
+})();
+</script>
+</body></html>
