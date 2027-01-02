@@ -3697,7 +3697,7 @@ bell.parentNode.insertBefore(box,bell);
 if(!i)return;
 document.documentElement.lang=L[i][0];
 
-const D=Object.fromEntries(T.split('\n').map(r=>{const c=r.split('|');return[c[0],c[i]]}));
+const D=Object.fromEntries(T.split('\n').filter(r=>r.includes('|')).map(r=>{const c=r.split('|');return[c[0],c[i]]}));
 const fmt=Date.prototype.toLocaleDateString,lang=L[i][0];
 Date.prototype.toLocaleDateString=function(l,o){return fmt.call(this,lang,o)};
 for(let m=0;m<12;m++){const d=new Date(2026,m,15);D[fmt.call(d,'en',{month:'long'})]=fmt.call(d,lang,{month:'long'})}
